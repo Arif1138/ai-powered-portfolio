@@ -1,0 +1,279 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
+import { getProjectBySlug, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+
+export function generateStaticParams() {
+  const locales = ["en", "tr"];
+  return locales.flatMap((locale) =>
+    PROJECTS_ALLOWLIST.map((project) => ({
+      locale,
+      slug: project.slug,
+    }))
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const project = getProjectBySlug(slug);
+  if (!project) {
+    return { title: "Project Not Found — BEYOND THE CODE" };
+  }
+  return {
+    title: `${project.title[typedLocale]} — BEYOND THE CODE`,
+    description: project.summary[typedLocale],
+  };
+}
+
+export default async function ProjectCaseStudyPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  const project = getProjectBySlug(slug);
+
+  if (!project) {
+    notFound();
+  }
+
+  return (
+    <article className="bg-obsidian text-paper">
+      <div className="mx-auto max-w-[1440px] space-y-14 px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+        <div className="space-y-6 border-b border-[var(--hairline-dark)] pb-10">
+          <Link
+            href={localePath(typedLocale, "/projects")}
+            className="inline-flex items-center gap-2 text-sm text-silver transition-colors hover:text-periwinkle"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{dict.caseStudy.backToProjects}</span>
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="border border-periwinkle/55 px-3 py-1 text-periwinkle">
+              {project.ownership === "team"
+                ? `${dict.caseStudy.ownershipTeam} (${project.teamSize})`
+                : dict.caseStudy.ownershipSolo}
+            </span>
+            <span className="border border-[var(--hairline-dark)] px-3 py-1 text-silver">
+              {project.status[typedLocale]}
+            </span>
+          </div>
+
+          <h1 className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl lg:text-6xl">
+            {project.title[typedLocale]}
+          </h1>
+          <p className="max-w-3xl text-lg text-periwinkle sm:text-xl">
+            {project.subtitle[typedLocale]}
+          </p>
+
+          <dl className="grid gap-6 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="text-xs text-silver">
+                {dict.caseStudy.languagesLabel}
+              </dt>
+              <dd className="mt-1 font-mono text-sm text-paper">
+                {project.verifiedLanguages.join(", ")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-silver">
+                {dict.caseStudy.toolsLabel}
+              </dt>
+              <dd className="mt-1 text-sm text-paper">
+                {project.verifiedTools.join(", ")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-silver">
+                {dict.caseStudy.updatedLabel}
+              </dt>
+              <dd className="mt-1 font-mono text-sm text-paper tabular-nums">
+                {project.lastUpdated}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-silver">GitHub</dt>
+              <dd className="mt-1">
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-periwinkle hover:underline"
+                >
+                  <span>{dict.caseStudy.repositoryLink}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Verified Media or Labeled Abstract Technical Diagram */}
+        <figure className="space-y-3 border border-[var(--hairline-dark)] bg-graphite/40 p-4 sm:p-6">
+          <div className="aspect-[16/7] w-full overflow-hidden bg-obsidian">
+            {project.evidenceMedia.kind === "image" &&
+            project.evidenceMedia.src ? (
+              <div className="flex h-full items-center justify-center p-6">
+                <Image
+                  src={project.evidenceMedia.src}
+                  alt={project.evidenceMedia.alt[typedLocale]}
+                  width={360}
+                  height={240}
+                  className="max-h-full w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <ProjectAbstractDiagram
+                slug={project.slug}
+                alt={project.evidenceMedia.alt[typedLocale]}
+              />
+            )}
+          </div>
+          <figcaption className="text-xs text-silver">
+            {project.evidenceMedia.caption[typedLocale]}
+          </figcaption>
+        </figure>
+
+        {/* Narrative & Architecture Grid */}
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="space-y-10 lg:col-span-7">
+            <section className="space-y-3">
+              <h2 className="font-display text-2xl font-semibold text-paper">
+                {dict.caseStudy.overviewHeading}
+              </h2>
+              <p className="text-base leading-relaxed text-silver">
+                {project.summary[typedLocale]}
+              </p>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="font-display text-2xl font-semibold text-paper">
+                {dict.caseStudy.problemHeading}
+              </h2>
+              <p className="text-base leading-relaxed text-silver">
+                {project.problemStatement[typedLocale]}
+              </p>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="font-display text-2xl font-semibold text-paper">
+                {dict.caseStudy.architectureHeading}
+              </h2>
+              <p className="text-base leading-relaxed text-silver">
+                {project.architectureSummary[typedLocale]}
+              </p>
+            </section>
+
+            <section className="space-y-4 border-t border-[var(--hairline-dark)] pt-8">
+              <h2 className="font-display text-2xl font-semibold text-paper">
+                {dict.caseStudy.myContributionsHeading}
+              </h2>
+              <ul className="space-y-3 text-sm leading-relaxed text-paper/90 sm:text-base">
+                {project.individualContributions[typedLocale].map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span aria-hidden="true" className="font-mono text-periwinkle">
+                      +
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {project.teamContributions && project.teamContributions.length > 0 ? (
+              <section className="space-y-5 border-t border-[var(--hairline-dark)] pt-8">
+                <h2 className="font-display text-2xl font-semibold text-paper">
+                  {dict.caseStudy.teamContributionsHeading}
+                </h2>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {project.teamContributions.map((member) => (
+                    <div
+                      key={member.name}
+                      className="space-y-3 border border-[var(--hairline-dark)] bg-graphite/60 p-5"
+                    >
+                      <div>
+                        <h3 className="font-display text-lg font-semibold text-paper">
+                          {member.name}
+                        </h3>
+                        <p className="text-xs text-periwinkle">
+                          {member.role[typedLocale]}
+                        </p>
+                      </div>
+                      <ul className="space-y-2 text-xs leading-relaxed text-silver sm:text-sm">
+                        {member.highlights[typedLocale].map((h) => (
+                          <li key={h}>• {h}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </div>
+
+          <aside className="space-y-8 lg:col-span-5">
+            <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+              <h2 className="font-display text-xl font-semibold text-paper">
+                {dict.caseStudy.algorithmsHeading}
+              </h2>
+              <ul className="space-y-2">
+                {project.algorithmsAndStructures.map((algo) => (
+                  <li
+                    key={algo}
+                    className="border-b border-[var(--hairline-dark)]/60 pb-2 font-mono text-xs text-paper last:border-b-0 last:pb-0 sm:text-sm"
+                  >
+                    {algo}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+              <h2 className="font-display text-xl font-semibold text-paper">
+                {dict.caseStudy.outcomesHeading}
+              </h2>
+              <ul className="space-y-2.5 text-sm leading-relaxed text-silver">
+                {project.learningOutcomes[typedLocale].map((outcome) => (
+                  <li key={outcome}>• {outcome}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+              <h2 className="font-display text-xl font-semibold text-paper">
+                {dict.caseStudy.sourcesHeading}
+              </h2>
+              <ul className="space-y-2.5">
+                {project.sourceReferences.map((ref) => (
+                  <li key={ref.url}>
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs text-periwinkle hover:underline sm:text-sm"
+                    >
+                      <span>{ref.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </article>
+  );
+}

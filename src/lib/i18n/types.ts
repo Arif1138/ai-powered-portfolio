@@ -1,0 +1,222 @@
+export interface Dictionary {
+  meta: {
+    siteTitle: string;
+    siteDescription: string;
+    pageTitles: {
+      about: string;
+      projects: string;
+      assistant: string;
+      recruiter: string;
+      resume: string;
+      contact: string;
+      privacy: string;
+    };
+  };
+  nav: {
+    skipToContent: string;
+    brandLabel: string;
+    projects: string;
+    about: string;
+    assistant: string;
+    recruiter: string;
+    contact: string;
+    resume: string;
+    menuOpen: string;
+    menuClose: string;
+    languageLabel: string;
+  };
+  home: {
+    hero: {
+      headline: string;
+      roleLine: string;
+      availabilityBadge: string;
+      supportingStatement: string;
+      ctaProjects: string;
+      ctaResume: string;
+      ctaAssistant: string;
+      phaseLabel: string;
+    };
+    engineer: {
+      title: string;
+      lead: string;
+      narrative: string[];
+      timelineTitle: string;
+      timelineItems: {
+        period: string;
+        heading: string;
+        detail: string;
+      }[];
+      interestsTitle: string;
+      linkToAbout: string;
+    };
+    dna: {
+      title: string;
+      lead: string;
+      tierLabels: {
+        "verified-project": string;
+        "academic-foundation": string;
+        exploring: string;
+      };
+      evidenceHeading: string;
+      artifactsHeading: string;
+      noLinkedProjects: string;
+    };
+    projects: {
+      title: string;
+      lead: string;
+      teamBadge: string;
+      soloBadge: string;
+      viewCaseStudy: string;
+      viewAllProjects: string;
+    };
+    assistantSection: {
+      headline: string;
+      lead: string;
+      openFullAssistant: string;
+      suggestedHeading: string;
+      suggestedQuestions: string[];
+      phase2NoticeTitle: string;
+      phase2NoticeBody: string;
+      inputPlaceholder: string;
+      sendLabel: string;
+    };
+    recruiterBand: {
+      title: string;
+      lead: string;
+      openRecruiterView: string;
+      openResume: string;
+      openGithub: string;
+      summaryItems: {
+        label: string;
+        value: string;
+      }[];
+    };
+    contact: {
+      headline: string;
+      lead: string;
+      availability: string;
+      githubLabel: string;
+      linkedinLabel: string;
+      linkedinUnverifiedNote: string;
+      openContactPage: string;
+    };
+  };
+  about: {
+    title: string;
+    intro: string;
+    educationHeading: string;
+    focusHeading: string;
+    languagesHeading: string;
+    englishLabel: string;
+    approachHeading: string;
+    approachPoints: string[];
+  };
+  projectsPage: {
+    title: string;
+    intro: string;
+    featuredHeading: string;
+    featuredDescription: string;
+    additionalHeading: string;
+    additionalDescription: string;
+    filterAll: string;
+    filterTeam: string;
+    filterSolo: string;
+    excludedNote: string;
+    emptyFilter: string;
+  };
+  caseStudy: {
+    backToProjects: string;
+    ownershipTeam: string;
+    ownershipSolo: string;
+    overviewHeading: string;
+    problemHeading: string;
+    architectureHeading: string;
+    algorithmsHeading: string;
+    myContributionsHeading: string;
+    teamContributionsHeading: string;
+    outcomesHeading: string;
+    sourcesHeading: string;
+    languagesLabel: string;
+    toolsLabel: string;
+    statusLabel: string;
+    updatedLabel: string;
+    repositoryLink: string;
+    demoUnavailable: string;
+  };
+  assistantPage: {
+    title: string;
+    subtitle: string;
+    guardrailsTitle: string;
+    guardrailsBody: string;
+    statusNoticeTitle: string;
+    statusNoticeBody: string;
+    suggestedHeading: string;
+    inputLabel: string;
+    inputPlaceholder: string;
+    submitButton: string;
+    clearButton: string;
+    sourcesLabel: string;
+  };
+  recruiterPage: {
+    title: string;
+    subtitle: string;
+    printButton: string;
+    educationLabel: string;
+    englishLabel: string;
+    availabilityLabel: string;
+    availabilityValue: string;
+    languagesLabel: string;
+    foundationsLabel: string;
+    interestsLabel: string;
+    featuredProjectsHeading: string;
+    linksHeading: string;
+    resumePending: string;
+    emailPending: string;
+  };
+  resumePage: {
+    title: string;
+    subtitle: string;
+    pdfStatusTitle: string;
+    pdfStatusPending: string;
+    pdfDownloadLabel: string;
+    educationHeading: string;
+    skillsHeading: string;
+    selectedEvidenceHeading: string;
+    openRecruiterView: string;
+  };
+  contactPage: {
+    title: string;
+    subtitle: string;
+    channelsHeading: string;
+    formHeading: string;
+    formDisabledTitle: string;
+    formDisabledBody: string;
+    nameLabel: string;
+    emailLabel: string;
+    messageLabel: string;
+    submitLabel: string;
+    emailPendingLabel: string;
+  };
+  privacyPage: {
+    title: string;
+    subtitle: string;
+    sections: {
+      heading: string;
+      body: string;
+    }[];
+  };
+  footer: {
+    tagline: string;
+    verifiedNote: string;
+    privacyLink: string;
+    recruiterLink: string;
+    assistantLink: string;
+    copyright: string;
+  };
+  notFound: {
+    title: string;
+    body: string;
+    backHome: string;
+    browseProjects: string;
+  };
+}
