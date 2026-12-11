@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { TechnicalDnaNode } from "@/config/profile";
 import type { ProjectConfig } from "@/config/projects-allowlist";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { gsap, registerGsapPlugins, useGSAP } from "@/lib/motion/gsap-setup";
 
 interface TechnicalDnaExplorerProps {
   locale: Locale;
@@ -15,14 +16,59 @@ interface TechnicalDnaExplorerProps {
   projects: ProjectConfig[];
 }
 
+const NODE_COORDS: { x: number; y: number }[] = [
+  { x: 180, y: 42 },
+  { x: 296, y: 108 },
+  { x: 296, y: 232 },
+  { x: 180, y: 298 },
+  { x: 64, y: 232 },
+  { x: 64, y: 108 },
+];
+
 export function TechnicalDnaExplorer({
   locale,
   dict,
   nodes,
   projects,
 }: TechnicalDnaExplorerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pulseRingRef = useRef<SVGCircleElement>(null);
   const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "");
-  const activeNode = nodes.find((node) => node.id === selectedId) ?? nodes[0];
+
+  const activeIndex = Math.max(
+    0,
+    nodes.findIndex((node) => node.id === selectedId)
+  );
+  const activeNode = nodes[activeIndex] ?? nodes[0];
+  const activeCoord = NODE_COORDS[activeIndex % NODE_COORDS.length] ?? {
+    x: 180,
+    y: 170,
+  };
+
+  const { contextSafe } = useGSAP(
+    () => {
+      registerGsapPlugins();
+    },
+    { scope: containerRef }
+  );
+
+  const handleSelect = contextSafe((id: string, index: number) => {
+    setSelectedId(id);
+    const coord = NODE_COORDS[index % NODE_COORDS.length];
+    if (!coord || !pulseRingRef.current) return;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      gsap.set(pulseRingRef.current, { attr: { cx: coord.x, cy: coord.y } });
+      return;
+    }
+    gsap.to(pulseRingRef.current, {
+      attr: { cx: coord.x, cy: coord.y },
+      duration: 0.35,
+      ease: "power2.out",
+    });
+  });
 
   if (!activeNode) return null;
 
@@ -31,53 +77,163 @@ export function TechnicalDnaExplorer({
   );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div
-        role="tablist"
-        aria-label={dict.home.dna.title}
-        className="flex flex-col border-t border-[var(--hairline-dark)] lg:col-span-5"
-      >
-        {nodes.map((node, index) => {
-          const isSelected = node.id === activeNode.id;
-          return (
-            <button
-              key={node.id}
-              type="button"
-              role="tab"
-              id={`dna-tab-${node.id}`}
-              aria-selected={isSelected}
-              aria-controls={`dna-panel-${node.id}`}
-              onClick={() => setSelectedId(node.id)}
-              className={`group flex items-baseline justify-between gap-4 border-b border-[var(--hairline-dark)] py-5 text-left transition-colors ${
-                isSelected
-                  ? "text-paper"
-                  : "text-silver hover:text-paper"
-              }`}
+    <div ref={containerRef} className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="space-y-6 lg:col-span-5">
+        {/* Interactive Phase Topology Graph */}
+        <div
+          data-dna-reveal="true"
+          className="border border-[var(--hairline-dark)] bg-graphite/40 p-4"
+        >
+          <svg
+            viewBox="0 0 360 340"
+            role="img"
+            aria-label={dict.home.dna.title}
+            className="mx-auto h-auto w-full max-w-[320px]"
+            fill="none"
+          >
+            <circle
+              cx="180"
+              cy="170"
+              r="128"
+              stroke="rgba(240,240,232,0.14)"
+              strokeDasharray="4 6"
+            />
+            <circle
+              cx="180"
+              cy="170"
+              r="34"
+              stroke="rgba(146,153,255,0.35)"
+            />
+            <text
+              x="180"
+              y="174"
+              textAnchor="middle"
+              fill="#A6ABB8"
+              fontSize="11"
+              fontFamily="var(--font-mono)"
             >
-              <span className="flex items-baseline gap-4">
-                <span className="font-mono text-xs text-periwinkle tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="font-display text-xl font-medium sm:text-2xl">
-                  {node.label[locale]}
-                </span>
-              </span>
-              <span
-                className={`text-xs transition-colors ${
-                  isSelected ? "text-periwinkle" : "text-silver/70"
+              DNA
+            </text>
+
+            {/* Connecting spokes */}
+            {nodes.map((node, index) => {
+              const coord = NODE_COORDS[index % NODE_COORDS.length]!;
+              const isSelected = node.id === activeNode.id;
+              return (
+                <line
+                  key={`spoke-${node.id}`}
+                  x1="180"
+                  y1="170"
+                  x2={coord.x}
+                  y2={coord.y}
+                  stroke={isSelected ? "#9299FF" : "rgba(240,240,232,0.16)"}
+                  strokeWidth={isSelected ? "1.75" : "1"}
+                />
+              );
+            })}
+
+            {/* Moving focus ring */}
+            <circle
+              ref={pulseRingRef}
+              cx={activeCoord.x}
+              cy={activeCoord.y}
+              r="20"
+              stroke="#9299FF"
+              strokeOpacity="0.6"
+              strokeWidth="1.25"
+            />
+
+            {/* Interactive SVG nodes */}
+            {nodes.map((node, index) => {
+              const coord = NODE_COORDS[index % NODE_COORDS.length]!;
+              const isSelected = node.id === activeNode.id;
+              return (
+                <g
+                  key={`node-${node.id}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={node.label[locale]}
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelect(node.id, index)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleSelect(node.id, index);
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
+                >
+                  <circle
+                    cx={coord.x}
+                    cy={coord.y}
+                    r="13"
+                    fill={isSelected ? "#9299FF" : "#151820"}
+                    stroke={isSelected ? "#F0F0E8" : "rgba(240,240,232,0.45)"}
+                    strokeWidth="1.5"
+                  />
+                  <text
+                    x={coord.x}
+                    y={coord.y + 4}
+                    textAnchor="middle"
+                    fill={isSelected ? "#08090C" : "#F0F0E8"}
+                    fontSize="10"
+                    fontWeight="600"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label={dict.home.dna.title}
+          className="flex flex-col border-t border-[var(--hairline-dark)]"
+        >
+          {nodes.map((node, index) => {
+            const isSelected = node.id === activeNode.id;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                role="tab"
+                id={`dna-tab-${node.id}`}
+                aria-selected={isSelected}
+                aria-controls={`dna-panel-${node.id}`}
+                onClick={() => handleSelect(node.id, index)}
+                className={`group flex items-baseline justify-between gap-4 border-b border-[var(--hairline-dark)] py-4 text-left transition-colors ${
+                  isSelected ? "text-paper" : "text-silver hover:text-paper"
                 }`}
               >
-                {dict.home.dna.tierLabels[node.tier]}
-              </span>
-            </button>
-          );
-        })}
+                <span className="flex items-baseline gap-4">
+                  <span className="font-mono text-xs text-periwinkle tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-display text-lg font-medium sm:text-xl">
+                    {node.label[locale]}
+                  </span>
+                </span>
+                <span
+                  className={`text-xs transition-colors ${
+                    isSelected ? "text-periwinkle" : "text-silver/70"
+                  }`}
+                >
+                  {dict.home.dna.tierLabels[node.tier]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div
         role="tabpanel"
         id={`dna-panel-${activeNode.id}`}
         aria-labelledby={`dna-tab-${activeNode.id}`}
+        data-dna-reveal="true"
         className="flex flex-col justify-between border border-[var(--hairline-dark)] bg-graphite/60 p-6 sm:p-10 lg:col-span-7"
       >
         <div className="space-y-6">

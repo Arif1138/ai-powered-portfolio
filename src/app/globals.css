@@ -112,9 +112,42 @@ select {
   background-size: 72px 72px;
 }
 
+[data-projects-track][data-horizontal="true"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: max-content;
+  gap: 1.75rem;
+  will-change: transform;
+}
+
+[data-projects-track][data-horizontal="true"] > article {
+  width: min(64vw, 600px);
+  flex-shrink: 0;
+  padding: 1.5rem;
+}
+
+[data-projects-track][data-horizontal="true"] [data-project-media] {
+  aspect-ratio: auto;
+  height: 165px;
+}
+
+[data-active-project-idx="0"] [data-project-jump-idx="0"],
+[data-active-project-idx="1"] [data-project-jump-idx="1"],
+[data-active-project-idx="2"] [data-project-jump-idx="2"],
+[data-active-project-idx="3"] [data-project-jump-idx="3"] {
+  border-color: var(--accent);
+  background-color: rgba(146, 153, 255, 0.14);
+  color: var(--text-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  #chapter-intro {
+    min-height: calc(100vh - 4rem) !important;
   }
 
   *,
