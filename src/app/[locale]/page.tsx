@@ -10,6 +10,7 @@ import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiag
 import { PUBLIC_PROFILE, TECHNICAL_DNA } from "@/config/profile";
 import { FEATURED_PROJECTS, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildPersonJsonLd } from "@/lib/seo/structured-data";
 
 export default async function HomePage({
   params,
@@ -28,6 +29,12 @@ export default async function HomePage({
 
   return (
     <HomeMotionStage locale={typedLocale} projectSlugs={featuredMeta}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildPersonJsonLd(typedLocale)),
+        }}
+      />
       <div className="w-full">
         {/* Chapter 1 — Cinematic Introduction (Obsidian #08090C) */}
         <section

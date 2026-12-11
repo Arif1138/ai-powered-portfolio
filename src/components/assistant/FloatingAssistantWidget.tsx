@@ -24,7 +24,9 @@ export function FloatingAssistantWidget({
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const isDedicatedPage =
-    pathname === "/assistant" || pathname === "/tr/assistant";
+    pathname === "/assistant" ||
+    pathname === "/en/assistant" ||
+    pathname === "/tr/assistant";
 
   useEffect(() => {
     setOpen(false);

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
+import { isContactServiceConfigured } from "@/app/api/contact/route";
+import { ContactForm } from "@/components/contact/ContactForm";
 import { PUBLIC_PROFILE } from "@/config/profile";
 import { getDictionary, type Locale } from "@/lib/i18n";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -21,6 +25,7 @@ export default async function ContactPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
+  const contactConfigured = isContactServiceConfigured();
 
   return (
     <div className="bg-obsidian text-paper">
@@ -76,59 +81,11 @@ export default async function ContactPage({
             <h2 className="font-display text-2xl font-semibold text-paper">
               {dict.contactPage.formHeading}
             </h2>
-
-            <div className="border-l-2 border-periwinkle/60 bg-obsidian/70 p-4 text-sm">
-              <p className="font-medium text-paper">
-                {dict.contactPage.formDisabledTitle}
-              </p>
-              <p className="mt-1 text-silver">
-                {dict.contactPage.formDisabledBody}
-              </p>
-            </div>
-
-            <form className="space-y-4 opacity-60">
-              <fieldset disabled className="space-y-4">
-              <div>
-                <label htmlFor="contact-name" className="block text-xs text-silver">
-                  {dict.contactPage.nameLabel}
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  className="mt-1.5 w-full border border-[var(--hairline-dark)] bg-obsidian px-3.5 py-2.5 text-sm text-paper"
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-email" className="block text-xs text-silver">
-                  {dict.contactPage.emailLabel}
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  className="mt-1.5 w-full border border-[var(--hairline-dark)] bg-obsidian px-3.5 py-2.5 text-sm text-paper"
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-message" className="block text-xs text-silver">
-                  {dict.contactPage.messageLabel}
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  className="mt-1.5 w-full border border-[var(--hairline-dark)] bg-obsidian px-3.5 py-2.5 text-sm text-paper"
-                />
-              </div>
-              <button
-                type="submit"
-                className="cursor-not-allowed border border-[var(--hairline-dark)] bg-graphite px-5 py-3 text-sm font-medium text-silver"
-              >
-                {dict.contactPage.submitLabel}
-              </button>
-              </fieldset>
-            </form>
+            <ContactForm
+              locale={typedLocale}
+              dict={dict}
+              isConfigured={contactConfigured}
+            />
           </section>
         </div>
       </div>

@@ -11,6 +11,7 @@ import {
   getVerifiedGitHubSnapshot,
 } from "@/lib/github/snapshot";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
 export function generateStaticParams() {
   const locales = ["en", "tr"];
@@ -62,6 +63,12 @@ export default async function ProjectCaseStudyPage({
 
   return (
     <article className="bg-obsidian text-paper">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildProjectJsonLd(project, typedLocale)),
+        }}
+      />
       <div className="mx-auto max-w-[1440px] space-y-14 px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
         <div className="space-y-6 border-b border-[var(--hairline-dark)] pb-10">
           <Link
@@ -325,7 +332,10 @@ export default async function ProjectCaseStudyPage({
                         @{contributor.login}
                       </a>
                       <span className="font-mono text-xs text-silver tabular-nums">
-                        {contributor.contributions} {dict.caseStudy.commitsCountLabel}
+                        {contributor.contributions}{" "}
+                        {typedLocale === "en" && contributor.contributions === 1
+                          ? "commit"
+                          : dict.caseStudy.commitsCountLabel}
                       </span>
                     </li>
                   ))}

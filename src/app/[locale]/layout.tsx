@@ -21,6 +21,26 @@ export async function generateMetadata({
   return {
     title: dict.meta.siteTitle,
     description: dict.meta.siteDescription,
+    openGraph: {
+      title: dict.meta.siteTitle,
+      description: dict.meta.siteDescription,
+      type: "website",
+      locale: locale === "tr" ? "tr_TR" : "en_US",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: dict.meta.siteTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: dict.meta.siteTitle,
+      description: dict.meta.siteDescription,
+      images: ["/opengraph-image"],
+    },
     alternates: {
       canonical: locale === "tr" ? "/tr" : "/",
       languages: {

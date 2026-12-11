@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PUBLIC_PROFILE } from "@/config/profile";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildPersonJsonLd } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({
   params,
@@ -25,6 +26,12 @@ export default async function AboutPage({
 
   return (
     <div className="bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(buildPersonJsonLd(typedLocale)),
+        }}
+      />
       <div className="mx-auto max-w-[1440px] space-y-16 px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
         <header className="max-w-3xl space-y-5 border-b border-[var(--hairline-light)] pb-10">
           <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-6xl">
