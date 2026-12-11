@@ -9,6 +9,8 @@ import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 import { detectPromptInjectionAttempt } from "@/lib/security/chat-guard";
 import {
   checkChatRateLimit,
+  checkDistributedRateLimit,
+  hashClientIdentifier,
   resetRateLimitsForTests,
 } from "@/lib/security/rate-limit";
 
@@ -161,6 +163,48 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
     } finally {
       if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
       if (prevOpenAi !== undefined) process.env.OPENAI_API_KEY = prevOpenAi;
+    }
+  });
+
+  it("hashes client identifiers, isolates scope quotas, and falls back cleanly when Supabase is unset", async () => {
+    const rawIp = "203.0.113.42";
+    const digest = hashClientIdentifier(rawIp);
+    expect(digest).toHaveLength(32);
+    expect(digest).not.toContain("203.0.113");
+
+    const now = 1_700_000_000_000;
+    // Exhaust contact daily quota without consuming chat daily quota
+    expect(
+      checkChatRateLimit(`contact:${rawIp}`, now, { perMinuteLimit: 5, dailyQuota: 1 }).allowed
+    ).toBe(true);
+    expect(
+      checkChatRateLimit(`contact:${rawIp}`, now + 100, { perMinuteLimit: 5, dailyQuota: 1 }).allowed
+    ).toBe(false);
+    expect(
+      checkChatRateLimit(`chat:${rawIp}`, now + 200, { perMinuteLimit: 5, dailyQuota: 1 }).allowed
+    ).toBe(true);
+
+    const prevUrl = process.env.SUPABASE_URL;
+    const prevSecret = process.env.SUPABASE_SECRET_KEY;
+    const prevLegacy = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    try {
+      const distributed = await checkDistributedRateLimit({
+        scope: "chat",
+        clientKey: "198.51.100.88",
+        nowMs: now + 300,
+        perMinuteLimit: 2,
+        dailyQuota: 5,
+      });
+      expect(distributed.allowed).toBe(true);
+      expect(distributed.backend).toBe("memory-fallback");
+    } finally {
+      if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
+      if (prevSecret !== undefined) process.env.SUPABASE_SECRET_KEY = prevSecret;
+      if (prevLegacy !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevLegacy;
     }
   });
 });

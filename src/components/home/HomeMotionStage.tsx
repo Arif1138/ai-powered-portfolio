@@ -291,10 +291,11 @@ export function HomeMotionStage({
                 autoAlpha: 0,
                 duration: 0.55,
                 ease: "power2.out",
-                clearProps: "transform",
+                clearProps: "transform,opacity,visibility",
                 scrollTrigger: {
                   trigger: section,
-                  start: "top 82%",
+                  start: "top 92%",
+                  fastScrollEnd: true,
                   once: true,
                 },
               });

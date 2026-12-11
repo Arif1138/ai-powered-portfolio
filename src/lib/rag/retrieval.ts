@@ -250,6 +250,26 @@ export async function retrieveGroundedContext(
             })
           );
 
+          // Always anchor meta/out-of-scope queries with verified owner public profile
+          const hasProfile = chunks.some((item) => item.sourceKey === "profile:public");
+          if (!hasProfile) {
+            const profileDoc = buildApprovedKnowledgeDocuments().find(
+              (d) => d.sourceKey === "profile:public"
+            );
+            if (profileDoc) {
+              chunks.push({
+                sourceKey: profileDoc.sourceKey,
+                sourceTitle: profileDoc.sourceTitle,
+                sourceType: profileDoc.sourceType,
+                repository: profileDoc.repository,
+                filePath: profileDoc.filePath,
+                publicUrl: profileDoc.publicUrl,
+                content: profileDoc.content,
+                score: 0.005,
+              });
+            }
+          }
+
           return {
             mode: "supabase-hybrid",
             chunks,
@@ -259,7 +279,10 @@ export async function retrieveGroundedContext(
         }
       }
     } catch (error) {
-      console.warn("[rag] Supabase hybrid retrieval failed, falling back to local lexical:", error);
+      console.warn(
+        "[rag] Supabase hybrid retrieval failed, falling back to local lexical:",
+        error instanceof Error ? error.message : "unknown error"
+      );
     }
   }
 

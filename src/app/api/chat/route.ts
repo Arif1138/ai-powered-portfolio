@@ -9,7 +9,7 @@ import {
   detectPromptInjectionAttempt,
   extractClientIp,
 } from "@/lib/security/chat-guard";
-import { checkChatRateLimit } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
 
 function sseEvent(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -39,7 +39,10 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = extractClientIp(request.headers);
-  const rateDecision = checkChatRateLimit(`chat:${clientIp}`);
+  const rateDecision = await checkDistributedRateLimit({
+    scope: "chat",
+    clientKey: clientIp,
+  });
   if (!rateDecision.allowed) {
     return NextResponse.json(
       {

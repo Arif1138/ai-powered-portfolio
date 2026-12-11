@@ -2,49 +2,69 @@
 
 ## 1. Environment Variables
 
-Copy `.env.example` to `.env.local` locally or configure the same keys in **Vercel → Project Settings → Environment Variables**:
+Copy `.env.example` to `.env.local` locally or configure the same keys in **Vercel → Project Settings → Environment Variables** (Server-only secrets must NOT use the `NEXT_PUBLIC_` prefix):
 
 | Variable | Required? | Purpose |
 | :--- | :--- | :--- |
 | `AI_PRIMARY_PROVIDER` | Optional (`gemini`) | `gemini` or `openai` |
 | `GEMINI_API_KEY` | For live AI | Google AI Studio / Gemini API key |
-| `GEMINI_CHAT_MODEL` | Optional | Defaults to `gemini-3.5-flash-lite` |
-| `GEMINI_EMBEDDING_MODEL` | Optional | Defaults to `gemini-embedding-001` |
+| `GEMINI_CHAT_MODEL` | Recommended | `gemini-3.5-flash-lite` |
+| `GEMINI_EMBEDDING_MODEL` | Optional | `gemini-embedding-001` |
 | `OPENAI_API_KEY` | Optional fallback | OpenAI API key |
 | `OPENAI_CHAT_MODEL` | Optional | Defaults to `gpt-4o-mini` |
 | `OPENAI_EMBEDDING_MODEL` | Optional | Defaults to `text-embedding-3-small` |
 | `EMBEDDING_DIMENSIONS` | Optional (`768`) | Must match `vector(768)` in SQL schema |
 | `AI_RATE_LIMIT_PER_MIN` | Optional (`10`) | Per-IP chat requests per minute |
-| `AI_DAILY_QUOTA` | Optional (`200`) | Global daily chat cap |
-| `SUPABASE_URL` | Optional (for pgvector) | Supabase project URL |
-| `SUPABASE_SECRET_KEY` | Optional (for pgvector) | Supabase new `sb_secret_...` server secret key (preferred) |
+| `AI_DAILY_QUOTA` | Optional (`200`) | Global daily chat cap across all serverless instances |
+| `SUPABASE_URL` | Recommended | Base Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_SECRET_KEY` | Recommended | Supabase `sb_secret_...` server secret key (preferred over legacy JWT) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Optional (legacy) | Legacy Supabase `service_role` JWT key (supported fallback) |
 | `GITHUB_TOKEN` | Optional | Higher rate limit (5,000 req/hr) for `sync:github` |
 | `RESEND_API_KEY` | Optional (for `/contact`) | Resend email API key |
 | `CONTACT_FROM_EMAIL` | Optional | Verified sender address in Resend |
 | `CONTACT_TO_EMAIL` | Optional | Owner inbox receiving contact messages |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production URL (for `sitemap.xml`, `robots.txt`, OG) |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production URL (`https://your-domain.vercel.app`) for `sitemap.xml`, `robots.txt`, and OG |
 
-## 2. Supabase `pgvector` Setup
+## 2. Supabase `pgvector` & Atomic Rate-Limit Setup
 
 1. Create a Supabase project (Free Tier: `500 MB` DB, `5 GB` egress).
-2. Open **SQL Editor** and execute [`supabase/migrations/001_rag_schema.sql`](../supabase/migrations/001_rag_schema.sql).
-3. Run locally with `.env.local` populated:
+2. Open **SQL Editor** and execute both migrations in order:
+   - [`supabase/migrations/001_rag_schema.sql`](../supabase/migrations/001_rag_schema.sql) — creates `knowledge_documents`, `knowledge_chunks`, HNSW/GIN indexes, `match_knowledge_hybrid`, enables RLS, and revokes all table + RPC privileges from `public`, `anon`, and `authenticated`.
+   - [`supabase/migrations/002_rate_limit_quota.sql`](../supabase/migrations/002_rate_limit_quota.sql) — creates `api_rate_limit_counters` and atomic `consume_api_rate_limit` (using `FOR UPDATE` deterministic row locking and SHA-256 client hashes so rate limits and daily quotas are shared across all Vercel serverless instances), with all `public`/`anon`/`authenticated` access revoked.
+3. Populate embeddings locally (or after profile/project changes) with `.env.local` configured:
    ```bash
    npm run sync:github
    npm run ingest:knowledge
    ```
-4. **Inactivity Note:** Supabase Free Tier pauses after 7 days of inactivity; `.github/workflows/sync-github.yml` runs weekly, or you can add a scheduled knowledge refresh.
+4. **Inactivity Note:** Supabase Free Tier pauses after 7 days of inactivity; `.github/workflows/sync-github.yml` runs weekly, and Vercel cron or manual visits keep the database active.
 
-## 3. Vercel Production Deployment
+## 3. Vercel Production Deployment (Step-by-Step Checklist)
 
-1. Import `Arif1138/ai-powered-portfolio` into Vercel (Hobby Plan: `$0/mo`, `100 GB` bandwidth).
-2. Set `NEXT_PUBLIC_SITE_URL` and your chosen AI/Supabase/Resend keys in Vercel Environment Variables.
-3. Deploy from `main`. CI checks run automatically via `.github/workflows/ci.yml`.
-4. Verify `/api/health` returns `ok: true` and `ai.configured: true` once keys are added.
+1. **Import Repository:** Go to Vercel Dashboard → *Add New… → Project* → import `Arif1138/ai-powered-portfolio` on the **Hobby Plan** (`$0/mo`, `100 GB` bandwidth).
+2. **Framework & Build:** Leave Next.js defaults (`npm run build`, output `.next`). Confirm Node.js runtime `22.x`.
+3. **Environment Variables (Production & Preview as needed):**
+   - `AI_PRIMARY_PROVIDER=gemini`
+   - `GEMINI_API_KEY=<your Google AI Studio key>`
+   - `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`
+   - `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`
+   - `EMBEDDING_DIMENSIONS=768`
+   - `AI_RATE_LIMIT_PER_MIN=10`
+   - `AI_DAILY_QUOTA=200`
+   - `SUPABASE_URL=https://<your-project-ref>.supabase.co`
+   - `SUPABASE_SECRET_KEY=sb_secret_<your-secret-key>`
+   - `NEXT_PUBLIC_SITE_URL=https://<your-vercel-domain>` (update if attaching a custom domain)
+   - *(Optional for contact form)* `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`
+4. **Never add** `.env.local` or `NEXT_PUBLIC_` prefixes to `GEMINI_API_KEY` or `SUPABASE_SECRET_KEY`.
+5. **Deploy & Post-Deploy Verification Checklist:**
+   - `GET https://<domain>/api/health` → verify `ok: true`, `ai.configured: true`, `ai.supabaseConfigured: true`, `distributedRateLimitConfigured: true`, and `chatModel: "gemini-3.5-flash-lite"`.
+   - Security Headers check (`curl -I https://<domain>/`) → verify `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy`.
+   - Bilingual Live RAG check on `/assistant` and `/tr/assistant` → ask `"Was GhostHunter written in C?"` and `"Arif hangi programlama dillerini biliyor?"`, confirming real streamed answers and clickable citations.
+   - Rate Limit verification → burst >10 `/api/chat` requests in 60s and confirm `HTTP 429` + `Retry-After` is enforced consistently across serverless invocations.
+   - Verify `/sitemap.xml`, `/robots.txt`, `/recruiter`, `/projects/ghost-hunter`, and `/contact` return `200`.
 
 ## 4. Cost Control & Monitoring
 
-- Keep `AI_RATE_LIMIT_PER_MIN` and `AI_DAILY_QUOTA` active, and configure hard spending caps in Google AI Studio / OpenAI billing dashboards.
-- Monitor Vercel Function Logs for HTTP `429` or `503` spikes without logging private prompt contents.
+- Keep `AI_RATE_LIMIT_PER_MIN` and `AI_DAILY_QUOTA` active, and configure hard spending caps / budget alerts in Google AI Studio / OpenAI billing dashboards.
+- Supabase atomic quota enforcement ensures cold starts or multiple Vercel Lambdas do not multiply the `AI_DAILY_QUOTA` ceiling.
+- Monitor Vercel Function Logs for HTTP `429` or `503` spikes (error logs never print visitor prompts, raw IPs, or secret keys).
 - **Disclaimer:** External free tiers (Vercel Hobby, Supabase Free, Gemini AI Studio Free Tier) are subject to provider quota changes and are never guaranteed to remain free indefinitely.

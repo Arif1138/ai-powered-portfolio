@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { PUBLIC_PROFILE, TECHNICAL_DNA } from "../../config/profile";
-import { PROJECTS_ALLOWLIST } from "../../config/projects-allowlist";
+import { EXCLUDED_REPOS, PROJECTS_ALLOWLIST } from "../../config/projects-allowlist";
 import { getVerifiedGitHubSnapshot } from "../github/snapshot";
 import type { KnowledgeDocumentInput } from "./types";
 
@@ -51,6 +51,7 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
     `LinkedIn Profile: ${PUBLIC_PROFILE.linkedin.url}`,
     `Public Email: Not publicly published yet (use GitHub or LinkedIn).`,
     `PDF Resume: Structured profile available at /resume; downloadable PDF not yet uploaded.`,
+    `Excluded Repositories (omitted from featured/public showcase): ${EXCLUDED_REPOS.join(", ")} — currently contain compiled .class files without published .java source code and are intentionally excluded per owner instruction.`,
     `Turkish Statement: ${PUBLIC_PROFILE.turkishSupportingStatement}`,
   ].join("\n");
 

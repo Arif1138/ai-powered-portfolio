@@ -126,7 +126,10 @@ async function fetchJson<T>(url: string): Promise<{ data: T | null; rateLimited:
     }
     return { data: (await response.json()) as T, rateLimited: false };
   } catch (error) {
-    console.warn(`[github-sync] Request failed for ${url}:`, error);
+    console.warn(
+      `[github-sync] Request failed for ${url}:`,
+      error instanceof Error ? error.message : "unknown error"
+    );
     return { data: null, rateLimited: false };
   }
 }

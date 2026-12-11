@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { extractClientIp } from "@/lib/security/chat-guard";
-import { checkChatRateLimit } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -40,7 +40,9 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = extractClientIp(request.headers);
-  const limit = checkChatRateLimit(`contact:${clientIp}`, Date.now(), {
+  const limit = await checkDistributedRateLimit({
+    scope: "contact",
+    clientKey: clientIp,
     perMinuteLimit: 3,
     dailyQuota: 100,
   });

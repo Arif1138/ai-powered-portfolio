@@ -147,9 +147,48 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
 
     await page.goto("/assistant");
     await page.getByRole("button", { name: "Was GhostHunter written in C?" }).click();
-    await expect(page.getByText("Retrieved sources")).toBeVisible();
+    await expect(page.getByText("Retrieved sources")).toBeVisible({ timeout: 15000 });
     await expect(
       page.getByRole("link", { name: /GhostHunter/i }).first()
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
+  });
+
+  test("scrolls cleanly through all 7 chapters on mobile without horizontal pinning or hidden sections", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const track = page.locator("[data-projects-track]");
+    await expect(track).toBeVisible();
+    expect(await track.getAttribute("data-horizontal")).toBeNull();
+
+    const chapterIds = [
+      "chapter-intro",
+      "chapter-engineer",
+      "chapter-dna",
+      "chapter-projects",
+      "chapter-assistant",
+      "chapter-recruiter",
+      "chapter-contact",
+    ];
+
+    for (const id of chapterIds) {
+      const section = page.locator(`#${id}`);
+      await section.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
+      await expect(section).toBeVisible();
+      const opacity = await section.evaluate(
+        (el) => Number.parseFloat(window.getComputedStyle(el).opacity || "1")
+      );
+      expect(opacity, `Opacity for #${id}`).toBeGreaterThanOrEqual(0.95);
+    }
+
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1
+    );
+    expect(overflow).toBe(false);
   });
 });

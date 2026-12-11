@@ -14,6 +14,7 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     ai,
+    distributedRateLimitConfigured: ai.supabaseConfigured,
     contactConfigured,
     snapshotSyncedAt: snapshot.syncedAt,
     snapshotRepoCount: Object.keys(snapshot.repos).length,
