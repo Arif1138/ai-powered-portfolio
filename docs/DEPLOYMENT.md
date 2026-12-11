@@ -8,7 +8,7 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 | :--- | :--- | :--- |
 | `AI_PRIMARY_PROVIDER` | Optional (`gemini`) | `gemini` or `openai` |
 | `GEMINI_API_KEY` | For live AI | Google AI Studio / Gemini API key |
-| `GEMINI_CHAT_MODEL` | Optional | Defaults to `gemini-2.5-flash-lite` |
+| `GEMINI_CHAT_MODEL` | Optional | Defaults to `gemini-3.5-flash-lite` |
 | `GEMINI_EMBEDDING_MODEL` | Optional | Defaults to `gemini-embedding-001` |
 | `OPENAI_API_KEY` | Optional fallback | OpenAI API key |
 | `OPENAI_CHAT_MODEL` | Optional | Defaults to `gpt-4o-mini` |

@@ -5,6 +5,7 @@ import {
   generateEmbedding,
   getAiConfigurationStatus,
   getSupabaseServerKey,
+  getSupabaseUrl,
 } from "../src/lib/ai/providers";
 import { chunkDocumentText } from "../src/lib/rag/chunker";
 import { buildApprovedKnowledgeDocuments } from "../src/lib/rag/documents";
@@ -44,11 +45,12 @@ async function main() {
   }
 
   const aiStatus = getAiConfigurationStatus();
+  const supabaseUrl = getSupabaseUrl();
   const supabaseKey = getSupabaseServerKey();
   if (
     !aiStatus.supabaseConfigured ||
     !supabaseKey ||
-    !process.env.SUPABASE_URL?.trim() ||
+    !supabaseUrl ||
     !aiStatus.activeEmbeddingProvider
   ) {
     console.error(
@@ -57,7 +59,7 @@ async function main() {
     process.exit(1);
   }
 
-  const supabase = createClient(process.env.SUPABASE_URL.trim(), supabaseKey);
+  const supabase = createClient(supabaseUrl, supabaseKey);
 
   // Fetch existing documents for incremental hash comparison & stale pruning
   const { data: existingRows, error: selectErr } = await supabase

@@ -20,7 +20,7 @@ export interface ChatTurnMessage {
   content: string;
 }
 
-const DEFAULT_GEMINI_CHAT_MODEL = "gemini-2.5-flash-lite";
+const DEFAULT_GEMINI_CHAT_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_GEMINI_EMBEDDING_MODEL = "gemini-embedding-001";
 const DEFAULT_OPENAI_CHAT_MODEL = "gpt-4o-mini";
 const DEFAULT_OPENAI_EMBEDDING_MODEL = "text-embedding-3-small";
@@ -43,8 +43,18 @@ export function getSupabaseServerKey(): string | null {
   );
 }
 
+export function getSupabaseUrl(): string | null {
+  const raw = process.env.SUPABASE_URL?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL?.trim() && getSupabaseServerKey());
+  return Boolean(getSupabaseUrl() && getSupabaseServerKey());
 }
 
 export function getAiConfigurationStatus(): AiConfigurationStatus {

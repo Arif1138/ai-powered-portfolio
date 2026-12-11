@@ -55,4 +55,4 @@ sequenceDiagram
 
 ## 4. Provider Abstraction & Model Configuration
 
-[`src/lib/ai/providers.ts`](../src/lib/ai/providers.ts) reads all models and keys from environment variables (`AI_PRIMARY_PROVIDER`, `GEMINI_CHAT_MODEL=gemini-2.5-flash-lite`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`, `OPENAI_CHAT_MODEL=gpt-4o-mini`, `OPENAI_EMBEDDING_MODEL=text-embedding-3-small`, `EMBEDDING_DIMENSIONS=768`). Dimension alignment between the embedding model and `vector(768)` is enforced explicitly.
+[`src/lib/ai/providers.ts`](../src/lib/ai/providers.ts) reads all models and keys from environment variables (`AI_PRIMARY_PROVIDER`, `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`, `OPENAI_CHAT_MODEL=gpt-4o-mini`, `OPENAI_EMBEDDING_MODEL=text-embedding-3-small`, `EMBEDDING_DIMENSIONS=768`). Dimension alignment between the embedding model and `vector(768)` is enforced explicitly.

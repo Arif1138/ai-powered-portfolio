@@ -123,3 +123,16 @@ as $$
   order by fused.rrf_score desc
   limit match_count;
 $$;
+
+-- Security & Role Privileges (least-privilege lock down for public/anon/authenticated)
+alter table public.knowledge_documents enable row level security;
+alter table public.knowledge_chunks enable row level security;
+
+revoke all on table public.knowledge_documents from public, anon, authenticated;
+revoke all on table public.knowledge_chunks from public, anon, authenticated;
+revoke execute on function public.match_knowledge_hybrid(vector(768), text, integer, double precision, double precision) from public, anon, authenticated;
+
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.knowledge_documents to service_role;
+grant select, insert, update, delete on table public.knowledge_chunks to service_role;
+grant execute on function public.match_knowledge_hybrid(vector(768), text, integer, double precision, double precision) to service_role;
