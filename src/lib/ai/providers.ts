@@ -30,15 +30,29 @@ export function getEmbeddingDimensions(): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 768;
 }
 
+/**
+ * Returns the configured Supabase server-side API key, supporting both
+ * Supabase's new `sb_secret_...` key (`SUPABASE_SECRET_KEY`) and legacy
+ * `service_role` JWT (`SUPABASE_SERVICE_ROLE_KEY`).
+ */
+export function getSupabaseServerKey(): string | null {
+  return (
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    null
+  );
+}
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(process.env.SUPABASE_URL?.trim() && getSupabaseServerKey());
+}
+
 export function getAiConfigurationStatus(): AiConfigurationStatus {
   const preferred: AiProviderName =
     process.env.AI_PRIMARY_PROVIDER === "openai" ? "openai" : "gemini";
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const hasOpenAi = Boolean(process.env.OPENAI_API_KEY?.trim());
-  const supabaseConfigured = Boolean(
-    process.env.SUPABASE_URL?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
-  );
+  const supabaseConfigured = isSupabaseConfigured();
 
   let activeProvider: AiProviderName | null = null;
   if (preferred === "gemini") {

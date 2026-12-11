@@ -17,7 +17,8 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 | `AI_RATE_LIMIT_PER_MIN` | Optional (`10`) | Per-IP chat requests per minute |
 | `AI_DAILY_QUOTA` | Optional (`200`) | Global daily chat cap |
 | `SUPABASE_URL` | Optional (for pgvector) | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional (for pgvector) | Server-only service role key |
+| `SUPABASE_SECRET_KEY` | Optional (for pgvector) | Supabase new `sb_secret_...` server secret key (preferred) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional (legacy) | Legacy Supabase `service_role` JWT key (supported fallback) |
 | `GITHUB_TOKEN` | Optional | Higher rate limit (5,000 req/hr) for `sync:github` |
 | `RESEND_API_KEY` | Optional (for `/contact`) | Resend email API key |
 | `CONTACT_FROM_EMAIL` | Optional | Verified sender address in Resend |

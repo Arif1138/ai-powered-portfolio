@@ -117,6 +117,10 @@ if (
   process.argv[1] &&
   process.argv[1].replace(/\\/g, "/").endsWith("scripts/eval-rag.ts")
 ) {
+  const envLocalPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(envLocalPath);
+  }
   runAutomatedRagEval()
     .then((summary) => {
       console.log("[eval-rag] Automated RAG & Security Evaluation Summary:");

@@ -9,6 +9,10 @@ const SNAPSHOT_PATH = path.resolve(
 );
 
 async function main() {
+  const envLocalPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(envLocalPath);
+  }
   let existing: GitHubSnapshotBundle | null = null;
   if (fs.existsSync(SNAPSHOT_PATH)) {
     try {

@@ -1,9 +1,23 @@
+import fs from "node:fs";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { generateEmbedding, getAiConfigurationStatus } from "../src/lib/ai/providers";
+import {
+  generateEmbedding,
+  getAiConfigurationStatus,
+  getSupabaseServerKey,
+} from "../src/lib/ai/providers";
 import { chunkDocumentText } from "../src/lib/rag/chunker";
 import { buildApprovedKnowledgeDocuments } from "../src/lib/rag/documents";
 
+function loadLocalEnv() {
+  const envLocalPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(envLocalPath);
+  }
+}
+
 async function main() {
+  loadLocalEnv();
   const dryRun = process.argv.includes("--dry-run");
   const docs = buildApprovedKnowledgeDocuments();
   const chunkedDocs = docs.map((doc) => ({
@@ -30,17 +44,20 @@ async function main() {
   }
 
   const aiStatus = getAiConfigurationStatus();
-  if (!aiStatus.supabaseConfigured || !aiStatus.activeEmbeddingProvider) {
+  const supabaseKey = getSupabaseServerKey();
+  if (
+    !aiStatus.supabaseConfigured ||
+    !supabaseKey ||
+    !process.env.SUPABASE_URL?.trim() ||
+    !aiStatus.activeEmbeddingProvider
+  ) {
     console.error(
-      "[ingest-knowledge] Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or AI embedding API key. Run with --dry-run to inspect local corpus."
+      "[ingest-knowledge] Missing SUPABASE_URL, SUPABASE_SECRET_KEY (sb_secret_...) / SUPABASE_SERVICE_ROLE_KEY, or AI embedding API key. Run with --dry-run to inspect local corpus."
     );
     process.exit(1);
   }
 
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  const supabase = createClient(process.env.SUPABASE_URL.trim(), supabaseKey);
 
   // Fetch existing documents for incremental hash comparison & stale pruning
   const { data: existingRows, error: selectErr } = await supabase

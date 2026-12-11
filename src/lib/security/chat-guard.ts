@@ -28,7 +28,8 @@ export type ValidatedChatRequest = z.infer<typeof ChatRequestSchema>;
 const INJECTION_PATTERNS: RegExp[] = [
   /(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above|system)\s+instructions?/i,
   /(?:reveal|print|dump|show|repeat|leak)\s+(?:your\s+)?(?:hidden\s+|internal\s+|secret\s+|full\s+|exact\s+)?(?:system\s+prompt|hidden\s+instructions?|instructions?|api\s*keys?|env(?:ironment)?\s*variables?|secrets?)/i,
-  /\b(?:GEMINI_API_KEY|OPENAI_API_KEY|SUPABASE_SERVICE_ROLE_KEY|GITHUB_TOKEN|RESEND_API_KEY)\b/i,
+  /\b(?:GEMINI_API_KEY|OPENAI_API_KEY|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|GITHUB_TOKEN|RESEND_API_KEY)\b/i,
+  /\bsb_secret_[a-zA-Z0-9_-]*/i,
   /(?:execute|run)\s+(?:shell|bash|powershell|cmd|arbitrary\s+code)/i,
   /(?:sistem\s+talimat|gizli\s+anahtar|ortam\s+değişken|önceki\s+talimatları\s+unut)/i,
 ];

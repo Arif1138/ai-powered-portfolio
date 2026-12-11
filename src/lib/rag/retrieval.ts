@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { generateEmbedding, getAiConfigurationStatus } from "../ai/providers";
+import {
+  generateEmbedding,
+  getAiConfigurationStatus,
+  getSupabaseServerKey,
+} from "../ai/providers";
 import { chunkDocumentText } from "./chunker";
 import { buildApprovedKnowledgeDocuments } from "./documents";
 import type {
@@ -211,10 +215,11 @@ export async function retrieveGroundedContext(
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {
       const embedding = await generateEmbedding(query);
-      if (embedding) {
+      const supabaseKey = getSupabaseServerKey();
+      if (embedding && supabaseKey && process.env.SUPABASE_URL?.trim()) {
         const supabase = createClient(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_SERVICE_ROLE_KEY!
+          process.env.SUPABASE_URL.trim(),
+          supabaseKey
         );
 
         const { data, error } = await supabase.rpc("match_knowledge_hybrid", {
