@@ -98,6 +98,7 @@ export const enDictionary: Dictionary = {
       suggestedHeading: "Recruiter & technical questions",
       suggestedQuestions: [
         "Which programming languages does Arif know?",
+        "Was GhostHunter written in C?",
         "What did Arif build individually in GhostHunter?",
         "What algorithms are used in SnakeGameOnC?",
         "What ML metrics did WeatherConditionsInWW2 achieve?",

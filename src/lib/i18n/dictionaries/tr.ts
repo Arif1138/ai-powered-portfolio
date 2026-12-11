@@ -98,6 +98,7 @@ export const trDictionary: Dictionary = {
       suggestedHeading: "İşe alım ve teknik örnek sorular",
       suggestedQuestions: [
         "Arif hangi programlama dillerini biliyor?",
+        "GhostHunter C ile mi yazıldı?",
         "GhostHunter projesinde Arif bireysel olarak neleri geliştirdi?",
         "SnakeGameOnC projesinde hangi algoritmalar kullanıldı?",
         "WeatherConditionsInWW2 hangi ML metriklerine ulaştı?",

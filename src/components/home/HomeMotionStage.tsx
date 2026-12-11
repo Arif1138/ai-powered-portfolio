@@ -385,7 +385,7 @@ export function HomeMotionStage({
       <nav
         aria-label="Chapter progress"
         data-no-print="true"
-        className="fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex"
+        className="fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-1 xl:flex"
       >
         {chapters.map((chapter) => {
           const isActive = activeChapter === chapter.id;
@@ -396,7 +396,7 @@ export function HomeMotionStage({
               onClick={() => scrollToChapter(chapter.id)}
               aria-label={chapter.label}
               aria-current={isActive ? "true" : undefined}
-              className="group flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-xs transition-colors"
+              className="group flex min-h-6 min-w-6 items-center justify-end gap-2 rounded-sm px-2 py-1 text-xs transition-colors"
             >
               <span className="hidden rounded bg-obsidian/90 px-2 py-0.5 font-mono text-[11px] text-paper group-hover:inline group-focus-visible:inline">
                 {chapter.label}

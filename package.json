@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "sync:github": "tsx scripts/sync-github.ts",
-    "ingest:knowledge": "tsx scripts/ingest-knowledge.ts"
+    "ingest:knowledge": "tsx scripts/ingest-knowledge.ts",
+    "eval:rag": "tsx scripts/eval-rag.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

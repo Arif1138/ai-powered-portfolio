@@ -1,0 +1,155 @@
+import { expect, test } from "@playwright/test";
+
+const REQUIRED_ROUTES = [
+  "/",
+  "/tr",
+  "/about",
+  "/projects",
+  "/projects/ghost-hunter",
+  "/assistant",
+  "/recruiter",
+  "/resume",
+  "/contact",
+  "/privacy",
+];
+
+const VIEWPORTS = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+];
+
+test.describe("BEYOND THE CODE End-to-End Verification", () => {
+  test("serves all required EN/TR routes with 200 and returns 404 on unknown route", async ({
+    request,
+  }) => {
+    for (const route of REQUIRED_ROUTES) {
+      const res = await request.get(route);
+      expect(res.status(), `Route ${route}`).toBe(200);
+    }
+
+    const endpoints = [
+      "/api/health",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/opengraph-image",
+    ];
+    for (const ep of endpoints) {
+      const res = await request.get(ep);
+      expect(res.status(), `Endpoint ${ep}`).toBe(200);
+    }
+
+    const notFound = await request.get("/non-existent-trajectory-xyz");
+    expect(notFound.status()).toBe(404);
+  });
+
+  test("switches cleanly between EN and TR and preserves Turkish glyphs", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("#hero-headline")).toContainText("BEYOND THE CODE.");
+    await page.getByRole("link", { name: "TR", exact: true }).click();
+    await expect(page).toHaveURL(/\/tr$/);
+    await expect(page.locator("#engineer-heading")).toContainText("Mühendis");
+    await expect(page.locator("body")).toContainText("ğ");
+    await page.getByRole("link", { name: "EN", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("#engineer-heading")).toContainText("The Engineer");
+  });
+
+  test("has zero horizontal overflow across 360px to 1920px viewports", async ({
+    page,
+  }) => {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize(vp);
+      await page.goto("/");
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth + 1
+      );
+      expect(overflow, `Overflow at ${vp.width}x${vp.height}`).toBe(false);
+    }
+  });
+
+  test("supports keyboard navigation, Technical DNA tabs, and floating Ask Arif AI dialog", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/");
+
+    // Skip link reachable via keyboard Tab
+    await page.keyboard.press("Tab");
+    const skipFocused = await page.evaluate(() =>
+      document.activeElement?.classList.contains("skip-link")
+    );
+    expect(skipFocused).toBe(true);
+
+    // Technical DNA tab switch
+    const javaTab = page.getByRole("tab", { name: /Java/i });
+    await javaTab.click();
+    await expect(javaTab).toHaveAttribute("aria-selected", "true");
+
+    // Mobile drawer check
+    if (isMobile) {
+      await page.getByRole("button", { name: "Open navigation menu" }).click();
+      const drawer = page.getByRole("dialog", { name: "Mobile navigation" });
+      await expect(drawer).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(drawer).toBeHidden();
+    }
+
+    // Floating assistant dialog opens and closes cleanly on Escape
+    await page.getByRole("button", { name: "Ask Arif AI" }).click();
+    const dialog = page.getByRole("dialog", { name: "Ask Arif AI" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("respects prefers-reduced-motion without pinning or hiding content", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const track = page.locator("[data-projects-track]");
+    await expect(track).toBeVisible();
+    const horizontalAttr = await track.getAttribute("data-horizontal");
+    expect(horizontalAttr).toBeNull();
+
+    await expect(page.locator("#chapter-contact")).toBeVisible();
+  });
+
+  test("filters projects, verifies GhostHunter code evidence, and handles unconfigured AI & contact honestly", async ({
+    page,
+  }) => {
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "Team", exact: true }).click();
+    await expect(page).toHaveURL(/ownership=team/);
+    await expect(page.getByText("GhostHunter (GhostHunterINC)")).toBeVisible();
+
+    await page.goto("/projects/ghost-hunter");
+    await expect(page.getByText("src/BaseToken.java").first()).toBeVisible();
+    await expect(page.getByText("1 commit")).toBeVisible();
+
+    await page.goto("/contact");
+    await expect(
+      page.getByText("Email Delivery Not Configured Yet")
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /unconfigured/i })
+    ).toBeDisabled();
+
+    await page.goto("/assistant");
+    await page.getByRole("button", { name: "Was GhostHunter written in C?" }).click();
+    await expect(page.getByText("Retrieved sources")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /GhostHunter/i }).first()
+    ).toBeVisible();
+  });
+});
