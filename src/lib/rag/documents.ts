@@ -48,7 +48,7 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
     `Career Interests: ${PUBLIC_PROFILE.careerInterests.join(", ")}`,
     `Internship Status: Open to Software Engineering, AI, Machine Learning, and Data Science internships.`,
     `GitHub Profile: ${PUBLIC_PROFILE.githubUrl}`,
-    `LinkedIn Profile (owner-provided, pending live check): ${PUBLIC_PROFILE.linkedin.url}`,
+    `LinkedIn Profile: ${PUBLIC_PROFILE.linkedin.url}`,
     `Public Email: Not publicly published yet (use GitHub or LinkedIn).`,
     `PDF Resume: Structured profile available at /resume; downloadable PDF not yet uploaded.`,
     `Turkish Statement: ${PUBLIC_PROFILE.turkishSupportingStatement}`,

@@ -128,7 +128,7 @@ export const enDictionary: Dictionary = {
       lead: "Available for Software Engineering, AI, Machine Learning, and Data Science internships.",
       availability: "Status: Open to Internship Opportunities",
       githubLabel: "GitHub — Arif1138",
-      linkedinLabel: "LinkedIn — ariferd",
+      linkedinLabel: "LinkedIn — ariferdemtasgin",
       linkedinUnverifiedNote: "Link provided by owner (awaiting manual live check)",
       openContactPage: "Go to contact options",
     },

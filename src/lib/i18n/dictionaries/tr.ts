@@ -128,7 +128,7 @@ export const trDictionary: Dictionary = {
       lead: "Yazılım Mühendisliği, Yapay Zekâ, Makine Öğrenmesi ve Veri Bilimi stajları için iletişime açığım.",
       availability: "Durum: Staj Fırsatlarına Açık",
       githubLabel: "GitHub — Arif1138",
-      linkedinLabel: "LinkedIn — ariferd",
+      linkedinLabel: "LinkedIn — ariferdemtasgin",
       linkedinUnverifiedNote: "Sahibi tarafından paylaşıldı (canlı doğrulama bekliyor)",
       openContactPage: "İletişim sayfasına git",
     },

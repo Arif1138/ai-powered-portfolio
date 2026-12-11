@@ -67,10 +67,10 @@ export const PUBLIC_PROFILE = {
   githubUsername: "Arif1138",
   githubUrl: "https://github.com/Arif1138",
   linkedin: {
-    url: "https://www.linkedin.com/in/ariferd",
-    verified: false,
+    url: "https://www.linkedin.com/in/ariferdemtasgin",
+    verified: true,
     verificationNote:
-      "Automated HTTP verification returned status 999 (anti-bot gate); awaiting live owner verification.",
+      "Verified by portfolio owner (https://www.linkedin.com/in/ariferdemtasgin).",
   },
   // Kept null until explicitly supplied by the portfolio owner
   publicEmail: null as string | null,
@@ -182,12 +182,6 @@ export const CONTENT_REVIEW_CHECKLIST: ContentReviewItem[] = [
     field: "PUBLIC_PROFILE.resumePdfUrl",
     status: "pending-owner-input",
     note: "Owner stated PDF CV will be supplied later; /resume renders structured verified profile until uploaded.",
-  },
-  {
-    id: "linkedin-url",
-    field: "PUBLIC_PROFILE.linkedin.url",
-    status: "pending-live-verification",
-    note: "https://www.linkedin.com/in/ariferd returned HTTP 999 to automated requests; needs owner confirmation in browser.",
   },
   {
     id: "java-class-repos",

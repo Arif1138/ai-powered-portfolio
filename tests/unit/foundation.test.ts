@@ -31,7 +31,8 @@ describe("Portfolio Foundation Configuration", () => {
     expect(PUBLIC_PROFILE.publicEmail).toBeNull();
     expect(PUBLIC_PROFILE.resumePdfUrl).toBeNull();
     expect(PUBLIC_PROFILE.githubUsername).toBe("Arif1138");
-    expect(PUBLIC_PROFILE.linkedin.url).toBe("https://www.linkedin.com/in/ariferd");
+    expect(PUBLIC_PROFILE.linkedin.url).toBe("https://www.linkedin.com/in/ariferdemtasgin");
+    expect(PUBLIC_PROFILE.linkedin.verified).toBe(true);
     expect(CONTENT_REVIEW_CHECKLIST.length).toBeGreaterThanOrEqual(3);
   });
 

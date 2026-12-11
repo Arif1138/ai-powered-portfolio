@@ -86,7 +86,7 @@ docs/                             # Educational architecture & interview prepara
 
 1. **AI Assistant (`Ask Arif AI`):** Add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) to `.env.local` / Vercel env vars. Optionally configure `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, apply [`supabase/migrations/001_rag_schema.sql`](supabase/migrations/001_rag_schema.sql), and run `npm run ingest:knowledge`.
 2. **Contact Form Delivery:** Add `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL`.
-3. **Owner Profile Items (in [`src/config/profile.ts`](src/config/profile.ts)):** Supply `publicEmail`, upload an approved PDF CV (`public/resume/...`) and set `resumePdfUrl`, and verify `https://www.linkedin.com/in/ariferd` in a logged-in browser.
+3. **Owner Profile Items (in [`src/config/profile.ts`](src/config/profile.ts)):** Supply `publicEmail` and upload an approved PDF CV (`public/resume/...`) and set `resumePdfUrl`.
 
 ---
 
