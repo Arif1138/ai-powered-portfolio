@@ -182,6 +182,13 @@ export const enDictionary: Dictionary = {
     updatedLabel: "Last Updated",
     repositoryLink: "View Repository on GitHub",
     demoUnavailable: "No live web demo published",
+    codeEvidenceHeading: "Verified Source Code Excerpts",
+    linesLabel: "lines",
+    openFileOnGithub: "Inspect full file on GitHub",
+    languageBytesHeading: "Repository Language Composition (Bytes)",
+    snapshotSyncedLabel: "Snapshot synced",
+    contributorsActivityHeading: "GitHub Commit Activity (Team Repo)",
+    commitsCountLabel: "commits",
   },
   assistantPage: {
     title: "Ask Arif AI",

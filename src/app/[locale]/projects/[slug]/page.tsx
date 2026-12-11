@@ -5,6 +5,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
 import { getProjectBySlug, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
+import {
+  computeLanguageBreakdown,
+  getProjectSnapshot,
+  getVerifiedGitHubSnapshot,
+} from "@/lib/github/snapshot";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -48,6 +53,13 @@ export default async function ProjectCaseStudyPage({
     notFound();
   }
 
+  const snapshotBundle = getVerifiedGitHubSnapshot();
+  const snapshot = getProjectSnapshot(project.slug);
+  const languageBreakdown = snapshot
+    ? computeLanguageBreakdown(snapshot.languages)
+    : [];
+  const syncedDate = snapshotBundle.syncedAt.slice(0, 10);
+
   return (
     <article className="bg-obsidian text-paper">
       <div className="mx-auto max-w-[1440px] space-y-14 px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
@@ -68,6 +80,9 @@ export default async function ProjectCaseStudyPage({
             </span>
             <span className="border border-[var(--hairline-dark)] px-3 py-1 text-silver">
               {project.status[typedLocale]}
+            </span>
+            <span className="border border-[var(--hairline-dark)] px-3 py-1 font-mono text-silver tabular-nums">
+              {dict.caseStudy.snapshotSyncedLabel}: {syncedDate}
             </span>
           </div>
 
@@ -100,7 +115,7 @@ export default async function ProjectCaseStudyPage({
                 {dict.caseStudy.updatedLabel}
               </dt>
               <dd className="mt-1 font-mono text-sm text-paper tabular-nums">
-                {project.lastUpdated}
+                {snapshot?.pushedAt ? snapshot.pushedAt.slice(0, 10) : project.lastUpdated}
               </dd>
             </div>
             <div>
@@ -221,9 +236,103 @@ export default async function ProjectCaseStudyPage({
                 </div>
               </section>
             ) : null}
+
+            {/* Verified Read-Only Source Code Excerpts */}
+            {snapshot && snapshot.codeExcerpts.length > 0 ? (
+              <section className="space-y-6 border-t border-[var(--hairline-dark)] pt-8">
+                <h2 className="font-display text-2xl font-semibold text-paper">
+                  {dict.caseStudy.codeEvidenceHeading}
+                </h2>
+                <div className="space-y-6">
+                  {snapshot.codeExcerpts.map((snippet) => (
+                    <div
+                      key={snippet.path}
+                      className="border border-[var(--hairline-dark)] bg-graphite/70"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline-dark)] px-4 py-3 text-xs">
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono font-medium text-paper">
+                            {snippet.path}
+                          </span>
+                          <span className="font-mono text-silver tabular-nums">
+                            {snippet.linesCount} {dict.caseStudy.linesLabel}
+                          </span>
+                        </div>
+                        <a
+                          href={snippet.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-periwinkle hover:underline"
+                        >
+                          <span>{dict.caseStudy.openFileOnGithub}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-paper/90">
+                        <code>{snippet.excerpt}</code>
+                      </pre>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </div>
 
           <aside className="space-y-8 lg:col-span-5">
+            {languageBreakdown.length > 0 ? (
+              <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+                <h2 className="font-display text-xl font-semibold text-paper">
+                  {dict.caseStudy.languageBytesHeading}
+                </h2>
+                <ul className="space-y-3">
+                  {languageBreakdown.map((lang) => (
+                    <li key={lang.name} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-paper">{lang.name}</span>
+                        <span className="text-silver tabular-nums">
+                          {lang.bytes.toLocaleString("en-US")} B ({lang.percentage}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-obsidian">
+                        <div
+                          className="h-full bg-periwinkle"
+                          style={{ width: `${Math.max(4, lang.percentage)}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {snapshot && snapshot.contributors.length > 0 ? (
+              <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+                <h2 className="font-display text-xl font-semibold text-paper">
+                  {dict.caseStudy.contributorsActivityHeading}
+                </h2>
+                <ul className="space-y-2.5 text-sm">
+                  {snapshot.contributors.map((contributor) => (
+                    <li
+                      key={contributor.login}
+                      className="flex items-center justify-between border-b border-[var(--hairline-dark)]/60 pb-2 last:border-b-0 last:pb-0"
+                    >
+                      <a
+                        href={contributor.htmlUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-xs text-periwinkle hover:underline sm:text-sm"
+                      >
+                        @{contributor.login}
+                      </a>
+                      <span className="font-mono text-xs text-silver tabular-nums">
+                        {contributor.contributions} {dict.caseStudy.commitsCountLabel}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
             <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
               <h2 className="font-display text-xl font-semibold text-paper">
                 {dict.caseStudy.algorithmsHeading}

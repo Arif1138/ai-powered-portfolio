@@ -142,6 +142,13 @@ export interface Dictionary {
     updatedLabel: string;
     repositoryLink: string;
     demoUnavailable: string;
+    codeEvidenceHeading: string;
+    linesLabel: string;
+    openFileOnGithub: string;
+    languageBytesHeading: string;
+    snapshotSyncedLabel: string;
+    contributorsActivityHeading: string;
+    commitsCountLabel: string;
   };
   assistantPage: {
     title: string;

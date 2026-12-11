@@ -182,6 +182,13 @@ export const trDictionary: Dictionary = {
     updatedLabel: "Son Güncelleme",
     repositoryLink: "GitHub Deposunu Aç",
     demoUnavailable: "Yayında olan canlı demo bulunmuyor",
+    codeEvidenceHeading: "Doğrulanmış Kaynak Kod Kesitleri",
+    linesLabel: "satır",
+    openFileOnGithub: "Dosyanın tamamını GitHub'da incele",
+    languageBytesHeading: "Depo Dil Dağılımı (Bayt)",
+    snapshotSyncedLabel: "Anlık görüntü güncellemesi",
+    contributorsActivityHeading: "GitHub Commit Etkinliği (Ekip Deposu)",
+    commitsCountLabel: "commit",
   },
   assistantPage: {
     title: "Ask Arif AI",

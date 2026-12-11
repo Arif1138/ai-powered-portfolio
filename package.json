@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:github": "tsx scripts/sync-github.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

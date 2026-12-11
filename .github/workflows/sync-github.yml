@@ -1,0 +1,42 @@
+name: Sync Public GitHub Snapshot
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync allowlisted public GitHub repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync:github
+
+      - name: Commit updated snapshot if changed
+        run: |
+          if [ -n "$(git status --porcelain src/data/snapshots/github-snapshot.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add src/data/snapshots/github-snapshot.json
+            git commit -m "chore: refresh verified GitHub repository snapshot"
+            git push
+          else
+            echo "No snapshot changes."
+          fi

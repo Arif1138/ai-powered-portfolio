@@ -1,0 +1,253 @@
+{
+  "syncedAt": "2026-12-11T17:33:00.116Z",
+  "source": "fallback",
+  "repos": {
+    "ghost-hunter": {
+      "slug": "ghost-hunter",
+      "owner": "yakup-efe-akca",
+      "repo": "ghost-hunter-game",
+      "fullName": "yakup-efe-akca/ghost-hunter-game",
+      "htmlUrl": "https://github.com/yakup-efe-akca/ghost-hunter-game",
+      "defaultBranch": "main",
+      "description": null,
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "pushedAt": "2026-11-01T19:35:20Z",
+      "updatedAt": "2026-11-01T19:35:23Z",
+      "commitSha": null,
+      "languages": {
+        "Java": 59407
+      },
+      "readmeExcerpt": "# 👻 GhostHunterINC (2D Arcade Game)\n\nThis project is a 2D grid-based arcade game developed in Java. A level-based arcade game where the player must clear ghosts using a vacuum and advance to progressively harder stages before the time runs out.\n\n## 👥 Development Team & Roles\n\n* **Yakup Efe Akca:** \n  * **Game Engine:** Built the core `GameLoop` using JavaFX `AnimationTimer` for smooth 60 FPS gameplay.\n  * **Game State & Levels:** Created the level progression, win/lose conditions, timers, and the in-game HUD.\n  * **Spawning System:** Programmed the spawn mechanics for all enemies and power-up tokens.\n  * **Collision Logic:** Implemented `Shape.intersect` for enemy damage, token collection, and vacuum mechanics.\n  * **Player Mechanics:** Developed the `Hunter` class (4-way movement, health/energy tracking, map boundaries).\n  * **Configuration:** Built the `Config` class to read game settings from a text file into a `HashMap`.\n     \n* **Arif Erdem Taşgın:**\n* # Ghost Hunter - Core Engine & Mechanics\n\nThis section of the project focuses on the core game engine architecture, the physics/collision system, and the primary gameplay mechanics built using JavaFX.\n\n## 🚀 Key Features & Responsibilities (Contributor 3)\n\n### 1. Game Loop Architecture (AnimationTimer)\nImplemented a custom, time-based game loop using JavaFX's `AnimationTimer`. \n* Calculated precise delta time (`second`) to ensure consistent movement, energy depletion, and entity scaling regardless of frame rate fluctuations.\n* Handled concurrent modifications safely by iterating through entity and token lists dynamically (`size() - 1 to 0`).\n\n### 2. Polymorphic Token System\nEngineered a scalable, object-oriented buff system using inheritance and polymorphism.\n* **Health Token:** Instantly restores player HP using pre-configured map bounds.\n* **Range Token:** Permanently expands the player's vacuum scanner area.\n* **Eye Token (Time-based):** Triggers a 5-second \"X-Ray\" vision mode, revealing all invisible entities globally. \n* *Architecture:* Handled uniformly via a polymorphic `applyBenefit(Hunter h)` method, allowing the game loop to process all token types seamlessly without messy `switch` statements.\n\n### 3. Advanced Collision Detection\nSolved the infamous JavaFX nested `Group` coordinate problem (where inner shapes default to `0,0`).\n* Replaced flawed `Shape.intersect` logic with robust `localToScene` and `getBoundsInParent()` bounding box calculations.\n* Ensured pixel-perfect collision detection between the Hunter, dynamic Tokens, and paranormal entities regardless of their parent group translations.\n\n### 4. Vacuum Mechanic & Mouse Tracking\nDeveloped the primary \"Luigi's Mansion\" style ghost-catching mechanic.\n* **Dynamic Shrinking:** Ghosts caught inside the scanner bounds progressively scale down (`setScaleX/Y`) based on delta time, and are entirely removed from the scene and memory upon reaching a `<0.1` scale threshold.\n* **Trigonometric Aiming:** Integrated `Math.atan2` to track the user's mouse coordinates (`setOnMouseMoved` / `setOnMouseDragged`), allowing the hunter's scanner triangle to smoothly rotate 360 degrees and aim precisely at the cursor.\n\n### 5. Debugging & Cheat Key System\nBuilt comprehensive developer tools to assist with balancing and testing:\n* ** God Mode:** Instantly restores Health and Vacuum Energy to maximum, and applies an infinite duration to the Eye Token (Global visibility).\n* ** Debug Hitboxes:** Toggles a visual overlay showing the exact dashed physical borders of the playable area and forces all ghost entities to become visible to test boundary collisions.\n* *Logic Management:* Built a unified, conflict-free visibility state manager (`h1.isEyeActive() || isBeingVacuumed || cheatActive`) to prevent frame-flickering.\n  \n**Yavuz Selim Durdubaş:**\n\n# Ghost Hunter - UI Architecture & Visual Components\n\nThis section of the project focuses on the graphical user interface, including screen backgrounds, dynamic status bars, and the end-game panels built using JavaFX.\n\n## 🚀 Key Features & Responsibilities (Contributor 2)\n\n### 1. In-Game HUD (Heads-Up Display)\n\nDesigned and implemented the core status indicators that provide real-time feedback to the player during gameplay.\n\n* **Health & Vacuum Bars:** Developed the dynamic bar components for the Health and Vacuum meters, calculating and mapping their fill levels directly to the player's in-game status, entity collisions, and vacuum usage.\n\n### 2. End-Game Panels (Win/Lose Screens)\n…",
+      "contributors": [
+        {
+          "login": "yakup-efe-akca",
+          "contributions": 6,
+          "htmlUrl": "https://github.com/yakup-efe-akca"
+        },
+        {
+          "login": "yavuzselimdurdubas",
+          "contributions": 2,
+          "htmlUrl": "https://github.com/yavuzselimdurdubas"
+        },
+        {
+          "login": "Arif1138",
+          "contributions": 1,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "src/BaseToken.java",
+          "url": "https://github.com/yakup-efe-akca/ghost-hunter-game/blob/main/src/BaseToken.java",
+          "language": "Java",
+          "linesCount": 41,
+          "excerpt": "import javafx.scene.Group;\nimport javafx.scene.shape.Shape;\n\n/**\n * Arif Erdem Taşgın 150124070\n * * BaseToken Class:\n * The BaseToken abstract class serves as a blueprint for all collectible items in the game, defining their shared visual properties and requiring them to implement a specific power-up effect for the player.\n */\n\npublic abstract class BaseToken {\n\n\tprotected Group group;\n\tprotected String type;\n\tprotected Shape body;\n\t\n\tpublic abstract void applyBenefit (Hunter hunter);\n\n\tpublic Group getGroup() {\n\t\treturn group;\n\t}\n\n\tpublic void setGroup(Group group) {\n\t\tthis.group = group;\n\t}\n\n\tpublic String getType() {\n\t\treturn type;\n\t}\n\n\tpublic void setType(String type) {\n\t\tthis.type = type;\n\t}\n\n\tpublic Shape getBody() {\n\t\treturn body;\n\t}\n\n\tpublic void setBody(Shape body) {\n\t\tthis.body = body;\n\t}\n}"
+        },
+        {
+          "path": "src/GameLoop.java",
+          "url": "https://github.com/yakup-efe-akca/ghost-hunter-game/blob/main/src/GameLoop.java",
+          "language": "Java",
+          "linesCount": 574,
+          "excerpt": "import java.util.ArrayList;\nimport java.util.HashSet;\nimport javafx.animation.AnimationTimer;\nimport javafx.animation.KeyFrame;\nimport javafx.animation.Timeline;\nimport javafx.application.Application;\nimport javafx.geometry.Bounds;\nimport javafx.geometry.Pos;\nimport javafx.scene.Scene;\nimport javafx.scene.image.Image;\nimport javafx.scene.image.ImageView;\nimport javafx.scene.input.KeyCode;\nimport javafx.scene.layout.Pane;\nimport javafx.scene.layout.StackPane;\nimport javafx.scene.layout.VBox;\nimport javafx.scene.paint.Color;\nimport javafx.scene.shape.Rectangle;\nimport javafx.scene.shape.Shape;\nimport javafx.scene.text.Font;\nimport javafx.scene.text.Text;\nimport javafx.stage.Stage;\nimport javafx.util.Duration;\n\n/**\n * Yakup Efe Akça 150124078\n * * GameLoop Class:\n * This is the core application class that drives the entire game.\n * It manages the main animation loop, entity spawning, collision detection,\n * user inputs, level transitions, and updates to the Heads-Up Display (HUD).\n */\n\npublic class GameLoop extends Application {\n\n\tpublic static void main(String[] args) {\n\t\tlaunch(args);\n\t}\n\tpublic ArrayList<ParanormalEntity> currentActiveEntities = new ArrayList<ParanormalEntity>();\n\tpublic ArrayList<BaseToken> currentActiveTokens = new ArrayList<BaseToken>();\n\tAnimationTimer animation;\n\n\tConfig config1;\n\tRectangle borderLine;"
+        }
+      ]
+    },
+    "weather-conditions-ww2": {
+      "slug": "weather-conditions-ww2",
+      "owner": "Arif1138",
+      "repo": "WeatherConditionsInWW2",
+      "fullName": "Arif1138/WeatherConditionsInWW2",
+      "htmlUrl": "https://github.com/Arif1138/WeatherConditionsInWW2",
+      "defaultBranch": "main",
+      "description": "An end-to-end machine learning pipeline predicting maximum daily temperatures using historical weather and station location data, featuring a Random Forest Regressor model optimized with scikit-learn.",
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-10-31T00:00:00Z",
+      "updatedAt": "2026-10-31T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "Jupyter Notebook": 224658
+      },
+      "readmeExcerpt": "# Weather Maximum Temperature Prediction 🌡️\n\nThis repository contains an end-to-end machine learning project designed to predict the daily maximum temperature (`MaxTemp`) based on historical weather records and geographical station data. \n\nThe project demonstrates a complete data science workflow, including data cleaning, relational merging, feature engineering, data leakage prevention, standard scaling, and the transition from a baseline linear model to an advanced ensemble algorithm.\n\n## Features & Workflow\n\n* **Data Wrangling:** Merges two large datasets (`Summary of Weather.csv` and `Weather Station Locations.csv`) using inner joins on station IDs.\n* **Robust Preprocessing:** \n  * Replaces trace precipitation/snowfall values (`'T'`) with numeric zeroes.\n  * Dynamically drops columns with excessive missing values using thresholding.\n  * Filters for purely numerical data to prevent type errors during model training.\n* **Leakage Prevention:** Removes redundant target-correlated features (like `MeanTemp`, `MIN`, `MAX`) to ensure the model learns generalized patterns rather than memorizing exact mathematical derivatives.\n* **Feature Scaling:** Implements `StandardScaler` to normalize features (e.g., elevation vs. precipitation) to a uniform range, applying `fit_transform` to training data and `transform` to testing data to prevent data leakage.\n* **Model Training & Selection:** \n  * Established a baseline using `LinearRegression` (R² Score: ~0.44).\n  * Upgraded to `RandomForestRegressor` to capture non-linear, complex weather patterns, achieving a final R² Score of **~0.95**.\n* **Production Ready:** Exports the trained model and the feature scaler via `joblib` for immediate deployment and inference.\n\n## Prerequisites\n\nEnsure you have Python 3.x installed along with the following libraries:\n* `pandas`\n* `scikit-learn`\n* `joblib`\n\n## Installation\n\n1. Clone the repository:\n   ```bash\n   git clone [https://github.com/Arif1138/weather-temp-prediction.git](https://github.com/Arif1138/weather-temp-prediction.git)\n   cd weather-temp-prediction",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "WeatherConditionsInWorldWarTwo.ipynb",
+          "url": "https://github.com/Arif1138/WeatherConditionsInWW2/blob/main/WeatherConditionsInWorldWarTwo.ipynb",
+          "language": "Python",
+          "linesCount": 24,
+          "excerpt": "import pandas as pd\nimport numpy as np\nimport seaborn as sns\nimport matplotlib.pyplot as plt \n\n# ---\n\ndf = pd.read_csv('Summary of Weather.csv',low_memory=False)\n\n# ---\n\ndf.head()\n\n# ---\n\ndf.info()\n\n# ---\n\ndf.isnull().sum()\n\n# ---\n\ndf[\"Precip\"].unique()"
+        }
+      ]
+    },
+    "snake-game-c": {
+      "slug": "snake-game-c",
+      "owner": "Arif1138",
+      "repo": "SnakeGameOnC",
+      "fullName": "Arif1138/SnakeGameOnC",
+      "htmlUrl": "https://github.com/Arif1138/SnakeGameOnC",
+      "defaultBranch": "main",
+      "description": null,
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-10-14T00:00:00Z",
+      "updatedAt": "2026-10-14T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "C": 4443
+      },
+      "readmeExcerpt": "# CLI Snake Game in C\n\nA real-time, terminal-based Snake game implemented in pure C for Windows. This project demonstrates core data structure principles by modeling the snake's body as a **Circular Queue (FIFO)** and utilizing an auxiliary **Occupancy Grid** for instant $O(1)$ collision checks.\n\n---\n\n## Architecture & Data Structures\n\n* **Snake Body as a Queue:**\n  * **Head (Rear):** Every move enqueues the candidate head position into the queue.\n  * **Tail (Front):** When no food is eaten, the oldest cell (the tail) is dequeued. Eating food skips dequeuing, allowing the snake to grow naturally.\n* **Occupancy Grid ($O(1)$ Collision Lookup):**\n  * A 2D boolean array (`occupied[BOARD_SIZE][BOARD_SIZE]`) mirrors the board state.\n  * Lookups avoid iterating through body segments, reducing collision detection complexity from $O(N)$ to $O(1)$ per frame.\n  * **Departing Tail Mechanic:** Properly handles the edge case where the head moves into the tail's departing position on the same tick without triggering a false collision.\n* **Low-Latency Input & Flicker-Free Display:**\n  * Uses Windows API `GetAsyncKeyState` to read hardware keystrokes asynchronously, bypassing terminal input buffer delays.\n  * Leverages `SetConsoleCursorPosition` to overwrite the console buffer in place instead of calling `system(\"cls\")`, eliminating screen flickering.\n\n---\n\n## Features\n\n- Dynamic circular buffer managing snake coordinates\n- Wall collision and self-collision detection\n- Random food placement ensuring it never spawns on top of the snake\n- Dual-control scheme: **WASD** and **Arrow Keys**\n- Real-time score counter and Game Over state\n\n---\n\n## Controls\n\n| Key | Action |\n| :---: | :--- |\n| **W** / **Up Arrow** | Move Up |\n| **S** / **Down Arrow** | Move Down |\n| **A** / **Left Arrow** | Move Left |\n| **D** / **Right Arrow** | Move Right |\n| **Q** | Quit Game |\n\n---\n\n## Prerequisites & Compilation\n\nThis implementation targets the **Windows Console** environment (`windows.h`).\n\n### Requirements\n* GCC compiler (MinGW-w64 or MSYS2)\n\n### Building the Project\n\nOpen your terminal in the project directory and run:\n\n```bash\ngcc c_snake_game.c -o snake_game.exe",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "c_snake_game.c",
+          "url": "https://github.com/Arif1138/SnakeGameOnC/blob/main/c_snake_game.c",
+          "language": "C",
+          "linesCount": 166,
+          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <time.h>\n#include <conio.h>   \n#include <windows.h> \n#define BOARD_SIZE 10\n#define MAX_SNAKE_LEN (BOARD_SIZE * BOARD_SIZE)\n\ntypedef struct {\n    int row;\n    int col;\n} Position;\n\ntypedef struct {\n    Position cell[MAX_SNAKE_LEN];\n    int front;\n    int rear;\n} SnakeQueue;\n\ntypedef struct {\n    bool occupied[BOARD_SIZE][BOARD_SIZE];\n    Position food;\n    int score;\n} GameState;\n\nvoid enqueue(SnakeQueue *q, Position new_head) {\n    q->cell[q->rear] = new_head;\n    q->rear = (q->rear + 1) % MAX_SNAKE_LEN;\n}\n\nPosition dequeue(SnakeQueue *q) {\n    Position tail = q->cell[q->front];\n    q->front = (q->front + 1) % MAX_SNAKE_LEN;\n    return tail;\n}\n\ntypedef enum { UP, DOWN, LEFT, RIGHT } Direction;\n\nvoid spawn_food(GameState *state) {\n    do {\n        state->food.row = rand() % BOARD_SIZE;"
+        }
+      ]
+    },
+    "lotka-volterra-ode": {
+      "slug": "lotka-volterra-ode",
+      "owner": "Arif1138",
+      "repo": "Differential_Equations_Homework_1",
+      "fullName": "Arif1138/Differential_Equations_Homework_1",
+      "htmlUrl": "https://github.com/Arif1138/Differential_Equations_Homework_1",
+      "defaultBranch": "master",
+      "description": "Numerical simulation and visualization of the Lotka-Volterra (predator-prey) model using Euler and 4th-Order Runge-Kutta (RK4) methods with phase portrait analysis in Python.",
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-10-14T00:00:00Z",
+      "updatedAt": "2026-10-14T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "Python": 1718
+      },
+      "readmeExcerpt": "# Lotka-Volterra Numerical Simulation (Euler & RK4)\n\nThis repository contains numerical implementations and phase portrait visualizations of the classical **Lotka-Volterra (Predator-Prey)** system using Python and `matplotlib`.\n\nThe non-linear differential equations are solved using two distinct numerical methods:\n1. **Euler Method** (First-order numerical approximation)\n2. **4th-Order Runge-Kutta Method (RK4)** (Higher-order numerical integrator)\n\n---\n\n## 📌 Mathematical Model\n\nThe Lotka-Volterra equations model the biological dynamics between prey population $x(t)$ and predator population $y(t)$:\n\n$$\\begin{aligned} \\frac{dx}{dt} &= \\alpha x - \\beta x y \\\\ \\frac{dy}{dt} &= \\delta x y - \\gamma y \\end{aligned}$$\n\n### Parameter Settings\n- $\\alpha = 1.0$ (Prey growth rate)\n- $\\beta = 1.0$ (Predation rate)\n- $\\gamma = 1.0$ (Predator mortality rate)\n- $\\delta = 1.0$ (Predator reproduction per prey eaten)\n- Time step: $h = 0.01$\n- Time interval: $t \\in [0, 40]$\n\n---\n\n## 🧪 Initial Conditions Evaluated\n\nSimulations are executed across four distinct initial population states:\n1. $(x_0, y_0) = (1.1, 1.0)$\n2. $(x_0, y_0) = (2.0, 1.0)$\n3. $(x_0, y_0) = (4.0, 1.0)$\n4. $(x_0, y_0) = (4.0, 0.2)$\n\n---\n\n## 🚀 Features\n\n- **Time-Series Plots:** Compares population oscillations over time $t$ for both prey and predator.\n- **Numerical Error Comparison:** Highlights numerical dissipation and amplitude drift in the forward Euler approach versus the orbital stability of the RK4 integrator.\n- **Phase Portrait Analysis:** Visualizes closed trajectories in the $x-y$ phase space for multiple initial conditions simultaneously using the RK4 method.\n\n---\n\n## 🛠️ Requirements & Setup\n\n### Prerequisites\nMake sure you have Python 3 installed along with `matplotlib`:\n\n```bash\npip install matplotlib",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "RK4.py",
+          "url": "https://github.com/Arif1138/Differential_Equations_Homework_1/blob/master/RK4.py",
+          "language": "Python",
+          "linesCount": 60,
+          "excerpt": "import matplotlib.pyplot as plt\n\n\ndef f_x(x,y):\n    return x-x*y\n\n\ndef f_y(x,y):\n    return x*y-y\n\n\ndef main():\n    x = 4\n    y = 0.2\n    t = 0.0\n    h = 0.01\n\n    t_values = [t]\n    x_values = [x]\n    y_values = [y]\n\n\n    while t < 40:\n        k_1=f_x(x,y)\n        l_1=f_y(x,y)\n\n        k_2 = f_x(x+k_1*h/2,y+l_1*h/2)\n        l_2 = f_y(x+k_1*h/2,y+l_1*h/2)\n\n        k_3 = f_x(x+k_2*h/2,y+l_2*h/2)\n        l_3 = f_y(x+k_2*h/2,y+l_2*h/2)\n\n        k_4 = f_x(x+h*k_3,y+h*l_3)\n        l_4 = f_y(x+h*k_3,y+h*l_3)\n\n        x,y=(\n            x+(h/6)*(k_1+2*k_2+2*k_3+k_4),\n            y+(h/6)*(l_1+2*l_2+2*l_3+l_4)\n\n        )\n        t+=h\n        t_values.append(t)"
+        },
+        {
+          "path": "main.py",
+          "url": "https://github.com/Arif1138/Differential_Equations_Homework_1/blob/master/main.py",
+          "language": "Python",
+          "linesCount": 53,
+          "excerpt": "\nimport matplotlib.pyplot as plt\n\n\n\n\n\n\n\ndef f_x(x,y):\n    return x-x*y\n\n\ndef f_y(x,y):\n    return x*y-y\n\n\ndef main():\n    x = 4\n    y = 0.2\n    t = 0.0\n    h = 0.01\n\n    t_values = [t]\n    x_values = [x]\n    y_values = [y]\n\n\n    while t < 40:\n        x,y=(\n             x+h*f_x(x,y),\n             y+h*f_y(x,y)\n\n        )\n        t=t+h\n        t_values.append(t)\n        x_values.append(x)\n        y_values.append(y)\n\n\n    plt.plot(t_values, x_values, label=\"Prey (Rabbit - x)\")\n    plt.plot(t_values, y_values, label=\"Predator (Wolf - y)\")"
+        }
+      ]
+    },
+    "binary-search-tree-c": {
+      "slug": "binary-search-tree-c",
+      "owner": "Arif1138",
+      "repo": "Binary-Search-Tree-C",
+      "fullName": "Arif1138/Binary-Search-Tree-C",
+      "htmlUrl": "https://github.com/Arif1138/Binary-Search-Tree-C",
+      "defaultBranch": "main",
+      "description": "Binary Search Tree (BST) in C — recursive insertion, min/max node search, robust 0/1/2-child deletion, and inorder traversal.",
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-11-05T00:00:00Z",
+      "updatedAt": "2026-11-05T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "C": 2679
+      },
+      "readmeExcerpt": "# Binary Search Tree in C\n\nThis project demonstrates a binary search tree (BST) implemented in C. It supports inserting values, finding the minimum and maximum values, deleting nodes, and printing the tree using an in-order traversal.\n\n## Features\n\n- Insert integer values into the BST.\n- Find the minimum and maximum nodes.\n- Delete nodes with no children, one child, or two children.\n- Print the values in ascending order with an in-order traversal.\n\n## Build\n\nCompile the source file with a C compiler:\n\n```sh\ngcc BinarySearchTree.c -o BinarySearchTree\n```\n\n## Run\n\nOn Linux or macOS:\n\n```sh\n./BinarySearchTree\n```\n\nOn Windows:\n\n```powershell\n.\\BinarySearchTree.exe\n```\n\nThe `main` function builds a sample tree, prints it, then demonstrates deleting a leaf node, a node with one child, and a node with two children.\n\n## Implementation\n\n- `createNode` allocates and initializes a node.\n- `insert` adds a value while preserving the BST ordering rules.\n- `findMin` and `findMax` return the smallest and largest nodes in a subtree.\n- `deleteNode` removes a value and reconnects the affected subtree.\n- `inorder` visits the left subtree, the current node, and then the right subtree, producing sorted output.\n\nDuplicate values are ignored by `insert`.",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "BinarySearchTree.c",
+          "url": "https://github.com/Arif1138/Binary-Search-Tree-C/blob/main/BinarySearchTree.c",
+          "language": "C",
+          "linesCount": 124,
+          "excerpt": "#include <stdlib.h>\n#include <stdio.h>\n\nstruct Node\n{\n    int data;\n    struct Node* left;\n    struct Node* right;\n   \n};\n\nstruct Node* createNode(int value){\n    struct Node* newNode =(struct Node*)malloc(sizeof(struct Node));\n\n    newNode->data = value;\n    newNode->left=NULL;\n    newNode->right=NULL;\n\n    return newNode;\n}\n\n\n\nstruct Node* insert(struct Node* root,int value){\n\nif(root==NULL){\n    return createNode(value);\n\n}\n\nif(value<root->data){\n    root->left=insert(root->left,value);\n}else if(value>root->data){\n  root->right=insert(root->right,value);\n}\n\nreturn root;\n}\n\nstruct Node* findMin(struct Node* root){\n    if(root==NULL){\n        return NULL;"
+        }
+      ]
+    },
+    "titanic-survival-model": {
+      "slug": "titanic-survival-model",
+      "owner": "Arif1138",
+      "repo": "Titanic_Model",
+      "fullName": "Arif1138/Titanic_Model",
+      "htmlUrl": "https://github.com/Arif1138/Titanic_Model",
+      "defaultBranch": "master",
+      "description": "A Python machine learning pipeline predicting Titanic passenger survival using Logistic Regression, complete with data preprocessing, model evaluation, and confusion matrix visualization.",
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-10-29T00:00:00Z",
+      "updatedAt": "2026-10-29T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "Python": 1405
+      },
+      "readmeExcerpt": "# Titanic Survival Prediction\n\nA small machine learning project that predicts whether a Titanic passenger survived. It uses the Kaggle Titanic training data, preprocesses passenger features, trains a logistic regression classifier, and visualizes its predictions with a confusion matrix.\n\n## Project files\n\n- `project1.py` — data preparation, model training, evaluation, and confusion matrix generation.\n- `train.csv` — labeled passenger data used to train and evaluate the model.\n- `test.csv` and `gender_submission.csv` — additional Kaggle data files included in the repository; the current script does not use them.\n- `confusion_matrix.png` — confusion matrix produced by the latest run of `project1.py`.\n\n## Requirements\n\nPython 3 and the following packages are required:\n\n```bash\npip install pandas seaborn numpy matplotlib scikit-learn\n```\n\n## Run\n\nRun the script from the project directory so it can find `train.csv`:\n\n```bash\npython project1.py\n```\n\nThe script prints the test-set accuracy and displays the confusion matrix. It also saves the latest chart as `confusion_matrix.png` in the project directory.\n\n## Model workflow\n\n1. Drops passenger ID, name, ticket, and cabin columns.\n2. Fills missing ages with the median and missing embarkation ports with the most frequent value.\n3. Encodes gender and embarkation port as numeric features.\n4. Splits the data into training and test sets (80/20, with a fixed random state).\n5. Fits a logistic regression model and reports accuracy on the test set.\n\n## Latest confusion matrix\n\nThe chart below shows the model's predictions on the held-out test split. Rows are actual outcomes and columns are predicted outcomes.\n\n![Confusion matrix for the Titanic survival model](confusion_matrix.png)",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "project1.py",
+          "url": "https://github.com/Arif1138/Titanic_Model/blob/master/project1.py",
+          "language": "Python",
+          "linesCount": 60,
+          "excerpt": "import pandas as pd\nimport seaborn as sns\nimport numpy as np\nimport os\nimport matplotlib.pyplot as plt\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score\n\n\ndf = pd.read_csv('train.csv')\n\ndf = df.drop([\"PassengerId\",\"Name\",\"Ticket\",\"Cabin\"], axis=1)\n\ndf[\"Age\"]=df[\"Age\"].fillna(df[\"Age\"].median())\ndf[\"Embarked\"]=df[\"Embarked\"].fillna(df[\"Embarked\"].mode()[0])\ndf[\"Sex\"] = df[\"Sex\"].map({\"male\":0, \"female\":1})\ndf = pd.get_dummies(df,columns=[\"Embarked\"],drop_first=True)\n\n#print(df.info())\n\n#print(df.head())\n\nX = df.drop([\"Survived\"],axis=1)\ny=df[\"Survived\"]\n\n\nX_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=15)\n\nmodel = LogisticRegression(max_iter=1000)\n\nmodel.fit(X_train,y_train)\n\ny_pred=model.predict(X_test)\n\nscore=accuracy_score(y_test,y_pred)\n\nprint(score)\n\ncm = confusion_matrix(y_test,y_pred)"
+        }
+      ]
+    },
+    "warrior-battle-arena-java": {
+      "slug": "warrior-battle-arena-java",
+      "owner": "Arif1138",
+      "repo": "Warrior-Battle-Arena-CLI-Simulation-",
+      "fullName": "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
+      "htmlUrl": "https://github.com/Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
+      "defaultBranch": "main",
+      "description": "A text-based battle simulation game developed in Java demonstrating core OOP concepts.",
+      "homepage": null,
+      "topics": [],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2025-12-15T00:00:00Z",
+      "updatedAt": "2025-12-15T00:00:00Z",
+      "commitSha": null,
+      "languages": {
+        "Java": 2542
+      },
+      "readmeExcerpt": "⚔️ Warrior Battle Arena (CLI Simulation)\nA text-based battle simulation game developed in Java. This project demonstrates core Object-Oriented Programming (OOP) concepts by allowing users to create custom warriors, manage their health stats, and simulate combat scenarios in a dynamic arena.\n\n🚀 Project Overview\nThis application serves as an interactive console game where the user acts as the \"Game Master.\" You can generate a specific number of warriors, name them, and control the flow of the battle by choosing to attack or heal specific characters in real-time.\n\n🛠️ Key Features\nDynamic Character Creation: Users can define the number of warriors and name them individually using Scanner.\n\nHealth Management Logic:\n\nDamage System: Reduces health based on user input. Health cannot drop below 0.\n\nHealing System: Restores health. Includes logic to cap health at a maximum of 100 HP.\n\nObject-Oriented Design: Utilizes Classes, Objects, Constructors, and the this keyword effectively.\n\nData Structures: Uses Arrays of Objects to manage multiple warrior instances dynamically.\n\nInteractive Menu: A while loop driven menu system for continuous gameplay until exit.\n\n💻 Tech Stack\nLanguage: Java (JDK 8+)\n\nConcepts: OOP (Encapsulation, Constructors), Control Flow, Arrays, Input Handling (java.util.Scanner)\n\n🎮 How to Run\nClone the repository:\n\nBash\n\ngit clone https://github.com/KullaniciAdin/warrior-arena.git\nNavigate to the project directory.\n\nCompile the Java file:\n\nBash\n\njavac GelismisArena.java\nRun the application:\n\nBash\n\njava GelismisArena\n📸 Usage Example\nPlaintext\n\nArenaya kaç savaşçı katılacak?: 2\n1. Savaşçının ismini giriniz: Geralt\n2. Savaşçının ismini giriniz: Arthur\n\n--- MÜCADELE BAŞLIYOR! ---\n\nGüncel Durum:\n1-Geralt (100 Can)  2-Arthur (100 Can)\n\nNe yapmak istersiniz?\n1 - Saldırı Yap\n2 - İyileştirme Yap\n0 - Çıkış",
+      "contributors": [],
+      "codeExcerpts": [
+        {
+          "path": "GelismisArena.java",
+          "url": "https://github.com/Arif1138/Warrior-Battle-Arena-CLI-Simulation-/blob/main/GelismisArena.java",
+          "language": "Java",
+          "linesCount": 98,
+          "excerpt": "package myjavaproject;\n\nimport java.util.Scanner;\n\nclass Savasci1{\n\tString isim;\n\tint can;\n\tint maxCan=100;\n\t\n\t\n\tSavasci1(String girilenİsim){\n\t\tthis.isim=girilenİsim;\n\t\tthis.can=100;\n\t}\n\tvoid hasarAl(int hasarMiktarı) {\n\t\tthis.can -= hasarMiktarı;\n\t\tif(this.can <0) {\n\t\t\tthis.can=0;\n\t\t}\n\t\tSystem.out.println(this.isim+\" \"+hasarMiktarı+\" hasar aldı \");\n\t}\n\t\n\tvoid canYenileme(int iyileşmeMiktarı) {\n\t\tif(this.can+iyileşmeMiktarı>maxCan) {\n\t\t\tthis.can=maxCan;\n\t\t\tSystem.out.println(this.isim+\" tam sağlığına ulaştı\");\n\t\t}else {\n\t\t\tthis.can += iyileşmeMiktarı;\n\t\t\tSystem.out.println(this.isim+\" \"+iyileşmeMiktarı+\" can iyileşti\");\n\t\t}\n\t\t\n\t\t}\n\tvoid durumGöster() {\n\t\tSystem.out.println(this.isim+\" | Can: %\"+this.can);\n\t}\n}\n\npublic class GelismisArena {\n\n\tpublic static void main(String[] args) {\n\t\tScanner input = new Scanner(System.in);"
+        }
+      ]
+    }
+  }
+}
