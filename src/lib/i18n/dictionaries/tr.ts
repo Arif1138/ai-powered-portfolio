@@ -206,6 +206,11 @@ export const trDictionary: Dictionary = {
     submitButton: "Soruyu gönder",
     clearButton: "Oturumu temizle",
     sourcesLabel: "Getirilen kaynaklar",
+    thinkingLabel: "Doğrulanmış kaynaklar getiriliyor…",
+    floatingOpenLabel: "Ask Arif AI",
+    floatingCloseLabel: "Ask Arif AI panelini kapat",
+    configRequiredShort:
+      "Bu ortamda sunucu AI anahtarı (GEMINI_API_KEY veya OPENAI_API_KEY) henüz yapılandırılmamıştır. Sahte yanıt üretilmeden yalnızca eşleşen doğrulanmış kaynaklar listelenir.",
   },
   recruiterPage: {
     title: "İşe Alım Özeti",

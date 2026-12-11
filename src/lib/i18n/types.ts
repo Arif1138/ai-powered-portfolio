@@ -163,6 +163,10 @@ export interface Dictionary {
     submitButton: string;
     clearButton: string;
     sourcesLabel: string;
+    thinkingLabel: string;
+    floatingOpenLabel: string;
+    floatingCloseLabel: string;
+    configRequiredShort: string;
   };
   recruiterPage: {
     title: string;

@@ -1,0 +1,144 @@
+import { createClient } from "@supabase/supabase-js";
+import { generateEmbedding, getAiConfigurationStatus } from "../src/lib/ai/providers";
+import { chunkDocumentText } from "../src/lib/rag/chunker";
+import { buildApprovedKnowledgeDocuments } from "../src/lib/rag/documents";
+
+async function main() {
+  const dryRun = process.argv.includes("--dry-run");
+  const docs = buildApprovedKnowledgeDocuments();
+  const chunkedDocs = docs.map((doc) => ({
+    doc,
+    chunks: chunkDocumentText(doc.content),
+  }));
+
+  const totalChunks = chunkedDocs.reduce(
+    (sum, item) => sum + item.chunks.length,
+    0
+  );
+
+  console.log(
+    `[ingest-knowledge] Prepared ${docs.length} approved documents and ${totalChunks} chunks.`
+  );
+
+  if (dryRun) {
+    for (const { doc, chunks } of chunkedDocs) {
+      console.log(
+        `  - ${doc.sourceKey} (${doc.sourceType}): ${chunks.length} chunk(s), hash=${doc.contentHash.slice(0, 12)}`
+      );
+    }
+    return;
+  }
+
+  const aiStatus = getAiConfigurationStatus();
+  if (!aiStatus.supabaseConfigured || !aiStatus.activeEmbeddingProvider) {
+    console.error(
+      "[ingest-knowledge] Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or AI embedding API key. Run with --dry-run to inspect local corpus."
+    );
+    process.exit(1);
+  }
+
+  const supabase = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+
+  // Fetch existing documents for incremental hash comparison & stale pruning
+  const { data: existingRows, error: selectErr } = await supabase
+    .from("knowledge_documents")
+    .select("id, source_key, content_hash");
+
+  if (selectErr) {
+    throw selectErr;
+  }
+
+  const existingByKey = new Map<string, { id: string; content_hash: string }>();
+  for (const row of existingRows ?? []) {
+    existingByKey.set(row.source_key, row);
+  }
+
+  const approvedKeys = new Set(docs.map((d) => d.sourceKey));
+  const staleKeys = [...existingByKey.keys()].filter(
+    (key) => !approvedKeys.has(key)
+  );
+
+  if (staleKeys.length > 0) {
+    const { error: deleteErr } = await supabase
+      .from("knowledge_documents")
+      .delete()
+      .in("source_key", staleKeys);
+    if (deleteErr) throw deleteErr;
+    console.log(`[ingest-knowledge] Pruned ${staleKeys.length} stale documents.`);
+  }
+
+  let reindexedCount = 0;
+  let skippedCount = 0;
+
+  for (const { doc, chunks } of chunkedDocs) {
+    const existing = existingByKey.get(doc.sourceKey);
+    if (existing && existing.content_hash === doc.contentHash) {
+      skippedCount += 1;
+      continue;
+    }
+
+    const { data: upsertedDoc, error: upsertErr } = await supabase
+      .from("knowledge_documents")
+      .upsert(
+        {
+          source_key: doc.sourceKey,
+          source_title: doc.sourceTitle,
+          source_type: doc.sourceType,
+          repository: doc.repository,
+          file_path: doc.filePath,
+          commit_sha: doc.commitSha,
+          public_url: doc.publicUrl,
+          content_hash: doc.contentHash,
+          structured_meta: doc.structuredMeta,
+          last_indexed_at: new Date().toISOString(),
+        },
+        { onConflict: "source_key" }
+      )
+      .select("id")
+      .single();
+
+    if (upsertErr || !upsertedDoc) {
+      throw upsertErr ?? new Error(`Failed upserting ${doc.sourceKey}`);
+    }
+
+    const { error: clearChunksErr } = await supabase
+      .from("knowledge_chunks")
+      .delete()
+      .eq("document_id", upsertedDoc.id);
+    if (clearChunksErr) throw clearChunksErr;
+
+    const rowsToInsert = [];
+    for (const chunk of chunks) {
+      const embedding = await generateEmbedding(chunk.content);
+      if (!embedding) {
+        throw new Error(`Embedding generation failed for ${doc.sourceKey}`);
+      }
+      rowsToInsert.push({
+        document_id: upsertedDoc.id,
+        chunk_index: chunk.chunkIndex,
+        content: chunk.content,
+        token_count: chunk.tokenCount,
+        embedding,
+      });
+    }
+
+    const { error: insertChunksErr } = await supabase
+      .from("knowledge_chunks")
+      .insert(rowsToInsert);
+    if (insertChunksErr) throw insertChunksErr;
+
+    reindexedCount += 1;
+  }
+
+  console.log(
+    `[ingest-knowledge] Complete: reindexed=${reindexedCount}, unchanged=${skippedCount}, pruned=${staleKeys.length}.`
+  );
+}
+
+main().catch((error) => {
+  console.error("[ingest-knowledge] Fatal error:", error);
+  process.exit(1);
+});

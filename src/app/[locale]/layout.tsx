@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FloatingAssistantWidget } from "@/components/assistant/FloatingAssistantWidget";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getDictionary, isSupportedLocale, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -44,6 +46,7 @@ export default async function LocaleLayout({
 
   const typedLocale: Locale = locale;
   const dict = getDictionary(typedLocale);
+  const aiConfigured = getAiConfigurationStatus().configured;
 
   return (
     <div lang={typedLocale} className="flex min-h-screen flex-col">
@@ -54,6 +57,11 @@ export default async function LocaleLayout({
       <main id="main-content" className="flex-1">
         {children}
       </main>
+      <FloatingAssistantWidget
+        locale={typedLocale}
+        dict={dict}
+        aiConfigured={aiConfigured}
+      />
       <SiteFooter locale={typedLocale} dict={dict} />
     </div>
   );

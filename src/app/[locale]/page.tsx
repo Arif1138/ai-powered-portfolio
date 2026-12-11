@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { AssistantPreviewShell } from "@/components/home/AssistantPreviewShell";
+import { AskArifChat } from "@/components/assistant/AskArifChat";
 import { HomeMotionStage } from "@/components/home/HomeMotionStage";
+import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { TechnicalDnaExplorer } from "@/components/home/TechnicalDnaExplorer";
 import { PhaseConstructSvg } from "@/components/visuals/PhaseConstructSvg";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
@@ -18,6 +19,7 @@ export default async function HomePage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
+  const aiConfigured = getAiConfigurationStatus().configured;
 
   const featuredMeta = FEATURED_PROJECTS.map((project) => ({
     slug: project.slug,
@@ -431,7 +433,12 @@ export default async function HomePage({
             </div>
 
             <div className="lg:col-span-7">
-              <AssistantPreviewShell locale={typedLocale} dict={dict} />
+              <AskArifChat
+                locale={typedLocale}
+                dict={dict}
+                aiConfigured={aiConfigured}
+                compact
+              />
             </div>
           </div>
         </section>

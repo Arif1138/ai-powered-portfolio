@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AssistantPreviewShell } from "@/components/home/AssistantPreviewShell";
+import { AskArifChat } from "@/components/assistant/AskArifChat";
+import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({
@@ -12,6 +13,8 @@ export async function generateMetadata({
   return { title: dict.meta.pageTitles.assistant };
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function AssistantPage({
   params,
 }: {
@@ -20,6 +23,7 @@ export default async function AssistantPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
+  const aiStatus = getAiConfigurationStatus();
 
   return (
     <div className="bg-obsidian text-paper">
@@ -42,7 +46,11 @@ export default async function AssistantPage({
           </p>
         </section>
 
-        <AssistantPreviewShell locale={typedLocale} dict={dict} />
+        <AskArifChat
+          locale={typedLocale}
+          dict={dict}
+          aiConfigured={aiStatus.configured}
+        />
       </div>
     </div>
   );

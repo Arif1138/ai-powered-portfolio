@@ -206,6 +206,11 @@ export const enDictionary: Dictionary = {
     submitButton: "Send question",
     clearButton: "Clear session",
     sourcesLabel: "Retrieved sources",
+    thinkingLabel: "Retrieving verified sources…",
+    floatingOpenLabel: "Ask Arif AI",
+    floatingCloseLabel: "Close Ask Arif AI panel",
+    configRequiredShort:
+      "Server AI credentials (GEMINI_API_KEY or OPENAI_API_KEY) are not configured in this environment yet. Grounded source matching still runs below without fabricating AI answers.",
   },
   recruiterPage: {
     title: "Recruiter Summary",

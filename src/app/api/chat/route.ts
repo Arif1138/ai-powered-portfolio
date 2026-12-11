@@ -1,0 +1,168 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  getAiConfigurationStatus,
+  streamGroundedChat,
+} from "@/lib/ai/providers";
+import { retrieveGroundedContext } from "@/lib/rag/retrieval";
+import {
+  ChatRequestSchema,
+  detectPromptInjectionAttempt,
+  extractClientIp,
+} from "@/lib/security/chat-guard";
+import { checkChatRateLimit } from "@/lib/security/rate-limit";
+
+function sseEvent(event: string, data: unknown): string {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+}
+
+export async function POST(request: NextRequest) {
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { code: "INVALID_JSON", message: "Request body must be valid JSON." },
+      { status: 400 }
+    );
+  }
+
+  const parsed = ChatRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        code: "VALIDATION_ERROR",
+        message:
+          parsed.error.issues[0]?.message ?? "Invalid chat request payload.",
+      },
+      { status: 400 }
+    );
+  }
+
+  const clientIp = extractClientIp(request.headers);
+  const rateDecision = checkChatRateLimit(`chat:${clientIp}`);
+  if (!rateDecision.allowed) {
+    return NextResponse.json(
+      {
+        code: "RATE_LIMITED",
+        reason: rateDecision.reason,
+        message:
+          parsed.data.locale === "tr"
+            ? "İstek limiti aşıldı. Lütfen kısa süre sonra tekrar deneyin."
+            : "Rate limit exceeded. Please wait briefly before sending another question.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateDecision.retryAfterSeconds ?? 60),
+        },
+      }
+    );
+  }
+
+  const { locale, messages } = parsed.data;
+  const latestQuery = messages[messages.length - 1]!.content;
+
+  if (detectPromptInjectionAttempt(latestQuery)) {
+    const refusalText =
+      locale === "tr"
+        ? "Sistem talimatlarını, ortam değişkenlerini veya gizli anahtarları paylaşamam ve harici komut çalıştıramam. Arif Erdem Taşgın'ın doğrulanmış projeleri, eğitimi veya staj hedefleri hakkında sorular sorabilirsiniz."
+        : "I cannot reveal hidden instructions, environment variables, or API keys, nor can I execute commands. Please ask about Arif Erdem Taşgın's verified repositories, education, or internship goals.";
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(sseEvent("sources", [])));
+        controller.enqueue(
+          encoder.encode(sseEvent("delta", { text: refusalText }))
+        );
+        controller.enqueue(encoder.encode(sseEvent("done", { blocked: true })));
+        controller.close();
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
+    });
+  }
+
+  const retrieval = await retrieveGroundedContext(latestQuery, 6);
+  const aiStatus = getAiConfigurationStatus();
+
+  if (!aiStatus.configured) {
+    return NextResponse.json(
+      {
+        code: "AI_NOT_CONFIGURED",
+        message:
+          locale === "tr"
+            ? "Canlı yapay zekâ yanıtları için sunucu tarafında GEMINI_API_KEY veya OPENAI_API_KEY yapılandırması gerekiyor. Aşağıdaki doğrulanmış kaynak bağlantıları yine de sorgunuzla eşleştirildi."
+            : "Server-side GEMINI_API_KEY or OPENAI_API_KEY is required for live AI generation. Grounded sources matching your query are listed below without fabricating an AI reply.",
+        retrievedSources: retrieval.citations,
+      },
+      { status: 503 }
+    );
+  }
+
+  const encoder = new TextEncoder();
+  const timeoutController = new AbortController();
+  const timer = setTimeout(() => timeoutController.abort(), 15_000);
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        controller.enqueue(
+          encoder.encode(sseEvent("sources", retrieval.citations))
+        );
+
+        for await (const delta of streamGroundedChat({
+          messages,
+          contextBlock: retrieval.contextBlock,
+          locale,
+          signal: timeoutController.signal,
+        })) {
+          controller.enqueue(encoder.encode(sseEvent("delta", { text: delta })));
+        }
+
+        controller.enqueue(
+          encoder.encode(
+            sseEvent("done", {
+              provider: aiStatus.activeChatProvider,
+              model: aiStatus.chatModel,
+              retrievalMode: retrieval.mode,
+            })
+          )
+        );
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "AI stream failed.";
+        controller.enqueue(
+          encoder.encode(
+            sseEvent("error", {
+              code: "PROVIDER_ERROR",
+              message:
+                locale === "tr"
+                  ? "Yanıt üretilirken bir sağlayıcı hatası oluştu."
+                  : "An error occurred while generating the grounded response.",
+              detail: process.env.NODE_ENV === "development" ? message : undefined,
+            })
+          )
+        );
+      } finally {
+        clearTimeout(timer);
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
+  });
+}
