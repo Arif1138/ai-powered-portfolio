@@ -44,13 +44,36 @@ export async function POST(request: NextRequest) {
     clientKey: clientIp,
   });
   if (!rateDecision.allowed) {
+    if (rateDecision.reason === "quota-backend-unavailable") {
+      return NextResponse.json(
+        {
+          code: "QUOTA_SERVICE_UNAVAILABLE",
+          reason: rateDecision.reason,
+          message:
+            parsed.data.locale === "tr"
+              ? "Kullanım kotası doğrulama servisine şu anda ulaşılamadığı için Ask Arif AI geçici olarak duraklatıldı. Lütfen kısa bir süre sonra tekrar deneyin."
+              : "Ask Arif AI is temporarily paused because usage-quota verification is unavailable. Please try again shortly.",
+        },
+        {
+          status: 503,
+          headers: {
+            "Retry-After": String(rateDecision.retryAfterSeconds ?? 60),
+          },
+        }
+      );
+    }
+
+    const isDailyLimit = rateDecision.reason === "daily-quota-exceeded";
     return NextResponse.json(
       {
         code: "RATE_LIMITED",
         reason: rateDecision.reason,
-        message:
-          parsed.data.locale === "tr"
-            ? "İstek limiti aşıldı. Lütfen kısa süre sonra tekrar deneyin."
+        message: isDailyLimit
+          ? parsed.data.locale === "tr"
+            ? "Günlük yapay zekâ kullanım kotası doldu. Lütfen daha sonra tekrar deneyin."
+            : "The daily AI usage quota has been reached. Please try again later."
+          : parsed.data.locale === "tr"
+            ? "Dakikalık istek limiti aşıldı. Lütfen kısa süre sonra tekrar deneyin."
             : "Rate limit exceeded. Please wait briefly before sending another question.",
       },
       {

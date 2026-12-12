@@ -7,23 +7,24 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 | Variable | Required? | Purpose |
 | :--- | :--- | :--- |
 | `AI_PRIMARY_PROVIDER` | Optional (`gemini`) | `gemini` or `openai` |
-| `GEMINI_API_KEY` | For live AI | Google AI Studio / Gemini API key |
-| `GEMINI_CHAT_MODEL` | Recommended | `gemini-3.5-flash-lite` |
-| `GEMINI_EMBEDDING_MODEL` | Optional | `gemini-embedding-001` |
+| `GEMINI_API_KEY` | **Required (for live AI)** | Google AI Studio / Gemini API key |
+| `GEMINI_CHAT_MODEL` | **Recommended** | Defaults to `gemini-3.5-flash-lite` |
+| `GEMINI_EMBEDDING_MODEL` | Optional | Defaults to `gemini-embedding-001` |
 | `OPENAI_API_KEY` | Optional fallback | OpenAI API key |
 | `OPENAI_CHAT_MODEL` | Optional | Defaults to `gpt-4o-mini` |
 | `OPENAI_EMBEDDING_MODEL` | Optional | Defaults to `text-embedding-3-small` |
 | `EMBEDDING_DIMENSIONS` | Optional (`768`) | Must match `vector(768)` in SQL schema |
-| `AI_RATE_LIMIT_PER_MIN` | Optional (`10`) | Per-IP chat requests per minute |
-| `AI_DAILY_QUOTA` | Optional (`200`) | Global daily chat cap across all serverless instances |
-| `SUPABASE_URL` | Recommended | Base Supabase project URL (`https://<project-ref>.supabase.co`) |
-| `SUPABASE_SECRET_KEY` | Recommended | Supabase `sb_secret_...` server secret key (preferred over legacy JWT) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional (legacy) | Legacy Supabase `service_role` JWT key (supported fallback) |
+| `AI_RATE_LIMIT_PER_MIN` | **Recommended (`10`)** | Per-IP atomic chat requests per minute |
+| `AI_DAILY_QUOTA` | **Required (`200`)** | Global shared atomic daily chat cap across all serverless instances |
+| `SUPABASE_URL` | **Required in Production** | Base Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_SECRET_KEY` | **Required in Production** | Supabase `sb_secret_...` server secret key (fail-closed `503 QUOTA_SERVICE_UNAVAILABLE` if unset/unreachable in production) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional (legacy) | Legacy Supabase `service_role` JWT key (supported fallback if `SUPABASE_SECRET_KEY` is unset) |
 | `GITHUB_TOKEN` | Optional | Higher rate limit (5,000 req/hr) for `sync:github` |
 | `RESEND_API_KEY` | Optional (for `/contact`) | Resend email API key |
 | `CONTACT_FROM_EMAIL` | Optional | Verified sender address in Resend |
 | `CONTACT_TO_EMAIL` | Optional | Owner inbox receiving contact messages |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production URL (`https://your-domain.vercel.app`) for `sitemap.xml`, `robots.txt`, and OG |
+| `NEXT_PUBLIC_SITE_URL` | **Recommended** | Canonical production URL (`https://your-domain.vercel.app`) for `sitemap.xml`, `robots.txt`, and OG |
+| `SUPABASE_PUBLISHABLE_KEY` | Local audit only | Optional local `.env.local` key for `npm run verify:supabase-security` (do NOT add to Vercel) |
 
 ## 2. Supabase `pgvector` & Atomic Rate-Limit Setup
 
@@ -65,6 +66,6 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 ## 4. Cost Control & Monitoring
 
 - Keep `AI_RATE_LIMIT_PER_MIN` and `AI_DAILY_QUOTA` active, and configure hard spending caps / budget alerts in Google AI Studio / OpenAI billing dashboards.
-- Supabase atomic quota enforcement ensures cold starts or multiple Vercel Lambdas do not multiply the `AI_DAILY_QUOTA` ceiling.
+- Production `/api/chat` enforces **fail-closed** quota protection (`503 QUOTA_SERVICE_UNAVAILABLE`) whenever `SUPABASE_URL`/`SUPABASE_SECRET_KEY` or `consume_api_rate_limit` is unavailable, so cold starts or transient database outages never permit unthrottled AI consumption.
 - Monitor Vercel Function Logs for HTTP `429` or `503` spikes (error logs never print visitor prompts, raw IPs, or secret keys).
 - **Disclaimer:** External free tiers (Vercel Hobby, Supabase Free, Gemini AI Studio Free Tier) are subject to provider quota changes and are never guaranteed to remain free indefinitely.

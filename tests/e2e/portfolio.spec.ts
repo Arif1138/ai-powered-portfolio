@@ -190,5 +190,29 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
         document.documentElement.clientWidth + 1
     );
     expect(overflow).toBe(false);
+
+    // Scroll to the bottom footer and ensure floating Ask Arif AI button never overlaps LinkedIn/footer links
+    const footer = page.locator("footer");
+    await footer.scrollIntoViewIfNeeded();
+    const linkedInFooterLink = footer.getByRole("link", { name: "LinkedIn" });
+    await expect(linkedInFooterLink).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/ariferdemtasgin"
+    );
+    const floatingBtn = page.getByRole("button", { name: "Ask Arif AI" });
+    const linkBox = await linkedInFooterLink.boundingBox();
+    const btnBox = await floatingBtn.boundingBox();
+    expect(linkBox).not.toBeNull();
+    expect(btnBox).not.toBeNull();
+    if (linkBox && btnBox) {
+      const overlaps =
+        linkBox.x < btnBox.x + btnBox.width &&
+        linkBox.x + linkBox.width > btnBox.x &&
+        linkBox.y < btnBox.y + btnBox.height &&
+        linkBox.y + linkBox.height > btnBox.y;
+      expect(overlaps, "Floating Ask Arif AI button overlaps footer LinkedIn link").toBe(
+        false
+      );
+    }
   });
 });

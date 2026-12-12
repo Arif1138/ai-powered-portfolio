@@ -11,7 +11,7 @@ interface SiteFooterProps {
 export function SiteFooter({ locale, dict }: SiteFooterProps) {
   return (
     <footer className="border-t border-[var(--hairline-dark)] bg-obsidian text-silver">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-12">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-5 pt-12 pb-28 sm:px-8 sm:pb-24 lg:grid-cols-12 lg:px-12 lg:py-14">
         <div className="space-y-3 lg:col-span-6">
           <p className="font-display text-lg font-semibold text-paper">
             {dict.footer.tagline}

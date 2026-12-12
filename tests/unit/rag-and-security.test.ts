@@ -201,6 +201,43 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
       });
       expect(distributed.allowed).toBe(true);
       expect(distributed.backend).toBe("memory-fallback");
+
+      // In production, chat quota must fail closed when Supabase is unconfigured
+      const failClosed = await checkDistributedRateLimit({
+        scope: "chat",
+        clientKey: "198.51.100.88",
+        nowMs: now + 400,
+        perMinuteLimit: 2,
+        dailyQuota: 5,
+        isProduction: true,
+      });
+      expect(failClosed.allowed).toBe(false);
+      expect(failClosed.reason).toBe("quota-backend-unavailable");
+      expect(failClosed.backend).toBe("fail-closed");
+
+      const mutableEnv = process.env as Record<string, string | undefined>;
+      const prevNodeEnv = mutableEnv.NODE_ENV;
+      const prevGemini = mutableEnv.GEMINI_API_KEY;
+      mutableEnv.NODE_ENV = "production";
+      mutableEnv.GEMINI_API_KEY = "dummy_key_should_not_be_reached";
+      try {
+        const req = new NextRequest("http://localhost:3000/api/chat", {
+          method: "POST",
+          body: JSON.stringify({
+            locale: "en",
+            messages: [{ role: "user", content: "Which languages does Arif know?" }],
+          }),
+        });
+        const res = await chatPost(req);
+        expect(res.status).toBe(503);
+        const body = (await res.json()) as { code: string; reason: string };
+        expect(body.code).toBe("QUOTA_SERVICE_UNAVAILABLE");
+        expect(body.reason).toBe("quota-backend-unavailable");
+      } finally {
+        mutableEnv.NODE_ENV = prevNodeEnv;
+        if (prevGemini !== undefined) mutableEnv.GEMINI_API_KEY = prevGemini;
+        else delete mutableEnv.GEMINI_API_KEY;
+      }
     } finally {
       if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
       if (prevSecret !== undefined) process.env.SUPABASE_SECRET_KEY = prevSecret;

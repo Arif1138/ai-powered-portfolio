@@ -36,14 +36,17 @@ export function hashClientIdentifier(rawKey: string): string {
 
 export interface RateLimitDecision {
   allowed: boolean;
-  reason?: "per-minute-limit" | "daily-quota-exceeded";
+  reason?:
+    | "per-minute-limit"
+    | "daily-quota-exceeded"
+    | "quota-backend-unavailable";
   retryAfterSeconds?: number;
   remainingPerMinute: number;
   remainingDaily: number;
 }
 
 export interface DistributedRateLimitDecision extends RateLimitDecision {
-  backend: "supabase-atomic" | "memory-fallback";
+  backend: "supabase-atomic" | "memory-fallback" | "fail-closed";
 }
 
 export function checkChatRateLimit(
@@ -113,6 +116,8 @@ export async function checkDistributedRateLimit(params: {
   nowMs?: number;
   perMinuteLimit?: number;
   dailyQuota?: number;
+  failClosedInProduction?: boolean;
+  isProduction?: boolean;
 }): Promise<DistributedRateLimitDecision> {
   const nowMs = params.nowMs ?? Date.now();
   const perMinuteLimit =
@@ -121,6 +126,9 @@ export async function checkDistributedRateLimit(params: {
   const dailyQuota =
     params.dailyQuota ??
     Math.max(1, Number(process.env.AI_DAILY_QUOTA ?? "200"));
+  const failClosedInProduction =
+    params.failClosedInProduction ?? params.scope === "chat";
+  const isProduction = params.isProduction ?? process.env.NODE_ENV === "production";
 
   if (isSupabaseConfigured()) {
     try {
@@ -159,17 +167,32 @@ export async function checkDistributedRateLimit(params: {
 
         if (error) {
           console.warn(
-            "[rate-limit] Supabase atomic RPC unavailable, using memory fallback:",
+            "[rate-limit] Supabase atomic RPC unavailable:",
             error.message
           );
+        } else {
+          console.warn("[rate-limit] Supabase atomic RPC returned unexpected payload.");
         }
       }
     } catch (error) {
       console.warn(
-        "[rate-limit] Distributed rate-limit check failed, using memory fallback:",
+        "[rate-limit] Distributed rate-limit check failed:",
         error instanceof Error ? error.message : "unknown error"
       );
     }
+  } else if (isProduction && failClosedInProduction) {
+    console.warn("[rate-limit] Supabase quota backend is not configured in production.");
+  }
+
+  if (isProduction && failClosedInProduction) {
+    return {
+      allowed: false,
+      reason: "quota-backend-unavailable",
+      retryAfterSeconds: 60,
+      remainingPerMinute: 0,
+      remainingDaily: 0,
+      backend: "fail-closed",
+    };
   }
 
   const localDecision = checkChatRateLimit(
