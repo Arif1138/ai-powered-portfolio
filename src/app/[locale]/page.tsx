@@ -129,7 +129,7 @@ export default async function HomePage({
                 <circle cx="258" cy="208" r="4" fill="#F0F0E8" />
                 <circle cx="96" cy="164" r="4" fill="#9299FF" />
               </svg>
-              <p className="font-mono text-xs text-silver/80">
+              <p className="font-mono text-xs text-silver">
                 {dict.home.hero.phaseCaption}
               </p>
             </div>
@@ -598,7 +598,7 @@ export default async function HomePage({
                 <circle cx="160" cy="130" r="5" fill="#9299FF" />
                 <circle cx="160" cy="130" r="14" stroke="#9299FF" strokeOpacity="0.45" />
               </svg>
-              <p className="max-w-xs font-mono text-xs text-silver/80 lg:text-right">
+              <p className="max-w-xs font-mono text-xs text-silver lg:text-right">
                 {dict.home.contact.equilibriumCaption}
               </p>
             </div>

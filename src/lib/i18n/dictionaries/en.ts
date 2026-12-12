@@ -140,7 +140,7 @@ export const enDictionary: Dictionary = {
         ghostArtTab: "Verified Repo Artwork",
         ghostArchTab: "Individual Engine vs. Team",
         ghostAssetDisclaimer:
-          "Official artwork files from yakup-efe-akca/ghost-hunter-game (gameplay screenshots not recorded).",
+          "Official artwork authored by teammate Yakup Efe Akça (yakup-efe-akca/ghost-hunter-game; no separate OSS license file — displayed as 3-person joint-project documentation with teammate attribution).",
         ww2MetricsHeading: "Holdout Test R² Comparison (Verified Notebook Output)",
         ww2SplitHeading: "Verified Data Split & Schema Reduction",
         ww2LeakageHeading: "Dropped Leakage Correlations (MaxTemp)",

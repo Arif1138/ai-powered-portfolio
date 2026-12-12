@@ -224,7 +224,9 @@ export function ProjectVisualShowcase({
                 GameLoop (AnimationTimer) &amp; BaseToken
               </p>
               <p className="leading-relaxed text-silver">
-                Delta-time (`second`), `localToScene` bounding collision, `Math.atan2` 360° vacuum scanner, `HealthToken`/`RangeToken`/`EyeToken`, debug hitboxes.
+                Delta-time (<code>second</code>), <code>localToScene</code> bounding collision,{" "}
+                <code>Math.atan2</code> 360° vacuum scanner, <code>HealthToken</code> /{" "}
+                <code>RangeToken</code> / <code>EyeToken</code>, debug hitboxes.
               </p>
             </div>
             <div className="space-y-1.5 border border-[var(--hairline-dark)] bg-obsidian/70 p-3">
@@ -235,13 +237,15 @@ export function ProjectVisualShowcase({
                 Level State, Spawner &amp; HUD/Panels
               </p>
               <p className="leading-relaxed text-silver">
-                Yakup Efe Akça: `GameLoop` scaffolding, `Config` HashMap, spawner &amp; `Hunter`. Yavuz Selim Durdubaş: `BarsAndTimes` HUD, menus &amp; art integration.
+                Yakup Efe Akça: <code>GameLoop</code> scaffolding, <code>Config</code> HashMap,
+                spawner &amp; <code>Hunter</code>. Yavuz Selim Durdubaş: <code>BarsAndTimes</code>{" "}
+                HUD, menus &amp; art integration.
               </p>
             </div>
           </div>
         )}
 
-        <p className="text-[11px] text-silver/80">{vis.ghostAssetDisclaimer}</p>
+        <p className="text-[11px] text-silver">{vis.ghostAssetDisclaimer}</p>
       </div>
     );
   }
@@ -274,7 +278,7 @@ export function ProjectVisualShowcase({
                 </div>
               </div>
             </div>
-            <p className="font-mono text-[10.5px] text-silver/85">
+            <p className="font-mono text-[10.5px] text-silver">
               {vis.ww2SplitNote}
             </p>
           </div>
@@ -308,7 +312,7 @@ export function ProjectVisualShowcase({
             </div>
           </div>
         </div>
-        <p className="text-[11px] text-silver/80">{vis.ww2SplitHeading}</p>
+        <p className="text-[11px] text-silver">{vis.ww2SplitHeading}</p>
       </div>
     );
   }
@@ -326,7 +330,7 @@ export function ProjectVisualShowcase({
     }
     const foodCell = SNAKE_PATH[(snakeStepIdx + 4) % SNAKE_PATH.length]!;
     const head = bodyCells[0]!;
-    const rearIdx = snakeStepIdx % 100;
+    const rearIdx = (snakeStepIdx + 1) % 100;
     const frontIdx = (snakeStepIdx - snakeLen + 1 + 100) % 100;
 
     return (
@@ -412,7 +416,7 @@ export function ProjectVisualShowcase({
           </div>
         </div>
 
-        <p className="text-[11px] text-silver/80">{vis.snakeDisclaimer}</p>
+        <p className="text-[11px] text-silver">{vis.snakeDisclaimer}</p>
       </div>
     );
   }
@@ -498,7 +502,7 @@ export function ProjectVisualShowcase({
               {vis.lvEulerLabel}
             </span>
           </div>
-          <span className="font-mono text-silver/80">{vis.lvEquationsNote}</span>
+          <span className="font-mono text-silver">{vis.lvEquationsNote}</span>
         </div>
       </div>
     );
@@ -565,7 +569,7 @@ export function ProjectVisualShowcase({
             </g>
           ))}
         </svg>
-        <p className="text-[11px] text-silver/85">{vis.portfolioQaNote}</p>
+        <p className="text-[11px] text-silver">{vis.portfolioQaNote}</p>
       </div>
     );
   }

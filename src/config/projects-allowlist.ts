@@ -206,8 +206,8 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
         tr: "yakup-efe-akca/ghost-hunter-game deposundaki resmi GhostHunter ana menü görseli",
       },
       caption: {
-        en: "Verified repository artwork (src/MainMenuImage.jpeg, plus Level1-4 & icon) — live gameplay screen recordings not yet uploaded.",
-        tr: "Doğrulanmış depo görselleri (src/MainMenuImage.jpeg, Level1-4 ve oyun ikonu) — canlı oynanış kaydı henüz depoda bulunmamaktadır.",
+        en: "Verified repository artwork (src/MainMenuImage.jpeg, Level1.jpeg, ghost_hunter_icon.png) authored by teammate Yakup Efe Akça. Repository has no separate OSS LICENSE file; displayed with explicit teammate attribution as 3-developer joint-project documentation.",
+        tr: "Ekip arkadaşı Yakup Efe Akça tarafından eklenen doğrulanmış depo görselleri (src/MainMenuImage.jpeg, Level1.jpeg, ghost_hunter_icon.png). Depoda ayrı bir OSS lisans dosyası yoktur; 3 kişilik ortak proje belgelendirmesi olarak açık ekip atfıyla sergilenmektedir.",
       },
     },
     sourceReferences: [
@@ -547,16 +547,16 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
     ],
     individualContributions: {
       en: [
-        "Directed visual aesthetics, project allowlist governance, verified external GitHub collaborations (GhostHunter), and strict anti-fabrication rules.",
-        "Configured, hardened, and verified Supabase PostgreSQL pgvector schema & least-privilege RLS/GRANT SQL migrations (001 & 002) and publishable-key denial.",
-        "Reviewed, audited, and live-tested multilingual Ask Arif AI responses, LinkedIn/profile governance, and production Vercel deployment.",
-        "Transparency note: Core Next.js scaffolding, GSAP choreography modules, RAG ingestion scripts, and automated tests were authored collaboratively with AI coding assistance.",
+        "Owned system direction, visual standards (PHASE PORTRAIT 2.0), project allowlist governance, verified external GitHub collaborations (GhostHunter), and strict anti-fabrication rules.",
+        "Provisioned and verified Supabase PostgreSQL pgvector schema, least-privilege RLS/GRANT SQL migrations (001 & 002), API keys, and publishable-key denial (5/5 HTTP 401 code 42501).",
+        "Audited and live-tested EN/TR Ask Arif AI RAG replies, LinkedIn/profile accuracy, and Vercel production deployment without exposing credentials.",
+        "AI-assisted implementation transparency: Next.js routes, GSAP timelines, Canvas field, RAG ingestion/eval scripts, and automated tests were authored collaboratively with AI coding agents under Arif's direction, review, and verification.",
       ],
       tr: [
-        "Görsel yönü, proje izin listesi yönetişimini, doğrulanmış harici GitHub iş birliklerini (GhostHunter) ve uydurma karşıtı doğruluk kurallarını belirledi.",
-        "Supabase PostgreSQL pgvector şemasını, en az ayrıcalıklı RLS/GRANT SQL migration'larını (001 ve 002) ve publishable key erişim engellemesini uygulayıp doğruladı.",
-        "Çok dilli Ask Arif AI yanıtlarını, profil tutarlılığını ve canlı Vercel deployment akışını denetledi ve test etti.",
-        "Şeffaflık notu: Çekirdek Next.js iskeleti, GSAP koreografi modülleri, RAG veri yükleme betikleri ve otomatik testler AI kodlama ajanı iş birliğiyle geliştirilmiştir.",
+        "Sistem yönünü, görsel standartları (PHASE PORTRAIT 2.0), proje izin listesi yönetişimini, harici GitHub iş birliklerini (GhostHunter) ve uydurma karşıtı doğruluk kurallarını belirledi.",
+        "Supabase PostgreSQL pgvector şemasını, en az ayrıcalıklı RLS/GRANT SQL migration'larını (001 ve 002), API anahtarlarını ve publishable key erişim reddini (5/5 HTTP 401 kod 42501) kurup doğruladı.",
+        "TR/EN Ask Arif AI RAG yanıtlarını, profil doğruluğunu ve Vercel canlı dağıtımını anahtar sızdırmadan denetledi ve test etti.",
+        "AI destekli geliştirme şeffaflığı: Next.js rotaları, GSAP zaman çizelgeleri, Canvas alanı, RAG indeksleme/değerlendirme betikleri ve otomatik testler; Arif'in yönlendirmesi, incelemesi ve canlı doğrulaması altında AI kodlama ajanlarıyla ortaklaşa geliştirilmiştir.",
       ],
     },
     learningOutcomes: {
@@ -576,8 +576,8 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
         tr: "Next.js arayüzü, GSAP ScrollTrigger, atomik PostgreSQL kota RPC, pgvector hibrit RAG ve Gemini akışını gösteren sistem mimarisi diyagramı",
       },
       caption: {
-        en: "Measured architecture & QA status on main before v2 redesign (19 unit tests, 14 E2E tests, 28/28 RAG recall, 5/5 publishable-key 42501 blocks).",
-        tr: "v2 tasarım öncesi main dalında ölçülen mimari ve kalite güvence durumu (19 birim testi, 14 E2E testi, 28/28 RAG eşleşmesi, 5/5 publishable-key 42501 engeli).",
+        en: "Measured architecture & QA metrics: 19 unit tests, 14 E2E tests, 28/28 RAG recall, and 5/5 publishable-key 42501 blocks.",
+        tr: "Ölçülen mimari ve kalite güvence metrikleri: 19 birim testi, 14 E2E testi, 28/28 RAG eşleşmesi ve 5/5 publishable-key 42501 engeli.",
       },
     },
     sourceReferences: [
@@ -595,8 +595,8 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
       },
     ],
     status: {
-      en: "Active Production Deployment (creative-design-v2 revision)",
-      tr: "Aktif Üretim Yayını (creative-design-v2 revizyonu)",
+      en: "Active Production Deployment (PHASE PORTRAIT 2.0)",
+      tr: "Aktif Üretim Yayını (PHASE PORTRAIT 2.0)",
     },
     lastUpdated: "2026-12-12",
   },

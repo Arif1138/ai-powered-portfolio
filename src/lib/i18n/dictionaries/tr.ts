@@ -140,7 +140,7 @@ export const trDictionary: Dictionary = {
         ghostArtTab: "Doğrulanmış Depo Görselleri",
         ghostArchTab: "Bireysel Motor vs. Ekip",
         ghostAssetDisclaimer:
-          "yakup-efe-akca/ghost-hunter-game deposundaki resmi varlıklar (oynanış videosu/ekran görüntüsü kaydedilmemiştir).",
+          "Ekip arkadaşı Yakup Efe Akça tarafından eklenen resmi görseller (yakup-efe-akca/ghost-hunter-game; depoda ayrı OSS lisans dosyası yoktur — 3 kişilik ortak proje belgelendirmesi olarak ekip atfıyla sergilenmektedir).",
         ww2MetricsHeading: "Test Kümesi R² Karşılaştırması (Doğrulanmış Notebook Çıktısı)",
         ww2SplitHeading: "Doğrulanmış Veri Bölme ve Sütun İndirgeme",
         ww2LeakageHeading: "Çıkarılan Sızıntı Korelasyonları (MaxTemp)",
