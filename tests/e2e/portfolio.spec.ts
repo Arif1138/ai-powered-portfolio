@@ -53,11 +53,11 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await expect(page.locator("#hero-headline")).toContainText("BEYOND THE CODE.");
     await page.getByRole("link", { name: "TR", exact: true }).click();
     await expect(page).toHaveURL(/\/tr$/);
-    await expect(page.locator("#engineer-heading")).toContainText("Mühendis");
+    await expect(page.locator("#engineer-heading")).toContainText(/mühendis/i);
     await expect(page.locator("body")).toContainText("ğ");
     await page.getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("#engineer-heading")).toContainText("The Engineer");
+    await expect(page.locator("#engineer-heading")).toContainText(/memory|pipelines|Marmara/i);
   });
 
   test("has zero horizontal overflow across 360px to 1920px viewports", async ({

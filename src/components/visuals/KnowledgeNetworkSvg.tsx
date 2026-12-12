@@ -43,7 +43,7 @@ const CORPUS_NODES: KnowledgeNodeSpec[] = [
     domainTr: "Marmara BM",
     anchorX: "middle",
     labelDx: 0,
-    labelDy: -16,
+    labelDy: -29,
   },
   {
     id: "ghost-hunter",
@@ -73,10 +73,10 @@ const CORPUS_NODES: KnowledgeNodeSpec[] = [
     id: "additional",
     x: 210,
     y: 290,
-    labelEn: "BST · Titanic · Arena",
-    labelTr: "BST · Titanic · Arena",
-    domainEn: "C / Python / Java",
-    domainTr: "C / Python / Java",
+    labelEn: "Portfolio · BST · ML",
+    labelTr: "Portföy · BST · ML",
+    domainEn: "RAG / C / Python / Java",
+    domainTr: "RAG / C / Python / Java",
     anchorX: "middle",
     labelDx: 0,
     labelDy: 24,
@@ -124,7 +124,9 @@ export function mapCitationToNodeId(source: SourceCitation): string {
   if (
     haystack.includes("binary-search-tree") ||
     haystack.includes("titanic") ||
-    haystack.includes("warrior-battle-arena")
+    haystack.includes("warrior-battle-arena") ||
+    haystack.includes("ai-powered-portfolio") ||
+    haystack.includes("beyond the code")
   ) {
     return "additional";
   }
@@ -227,10 +229,10 @@ export function KnowledgeNetworkSvg({
       </div>
 
       <svg
-        viewBox="-34 0 488 340"
+        viewBox="-48 -14 516 368"
         role="img"
         aria-label={dict.assistantPage.networkLabel}
-        className={`mx-auto w-full select-none ${compact ? "max-h-[210px]" : "max-h-[290px]"}`}
+        className={`mx-auto w-full select-none ${compact ? "max-h-[280px]" : "max-h-[340px]"}`}
         fill="none"
       >
         {/* Phase Portrait coordinate axes & dashed equilibrium rings */}
@@ -362,7 +364,7 @@ export function KnowledgeNetworkSvg({
                 y={node.y + node.labelDy}
                 textAnchor={node.anchorX}
                 fill={isHovered || isActive ? "#F0F0E8" : "#A6ABB8"}
-                fontSize="10.5"
+                fontSize="11"
                 fontWeight={isHovered || isActive ? "600" : "500"}
                 style={{ fontFamily: "var(--font-body)" }}
               >
@@ -370,10 +372,10 @@ export function KnowledgeNetworkSvg({
               </text>
               <text
                 x={node.x + node.labelDx}
-                y={node.y + node.labelDy + 12}
+                y={node.y + node.labelDy + 13}
                 textAnchor={node.anchorX}
-                fill={isHovered || isActive ? "#9299FF" : "rgba(166,171,184,0.62)"}
-                fontSize="8.8"
+                fill={isHovered || isActive ? "#9299FF" : "rgba(166,171,184,0.72)"}
+                fontSize="9.2"
                 style={{ fontFamily: "var(--font-mono)" }}
               >
                 {domain}

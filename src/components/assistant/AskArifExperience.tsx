@@ -35,7 +35,7 @@ export function AskArifExperience({
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-      <div className="min-w-0 space-y-6 lg:col-span-5">
+      <div className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:col-span-5">
         {isHomepage ? (
           <div className="space-y-4">
             <h2

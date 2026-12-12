@@ -162,11 +162,15 @@ export const TECHNICAL_DNA: TechnicalDnaNode[] = [
     label: { en: "AI Systems & RAG", tr: "Yapay Zekâ Sistemleri ve RAG" },
     tier: "exploring",
     summary: {
-      en: "Actively building source-grounded Retrieval-Augmented Generation, hybrid vector/FTS indexing, and safe LLM orchestration through this portfolio.",
-      tr: "Bu portföy projesi kapsamında kaynak temelli RAG (Retrieval-Augmented Generation), hibrit vektör/FTS indeksleme ve güvenli LLM orkestrasyonu üzerine aktif geliştirme.",
+      en: "Co-architecting and testing source-grounded Retrieval-Augmented Generation, hybrid pgvector/FTS indexing, atomic quota enforcement, and Gemini streaming inside this portfolio.",
+      tr: "Bu portföy projesi kapsamında kaynak temelli RAG, hibrit pgvector/FTS indeksleme, atomik kota kontrolü ve Gemini akış mimarisi üzerine geliştirme ve doğrulama.",
     },
-    evidenceProjectSlugs: [],
-    verifiedArtifacts: ["Ask Arif AI (BEYOND THE CODE)"],
+    evidenceProjectSlugs: ["ai-powered-portfolio"],
+    verifiedArtifacts: [
+      "src/lib/rag/retrieval.ts",
+      "001_rag_schema.sql",
+      "002_rate_limit_quota.sql",
+    ],
   },
 ];
 

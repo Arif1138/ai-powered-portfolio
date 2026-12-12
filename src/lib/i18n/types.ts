@@ -34,10 +34,13 @@ export interface Dictionary {
       ctaProjects: string;
       ctaResume: string;
       ctaAssistant: string;
+      ctaRecruiter: string;
       phaseLabel: string;
+      phaseCaption: string;
     };
     engineer: {
       title: string;
+      statement: string;
       lead: string;
       narrative: string[];
       timelineTitle: string;
@@ -45,6 +48,12 @@ export interface Dictionary {
         period: string;
         heading: string;
         detail: string;
+      }[];
+      progressionStages: {
+        step: string;
+        domain: string;
+        title: string;
+        evidence: string;
       }[];
       interestsTitle: string;
       linkToAbout: string;
@@ -60,6 +69,8 @@ export interface Dictionary {
       evidenceHeading: string;
       artifactsHeading: string;
       noLinkedProjects: string;
+      schematicTitle: string;
+      verifiedScopeLabel: string;
     };
     projects: {
       title: string;
@@ -68,6 +79,30 @@ export interface Dictionary {
       soloBadge: string;
       viewCaseStudy: string;
       viewAllProjects: string;
+      prevSlide: string;
+      nextSlide: string;
+      visualizers: {
+        ghostArtTab: string;
+        ghostArchTab: string;
+        ghostAssetDisclaimer: string;
+        ww2MetricsHeading: string;
+        ww2SplitHeading: string;
+        ww2LeakageHeading: string;
+        ww2SplitNote: string;
+        snakeStep: string;
+        snakePlay: string;
+        snakePause: string;
+        snakeReset: string;
+        snakeDisclaimer: string;
+        snakeLookupLabel: string;
+        lvInitialLabel: string;
+        lvStepLabel: string;
+        lvEulerLabel: string;
+        lvRk4Label: string;
+        lvEquationsNote: string;
+        portfolioArchHeading: string;
+        portfolioQaNote: string;
+      };
     };
     assistantSection: {
       headline: string;
@@ -99,6 +134,7 @@ export interface Dictionary {
       linkedinLabel: string;
       linkedinUnverifiedNote: string;
       openContactPage: string;
+      equilibriumCaption: string;
     };
   };
   about: {
