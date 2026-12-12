@@ -200,14 +200,14 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
     },
     evidenceMedia: {
       kind: "image",
-      src: "https://raw.githubusercontent.com/yakup-efe-akca/ghost-hunter-game/main/src/ghost_hunter_icon.png",
+      src: "https://raw.githubusercontent.com/yakup-efe-akca/ghost-hunter-game/main/src/MainMenuImage.jpeg",
       alt: {
-        en: "Official GhostHunter game icon from yakup-efe-akca/ghost-hunter-game repository",
-        tr: "yakup-efe-akca/ghost-hunter-game deposundaki resmi GhostHunter oyun ikonu",
+        en: "Official GhostHunter Main Menu artwork from yakup-efe-akca/ghost-hunter-game repository",
+        tr: "yakup-efe-akca/ghost-hunter-game deposundaki resmi GhostHunter ana menü görseli",
       },
       caption: {
-        en: "Verified repository asset (src/ghost_hunter_icon.png) — gameplay screenshots not yet uploaded to the repo.",
-        tr: "Doğrulanmış depo varlığı (src/ghost_hunter_icon.png) — oynanış ekran görüntüleri henüz depoda bulunmamaktadır.",
+        en: "Verified repository artwork (src/MainMenuImage.jpeg, plus Level1-4 & icon) — live gameplay screen recordings not yet uploaded.",
+        tr: "Doğrulanmış depo görselleri (src/MainMenuImage.jpeg, Level1-4 ve oyun ikonu) — canlı oynanış kaydı henüz depoda bulunmamaktadır.",
       },
     },
     sourceReferences: [
@@ -499,6 +499,106 @@ export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
       tr: "Tamamlanmış Bireysel Bilimsel Hesaplama Projesi",
     },
     lastUpdated: "2026-10-14",
+  },
+  {
+    slug: "ai-powered-portfolio",
+    owner: "Arif1138",
+    repo: "ai-powered-portfolio",
+    defaultBranch: "main",
+    repoUrl: "https://github.com/Arif1138/ai-powered-portfolio",
+    liveDemoUrl: "https://ai-powered-portfolio-xi.vercel.app",
+    ownership: "solo",
+    tier: "featured",
+    teamSize: 1,
+    title: {
+      en: "BEYOND THE CODE — AI-Powered Portfolio",
+      tr: "BEYOND THE CODE — Yapay Zekâ Destekli Portföy",
+    },
+    subtitle: {
+      en: "Next.js App Router, GSAP PHASE PORTRAIT Motion, Hybrid pgvector RAG & Atomic Quotas",
+      tr: "Next.js App Router, GSAP PHASE PORTRAIT Hareketi, Hibrit pgvector RAG ve Atomik Kota",
+    },
+    summary: {
+      en: "Full-stack interactive portfolio and source-grounded Ask Arif AI built collaboratively with AI coding agents under owner direction, verification, and Supabase/Gemini integration.",
+      tr: "Sahip yönlendirmesi, canlı doğrulama ve Supabase/Gemini entegrasyonu altında AI ajan desteğiyle inşa edilen full-stack portföy ve kaynak temelli Ask Arif AI sistemi.",
+    },
+    problemStatement: {
+      en: "Generic static portfolios fail to prove engineering depth to technical recruiters, while ungrounded chatbots hallucinate experience and leak API budgets on serverless platforms.",
+      tr: "Sıradan portföy siteleri işe alım uzmanlarına gerçek mühendislik kanıtı sunamazken, kaynaksız sohbet botları yanlış bilgi üretebilir ve serverless ortamlarda API kotasını aşabilir.",
+    },
+    architectureSummary: {
+      en: "Next.js 15 App Router + TypeScript strict mode, GSAP ScrollTrigger PHASE PORTRAIT engine, hybrid pgvector cosine + PostgreSQL FTS Reciprocal Rank Fusion retrieval, Gemini streaming, fail-closed atomic PostgreSQL rate-limiting, GitHub sync snapshots, and Vitest/Playwright automation.",
+      tr: "Next.js 15 App Router + strict TypeScript, GSAP ScrollTrigger PHASE PORTRAIT hareket motoru, pgvector kosinüs + PostgreSQL FTS RRF hibrit geri getirme, Gemini canlı akışı, fail-closed atomik PostgreSQL kota kontrolü, GitHub senkronizasyonu ve Vitest/Playwright test paketi.",
+    },
+    verifiedLanguages: ["TypeScript", "SQL", "CSS"],
+    verifiedTools: [
+      "Next.js 15",
+      "GSAP ScrollTrigger",
+      "Gemini API",
+      "Supabase pgvector",
+      "Vitest & Playwright",
+      "Vercel",
+    ],
+    algorithmsAndStructures: [
+      "Reciprocal Rank Fusion (Semantic + FTS Hybrid RAG)",
+      "Deterministic Row-Locked Atomic Rate Limiting",
+      "SHA-256 Incremental Document Hashing",
+      "Prompt-Injection Guard & Fail-Closed Production Quota",
+    ],
+    individualContributions: {
+      en: [
+        "Directed visual aesthetics, project allowlist governance, verified external GitHub collaborations (GhostHunter), and strict anti-fabrication rules.",
+        "Configured, hardened, and verified Supabase PostgreSQL pgvector schema & least-privilege RLS/GRANT SQL migrations (001 & 002) and publishable-key denial.",
+        "Reviewed, audited, and live-tested multilingual Ask Arif AI responses, LinkedIn/profile governance, and production Vercel deployment.",
+        "Transparency note: Core Next.js scaffolding, GSAP choreography modules, RAG ingestion scripts, and automated tests were authored collaboratively with AI coding assistance.",
+      ],
+      tr: [
+        "Görsel yönü, proje izin listesi yönetişimini, doğrulanmış harici GitHub iş birliklerini (GhostHunter) ve uydurma karşıtı doğruluk kurallarını belirledi.",
+        "Supabase PostgreSQL pgvector şemasını, en az ayrıcalıklı RLS/GRANT SQL migration'larını (001 ve 002) ve publishable key erişim engellemesini uygulayıp doğruladı.",
+        "Çok dilli Ask Arif AI yanıtlarını, profil tutarlılığını ve canlı Vercel deployment akışını denetledi ve test etti.",
+        "Şeffaflık notu: Çekirdek Next.js iskeleti, GSAP koreografi modülleri, RAG veri yükleme betikleri ve otomatik testler AI kodlama ajanı iş birliğiyle geliştirilmiştir.",
+      ],
+    },
+    learningOutcomes: {
+      en: [
+        "Designing serverless AI endpoints with fail-closed PostgreSQL atomic locking instead of fragile in-memory rate limiters.",
+        "Enforcing prompt-injection boundaries, least-privilege database roles, and strict citation traceability.",
+      ],
+      tr: [
+        "Serverless AI uç noktalarında kırılgan bellek içi sayaçlar yerine fail-closed atomik PostgreSQL kilitleme tasarımı.",
+        "Prompt-injection sınırları, en az ayrıcalıklı veritabanı rolleri ve izlenebilir kaynak atfı disiplini.",
+      ],
+    },
+    evidenceMedia: {
+      kind: "abstract-diagram",
+      alt: {
+        en: "System architecture diagram connecting Next.js UI, GSAP ScrollTrigger, atomic PostgreSQL quota RPC, pgvector hybrid RAG, and Gemini streaming",
+        tr: "Next.js arayüzü, GSAP ScrollTrigger, atomik PostgreSQL kota RPC, pgvector hibrit RAG ve Gemini akışını gösteren sistem mimarisi diyagramı",
+      },
+      caption: {
+        en: "Measured architecture & QA status on main before v2 redesign (19 unit tests, 14 E2E tests, 28/28 RAG recall, 5/5 publishable-key 42501 blocks).",
+        tr: "v2 tasarım öncesi main dalında ölçülen mimari ve kalite güvence durumu (19 birim testi, 14 E2E testi, 28/28 RAG eşleşmesi, 5/5 publishable-key 42501 engeli).",
+      },
+    },
+    sourceReferences: [
+      {
+        label: "Arif1138/ai-powered-portfolio",
+        url: "https://github.com/Arif1138/ai-powered-portfolio",
+      },
+      {
+        label: "docs/ARCHITECTURE.md",
+        url: "https://github.com/Arif1138/ai-powered-portfolio/blob/main/docs/ARCHITECTURE.md",
+      },
+      {
+        label: "src/lib/rag/retrieval.ts",
+        url: "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/rag/retrieval.ts",
+      },
+    ],
+    status: {
+      en: "Active Production Deployment (creative-design-v2 revision)",
+      tr: "Aktif Üretim Yayını (creative-design-v2 revizyonu)",
+    },
+    lastUpdated: "2026-12-12",
   },
   {
     slug: "binary-search-tree-c",

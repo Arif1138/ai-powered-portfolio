@@ -37,9 +37,9 @@ describe("Portfolio Foundation Configuration", () => {
   });
 
   it("separates featured and additional projects and excludes .class-only repos", () => {
-    expect(FEATURED_PROJECTS).toHaveLength(4);
+    expect(FEATURED_PROJECTS).toHaveLength(5);
     expect(ADDITIONAL_PROJECTS).toHaveLength(3);
-    expect(PROJECTS_ALLOWLIST).toHaveLength(7);
+    expect(PROJECTS_ALLOWLIST).toHaveLength(8);
 
     const repoNames = PROJECTS_ALLOWLIST.map((p) => p.repo);
     for (const excluded of EXCLUDED_REPOS) {

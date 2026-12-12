@@ -218,6 +218,45 @@
         }
       ]
     },
+    "ai-powered-portfolio": {
+      "slug": "ai-powered-portfolio",
+      "owner": "Arif1138",
+      "repo": "ai-powered-portfolio",
+      "fullName": "Arif1138/ai-powered-portfolio",
+      "htmlUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+      "defaultBranch": "main",
+      "description": "BEYOND THE CODE — Interactive AI-powered engineering portfolio featuring GSAP PHASE PORTRAIT motion and grounded Ask Arif AI RAG.",
+      "homepage": "https://ai-powered-portfolio-xi.vercel.app",
+      "topics": ["nextjs", "gsap", "supabase", "pgvector", "gemini", "rag"],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "pushedAt": "2026-12-12T10:07:00Z",
+      "updatedAt": "2026-12-12T10:07:00Z",
+      "commitSha": null,
+      "languages": {
+        "TypeScript": 142000,
+        "CSS": 4800,
+        "SQL": 4200
+      },
+      "readmeExcerpt": "# BEYOND THE CODE — Arif Erdem Taşgın\nInteractive engineering portfolio pairing GSAP ScrollTrigger PHASE PORTRAIT motion with a source-grounded Ask Arif AI assistant (Gemini + Supabase pgvector Hybrid RRF + Atomic PostgreSQL Rate Limiting). Built with Next.js 15 App Router, TypeScript strict mode, Vitest, and Playwright.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 12,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "src/lib/rag/retrieval.ts",
+          "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/rag/retrieval.ts",
+          "language": "TypeScript",
+          "linesCount": 292,
+          "excerpt": "export async function retrieveGroundedContext(query: string, limit = 6): Promise<RagRetrievalResult> {\n  const status = getAiConfigurationStatus();\n  if (status.supabaseConfigured && status.activeEmbeddingProvider) {\n    const embedding = await generateEmbedding(query);\n    // Calls Supabase match_knowledge_hybrid (pgvector cosine + FTS RRF)\n  }\n}"
+        }
+      ]
+    },
     "warrior-battle-arena-java": {
       "slug": "warrior-battle-arena-java",
       "owner": "Arif1138",

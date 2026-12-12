@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
+import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
 import { getProjectBySlug, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
 import {
   computeLanguageBreakdown,
@@ -142,12 +143,20 @@ export default async function ProjectCaseStudyPage({
           </dl>
         </div>
 
-        {/* Verified Media or Labeled Abstract Technical Diagram */}
+        {/* Verified Interactive Visualizer, Evidence Artwork, or Labeled Diagram */}
         <figure className="space-y-3 border border-[var(--hairline-dark)] bg-graphite/40 p-4 sm:p-6">
-          <div className="aspect-[16/7] w-full overflow-hidden bg-obsidian">
-            {project.evidenceMedia.kind === "image" &&
-            project.evidenceMedia.src ? (
-              <div className="flex h-full items-center justify-center p-6">
+          <div className="w-full overflow-hidden border border-[var(--hairline-dark)] bg-obsidian">
+            {project.tier === "featured" ? (
+              <ProjectVisualShowcase
+                slug={project.slug}
+                locale={typedLocale}
+                dict={dict}
+                mode="full"
+                fallbackAlt={project.evidenceMedia.alt[typedLocale]}
+              />
+            ) : project.evidenceMedia.kind === "image" &&
+              project.evidenceMedia.src ? (
+              <div className="flex aspect-[16/7] items-center justify-center p-6">
                 <Image
                   src={project.evidenceMedia.src}
                   alt={project.evidenceMedia.alt[typedLocale]}
@@ -157,10 +166,12 @@ export default async function ProjectCaseStudyPage({
                 />
               </div>
             ) : (
-              <ProjectAbstractDiagram
-                slug={project.slug}
-                alt={project.evidenceMedia.alt[typedLocale]}
-              />
+              <div className="aspect-[16/7]">
+                <ProjectAbstractDiagram
+                  slug={project.slug}
+                  alt={project.evidenceMedia.alt[typedLocale]}
+                />
+              </div>
             )}
           </div>
           <figcaption className="text-xs text-silver">
