@@ -167,6 +167,25 @@ export interface Dictionary {
     floatingOpenLabel: string;
     floatingCloseLabel: string;
     configRequiredShort: string;
+    stopButton: string;
+    visitorLabel: string;
+    emptyPromptHint: string;
+    networkLabel: string;
+    verifiedSourcesCountLabel: string;
+    stageIdle: string;
+    stageRetrieving: string;
+    stageGrounding: string;
+    stageStreaming: string;
+    stageComplete: string;
+    stageBlocked: string;
+    stageError: string;
+    sourceTypes: {
+      profile: string;
+      cv: string;
+      repo_metadata: string;
+      readme: string;
+      source_code: string;
+    };
   };
   recruiterPage: {
     title: string;

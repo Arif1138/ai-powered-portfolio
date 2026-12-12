@@ -151,6 +151,13 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await expect(
       page.getByRole("link", { name: /GhostHunter/i }).first()
     ).toBeVisible({ timeout: 15000 });
+
+    const assistantOverflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1
+    );
+    expect(assistantOverflow, "Overflow on /assistant after response").toBe(false);
   });
 
   test("scrolls cleanly through all 7 chapters on mobile without horizontal pinning or hidden sections", async ({

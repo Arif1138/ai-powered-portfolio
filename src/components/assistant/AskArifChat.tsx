@@ -1,10 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ArrowUpRight, RotateCcw, Send, Square } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  FileCode2,
+  FileText,
+  FolderGit2,
+  RotateCcw,
+  Send,
+  Square,
+  UserCheck,
+} from "lucide-react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
+import type {
+  AssistantStage,
+  RetrievalMeta,
+} from "@/components/visuals/KnowledgeNetworkSvg";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { SourceCitation } from "@/lib/rag/types";
@@ -22,6 +37,126 @@ interface AskArifChatProps {
   dict: Dictionary;
   aiConfigured: boolean;
   compact?: boolean;
+  onStageChange?: (stage: AssistantStage) => void;
+  onSourcesChange?: (sources: SourceCitation[]) => void;
+  onRetrievalMetaChange?: (meta: RetrievalMeta | null) => void;
+  onHoverSourceChange?: (publicUrl: string | null) => void;
+}
+
+function getSourceIcon(sourceType: SourceCitation["sourceType"]) {
+  switch (sourceType) {
+    case "profile":
+      return UserCheck;
+    case "cv":
+      return FileText;
+    case "repo_metadata":
+      return FolderGit2;
+    case "readme":
+      return BookOpen;
+    case "source_code":
+      return FileCode2;
+    default:
+      return FileText;
+  }
+}
+
+function toSafeInternalHref(locale: Locale, rawHref: string): string {
+  const withoutLocale = rawHref.replace(/^\/(?:en|tr)(?=\/|$)/, "") || "/";
+  return localePath(locale, withoutLocale);
+}
+
+function createMarkdownComponents(locale: Locale): Components {
+  return {
+    p: ({ children }) => (
+      <p className="mb-2.5 leading-relaxed text-paper/95 last:mb-0">
+        {children}
+      </p>
+    ),
+    ul: ({ children }) => (
+      <ul className="mb-3 list-disc space-y-1.5 pl-5 text-paper/95 marker:text-periwinkle last:mb-0">
+        {children}
+      </ul>
+    ),
+    ol: ({ children }) => (
+      <ol className="mb-3 list-decimal space-y-1.5 pl-5 text-paper/95 marker:font-mono marker:text-xs marker:text-periwinkle last:mb-0">
+        {children}
+      </ol>
+    ),
+    li: ({ children }) => <li className="leading-relaxed pl-0.5">{children}</li>,
+    h1: ({ children }) => (
+      <h3 className="mb-2 mt-3 font-display text-base font-semibold text-paper first:mt-0">
+        {children}
+      </h3>
+    ),
+    h2: ({ children }) => (
+      <h4 className="mb-2 mt-3 font-display text-sm font-semibold text-paper first:mt-0">
+        {children}
+      </h4>
+    ),
+    h3: ({ children }) => (
+      <h5 className="mb-1.5 mt-2.5 font-display text-sm font-semibold text-periwinkle first:mt-0">
+        {children}
+      </h5>
+    ),
+    strong: ({ children }) => (
+      <strong className="font-semibold text-paper">{children}</strong>
+    ),
+    blockquote: ({ children }) => (
+      <blockquote className="my-2.5 border-l-2 border-periwinkle/60 pl-3 text-silver italic">
+        {children}
+      </blockquote>
+    ),
+    pre: ({ children }) => (
+      <pre className="ai-chat-scroll my-2.5 overflow-x-auto border border-[var(--hairline-dark)] bg-obsidian p-3 font-mono text-xs text-paper">
+        {children}
+      </pre>
+    ),
+    code: ({ className, children }) => {
+      const isBlock = Boolean(className);
+      if (isBlock) {
+        return <code className="font-mono text-xs text-paper">{children}</code>;
+      }
+      return (
+        <code className="border border-[var(--hairline-dark)] bg-obsidian px-1.5 py-0.5 font-mono text-[12px] text-periwinkle">
+          {children}
+        </code>
+      );
+    },
+    a: ({ href, children }) => {
+      const safeHref = typeof href === "string" ? href.trim() : "";
+      if (
+        !safeHref ||
+        (!safeHref.startsWith("/") &&
+          !safeHref.startsWith("https://") &&
+          !safeHref.startsWith("http://"))
+      ) {
+        return <span className="text-silver">{children}</span>;
+      }
+
+      if (safeHref.startsWith("http")) {
+        return (
+          <a
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 font-medium text-periwinkle underline decoration-periwinkle/45 underline-offset-4 transition-colors hover:text-paper hover:decoration-paper"
+          >
+            <span>{children}</span>
+            <ArrowUpRight className="inline h-3 w-3 shrink-0" aria-hidden="true" />
+          </a>
+        );
+      }
+
+      return (
+        <Link
+          href={toSafeInternalHref(locale, safeHref)}
+          className="font-medium text-periwinkle underline decoration-periwinkle/45 underline-offset-4 transition-colors hover:text-paper hover:decoration-paper"
+        >
+          {children}
+        </Link>
+      );
+    },
+  };
 }
 
 export function AskArifChat({
@@ -29,18 +164,45 @@ export function AskArifChat({
   dict,
   aiConfigured,
   compact = false,
+  onStageChange,
+  onSourcesChange,
+  onRetrievalMetaChange,
+  onHoverSourceChange,
 }: AskArifChatProps) {
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [stage, setStage] = useState<AssistantStage>("idle");
+  const [activeAssistantId, setActiveAssistantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const stickToBottomRef = useRef(true);
+  const markdownComponents = useMemo(
+    () => createMarkdownComponents(locale),
+    [locale]
+  );
+
+  const updateStage = (next: AssistantStage) => {
+    setStage(next);
+    onStageChange?.(next);
+  };
+
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el || !stickToBottomRef.current) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
+  }, [messages, isLoading]);
 
   const sendQuestion = async (rawQuestion: string) => {
     const trimmed = rawQuestion.trim();
     if (!trimmed || isLoading) return;
 
     setErrorMsg(null);
+    onRetrievalMetaChange?.(null);
+    onSourcesChange?.([]);
+    stickToBottomRef.current = true;
+
     const userMsg: ChatMessageItem = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -53,8 +215,10 @@ export function AskArifChat({
       ...nextHistory,
       { id: assistantId, role: "assistant", content: "", sources: [] },
     ]);
+    setActiveAssistantId(assistantId);
     setInput("");
     setIsLoading(true);
+    updateStage("retrieving");
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -81,13 +245,16 @@ export function AskArifChat({
         };
 
         if (response.status === 503 && data.code === "AI_NOT_CONFIGURED") {
+          const sources = data.retrievedSources ?? [];
+          onSourcesChange?.(sources);
+          updateStage("complete");
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId
                 ? {
                     ...m,
                     content: data.message ?? dict.assistantPage.configRequiredShort,
-                    sources: data.retrievedSources ?? [],
+                    sources,
                     isStatusNotice: true,
                   }
                 : m
@@ -97,6 +264,7 @@ export function AskArifChat({
         }
 
         setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        updateStage("error");
         setErrorMsg(
           data.message ??
             (locale === "tr"
@@ -114,6 +282,9 @@ export function AskArifChat({
       const decoder = new TextDecoder();
       let buffer = "";
       let currentEvent = "";
+      let didCompleteAsBlocked = false;
+      let hadErrorEvent = false;
+      let sawFirstToken = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -133,17 +304,24 @@ export function AskArifChat({
             try {
               const payload = JSON.parse(jsonStr);
               if (currentEvent === "sources" && Array.isArray(payload)) {
+                const sources = payload as SourceCitation[];
+                onSourcesChange?.(sources);
+                if (sources.length > 0 && !sawFirstToken) {
+                  updateStage("grounding");
+                }
                 setMessages((prev) =>
                   prev.map((m) =>
-                    m.id === assistantId
-                      ? { ...m, sources: payload as SourceCitation[] }
-                      : m
+                    m.id === assistantId ? { ...m, sources } : m
                   )
                 );
               } else if (
                 currentEvent === "delta" &&
                 typeof payload?.text === "string"
               ) {
+                if (!sawFirstToken) {
+                  sawFirstToken = true;
+                  updateStage("streaming");
+                }
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantId
@@ -151,10 +329,24 @@ export function AskArifChat({
                       : m
                   )
                 );
+              } else if (currentEvent === "done" && payload && typeof payload === "object") {
+                const meta = payload as RetrievalMeta & { blocked?: boolean };
+                if (meta.blocked) {
+                  didCompleteAsBlocked = true;
+                  updateStage("blocked");
+                } else {
+                  onRetrievalMetaChange?.({
+                    provider: meta.provider,
+                    model: meta.model,
+                    retrievalMode: meta.retrievalMode,
+                  });
+                }
               } else if (
                 currentEvent === "error" &&
                 typeof payload?.message === "string"
               ) {
+                hadErrorEvent = true;
+                updateStage("error");
                 setErrorMsg(payload.message);
               }
             } catch {
@@ -163,9 +355,16 @@ export function AskArifChat({
           }
         }
       }
+
+      if (!didCompleteAsBlocked && !hadErrorEvent) {
+        updateStage("complete");
+      }
     } catch (err) {
-      if ((err as Error).name !== "AbortError") {
+      if ((err as Error).name === "AbortError") {
+        updateStage("complete");
+      } else {
         setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        updateStage("error");
         setErrorMsg(
           locale === "tr"
             ? "Bağlantı hatası oluştu. Lütfen tekrar deneyin."
@@ -174,6 +373,7 @@ export function AskArifChat({
       }
     } finally {
       abortRef.current = null;
+      setActiveAssistantId(null);
       setIsLoading(false);
     }
   };
@@ -183,11 +383,44 @@ export function AskArifChat({
     void sendQuestion(input);
   };
 
-  const renderCitationLink = (source: SourceCitation) => {
+  const renderSourceCard = (source: SourceCitation) => {
+    const Icon = getSourceIcon(source.sourceType);
+    const typeLabel =
+      dict.assistantPage.sourceTypes[source.sourceType] ?? source.sourceType;
     const isExternal = source.publicUrl.startsWith("http");
     const href = isExternal
       ? source.publicUrl
-      : localePath(locale, source.publicUrl);
+      : toSafeInternalHref(locale, source.publicUrl);
+    const metaSubline =
+      source.repository && source.filePath
+        ? `${source.repository} · ${source.filePath}`
+        : source.repository || source.filePath || source.publicUrl;
+
+    const cardClass =
+      "group flex min-w-0 flex-col justify-between gap-2 border border-[var(--hairline-dark)] bg-obsidian/90 p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-periwinkle/80 hover:bg-obsidian focus-visible:border-periwinkle";
+
+    const cardInner = (
+      <>
+        <div className="flex items-start justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-periwinkle">
+            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{typeLabel}</span>
+          </span>
+          <ArrowUpRight
+            className="h-3.5 w-3.5 shrink-0 text-silver/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-periwinkle"
+            aria-hidden="true"
+          />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <p className="break-words text-xs font-semibold leading-snug text-paper group-hover:text-periwinkle">
+            {source.sourceTitle}
+          </p>
+          <p className="truncate font-mono text-[10.5px] text-silver/75">
+            {metaSubline}
+          </p>
+        </div>
+      </>
+    );
 
     if (isExternal) {
       return (
@@ -196,10 +429,13 @@ export function AskArifChat({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 border border-[var(--hairline-dark)] bg-obsidian px-2.5 py-1 text-xs text-periwinkle hover:border-periwinkle"
+          onMouseEnter={() => onHoverSourceChange?.(source.publicUrl)}
+          onMouseLeave={() => onHoverSourceChange?.(null)}
+          onFocus={() => onHoverSourceChange?.(source.publicUrl)}
+          onBlur={() => onHoverSourceChange?.(null)}
+          className={cardClass}
         >
-          <span>{source.sourceTitle}</span>
-          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          {cardInner}
         </a>
       );
     }
@@ -208,16 +444,24 @@ export function AskArifChat({
       <Link
         key={`${source.publicUrl}-${source.sourceTitle}`}
         href={href}
-        className="inline-flex items-center gap-1 border border-[var(--hairline-dark)] bg-obsidian px-2.5 py-1 text-xs text-periwinkle hover:border-periwinkle"
+        onMouseEnter={() => onHoverSourceChange?.(source.publicUrl)}
+        onMouseLeave={() => onHoverSourceChange?.(null)}
+        onFocus={() => onHoverSourceChange?.(source.publicUrl)}
+        onBlur={() => onHoverSourceChange?.(null)}
+        className={cardClass}
       >
-        <span>{source.sourceTitle}</span>
-        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+        {cardInner}
       </Link>
     );
   };
 
+  const hasMessages = messages.length > 0;
+
   return (
-    <div className="flex flex-col border border-[var(--hairline-dark)] bg-obsidian p-5 sm:p-7">
+    <div
+      data-rag-console="true"
+      className="flex w-full min-w-0 flex-col overflow-hidden border border-[var(--hairline-dark)] bg-obsidian p-5 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.85)] sm:p-7"
+    >
       {!aiConfigured ? (
         <div
           role="status"
@@ -230,107 +474,194 @@ export function AskArifChat({
         </div>
       ) : null}
 
-      {/* Suggested questions */}
-      <div className="mb-5 space-y-2 border-b border-[var(--hairline-dark)] pb-4">
-        <p className="text-xs font-medium text-periwinkle">
-          {dict.home.assistantSection.suggestedHeading}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {dict.home.assistantSection.suggestedQuestions.map((question) => (
-            <button
-              key={question}
-              type="button"
-              disabled={isLoading}
-              onClick={() => void sendQuestion(question)}
-              className="border border-[var(--hairline-dark)] px-3 py-1.5 text-left text-xs text-silver transition-colors hover:border-periwinkle hover:text-paper disabled:opacity-50"
-            >
-              {question}
-            </button>
-          ))}
+      {/* Suggested questions (rich 2-column grid before conversation starts; compact horizontal rail after) */}
+      <div className="mb-5 border-b border-[var(--hairline-dark)] pb-5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <p className="text-xs font-medium text-periwinkle">
+            {dict.home.assistantSection.suggestedHeading}
+          </p>
+          {!hasMessages ? (
+            <span className="hidden font-mono text-[11px] text-silver/70 sm:inline">
+              RAG · {locale.toUpperCase()}
+            </span>
+          ) : null}
         </div>
+
+        {!hasMessages ? (
+          <div className="space-y-3">
+            <p className="text-xs leading-relaxed text-silver">
+              {dict.assistantPage.emptyPromptHint}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {dict.home.assistantSection.suggestedQuestions.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => void sendQuestion(question)}
+                  className="group flex items-center justify-between gap-3 border border-[var(--hairline-dark)] bg-graphite/45 px-3.5 py-2.5 text-left text-xs leading-snug text-silver transition-all duration-200 hover:border-periwinkle/70 hover:bg-graphite hover:text-paper disabled:opacity-50"
+                >
+                  <span>{question}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 text-silver/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-periwinkle"
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="ai-chat-scroll flex w-full min-w-0 gap-2 overflow-x-auto pb-1.5">
+            {dict.home.assistantSection.suggestedQuestions.map((question) => (
+              <button
+                key={question}
+                type="button"
+                disabled={isLoading}
+                onClick={() => void sendQuestion(question)}
+                className="shrink-0 border border-[var(--hairline-dark)] bg-graphite/35 px-3 py-1.5 text-left text-xs text-silver transition-colors hover:border-periwinkle/75 hover:text-paper disabled:opacity-50"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Session messages */}
-      {messages.length > 0 ? (
+      {/* Session messages with custom refined scrollbar */}
+      {hasMessages ? (
         <div
+          ref={scrollContainerRef}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            const distanceFromBottom =
+              el.scrollHeight - el.scrollTop - el.clientHeight;
+            stickToBottomRef.current = distanceFromBottom < 48;
+          }}
           aria-live="polite"
-          className={`mb-5 space-y-4 overflow-y-auto pr-1 ${
-            compact ? "max-h-[300px]" : "max-h-[460px]"
+          className={`ai-chat-scroll mb-5 space-y-4 overflow-y-auto pr-2 ${
+            compact ? "max-h-[340px]" : "max-h-[480px]"
           }`}
         >
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`border p-4 text-sm ${
-                msg.role === "user"
-                  ? "border-periwinkle/45 bg-graphite/70 text-paper"
-                  : "border-[var(--hairline-dark)] bg-graphite/35 text-paper"
-              }`}
-            >
-              <p className="mb-1.5 font-mono text-[11px] text-periwinkle">
-                {msg.role === "user" ? "Visitor" : "Ask Arif AI"}
-              </p>
-              {msg.content ? (
-                <div className="prose prose-invert prose-sm max-w-none leading-relaxed text-paper/95">
-                  <ReactMarkdown rehypePlugins={[rehypeSanitize]}>
-                    {msg.content}
-                  </ReactMarkdown>
-                </div>
-              ) : (
-                <p className="text-xs text-silver">
-                  {dict.assistantPage.thinkingLabel}
-                </p>
-              )}
+          {messages.map((msg) => {
+            const isStreamingThisMessage =
+              isLoading && msg.id === activeAssistantId;
 
-              {msg.sources && msg.sources.length > 0 ? (
-                <div className="mt-4 border-t border-[var(--hairline-dark)] pt-3">
-                  <p className="mb-2 text-[11px] font-medium text-silver">
-                    {dict.assistantPage.sourcesLabel}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {msg.sources.map(renderCitationLink)}
-                  </div>
+            return (
+              <div
+                key={msg.id}
+                className={`ai-stream-fade min-w-0 border p-4 sm:p-5 ${
+                  msg.role === "user"
+                    ? "ml-auto max-w-[92%] border-periwinkle/45 bg-graphite/80 text-paper"
+                    : "border-[var(--hairline-dark)] bg-graphite/40 text-paper"
+                }`}
+              >
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-periwinkle">
+                    {msg.role === "user"
+                      ? dict.assistantPage.visitorLabel
+                      : "Ask Arif AI"}
+                  </span>
+                  {isStreamingThisMessage ? (
+                    <span className="font-mono text-[11px] text-silver/80">
+                      {msg.content
+                        ? dict.assistantPage.stageStreaming
+                        : dict.assistantPage.stageRetrieving}
+                    </span>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-          ))}
+
+                {msg.content ? (
+                  <div className="min-w-0 max-w-[68ch] break-words text-[15px] leading-relaxed text-paper/95">
+                    <ReactMarkdown
+                      rehypePlugins={[rehypeSanitize]}
+                      components={markdownComponents}
+                    >
+                      {msg.content}
+                    </ReactMarkdown>
+                    {isStreamingThisMessage ? (
+                      <span className="ai-cursor" aria-hidden="true">
+                        ▍
+                      </span>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5 py-1">
+                    <div className="relative h-[2px] w-40 overflow-hidden bg-[var(--hairline-dark)]">
+                      <div className="ai-rag-sweep h-full w-1/2 bg-periwinkle" />
+                    </div>
+                    <p className="text-xs text-silver">
+                      {stage === "grounding"
+                        ? dict.assistantPage.stageGrounding
+                        : dict.assistantPage.thinkingLabel}
+                    </p>
+                  </div>
+                )}
+
+                {msg.sources && msg.sources.length > 0 ? (
+                  <div className="mt-4 border-t border-[var(--hairline-dark)] pt-3.5">
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-silver">
+                        {dict.assistantPage.sourcesLabel}
+                      </p>
+                      <span className="font-mono text-[11px] text-periwinkle/80 tabular-nums">
+                        {msg.sources.length}
+                      </span>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {msg.sources.map(renderSourceCard)}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
       {errorMsg ? (
         <div
           role="alert"
-          className="mb-4 border border-red-400/50 bg-red-950/30 p-3 text-xs text-red-200"
+          className="mb-4 border border-red-400/50 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200"
         >
           {errorMsg}
         </div>
       ) : null}
 
       {/* Input form */}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <label htmlFor={`assistant-input-${compact ? "compact" : "full"}`} className="sr-only">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
+        <label
+          htmlFor={`assistant-input-${compact ? "compact" : "full"}`}
+          className="sr-only"
+        >
           {dict.assistantPage.inputLabel}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            id={`assistant-input-${compact ? "compact" : "full"}`}
-            type="text"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            maxLength={500}
-            autoComplete="off"
-            placeholder={dict.assistantPage.inputPlaceholder}
-            className="min-w-0 flex-1 border border-[var(--hairline-dark)] bg-graphite px-4 py-3 text-sm text-paper placeholder:text-silver/60 focus:border-periwinkle focus:outline-none"
-          />
+          <div className="relative flex flex-1">
+            <input
+              id={`assistant-input-${compact ? "compact" : "full"}`}
+              type="text"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              maxLength={500}
+              autoComplete="off"
+              placeholder={dict.assistantPage.inputPlaceholder}
+              className="min-w-0 flex-1 border border-[var(--hairline-dark)] bg-graphite px-4 py-3 pr-14 text-sm text-paper placeholder:text-silver/60 focus:border-periwinkle focus:outline-none"
+            />
+            {input.length > 320 ? (
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] text-silver/70 tabular-nums">
+                {input.length}/500
+              </span>
+            ) : null}
+          </div>
           <div className="flex gap-2">
             {isLoading ? (
               <button
                 type="button"
                 onClick={() => abortRef.current?.abort()}
-                className="inline-flex items-center justify-center gap-2 border border-periwinkle px-4 py-3 text-sm font-medium text-periwinkle"
+                className="inline-flex items-center justify-center gap-2 border border-periwinkle px-4 py-3 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle/15"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Stop</span>
+                <span>{dict.assistantPage.stopButton}</span>
               </button>
             ) : (
               <button
@@ -342,15 +673,18 @@ export function AskArifChat({
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
-            {messages.length > 0 && !isLoading ? (
+            {hasMessages && !isLoading ? (
               <button
                 type="button"
                 onClick={() => {
                   setMessages([]);
                   setErrorMsg(null);
+                  onSourcesChange?.([]);
+                  onRetrievalMetaChange?.(null);
+                  updateStage("idle");
                 }}
                 aria-label={dict.assistantPage.clearButton}
-                className="inline-flex items-center justify-center border border-[var(--hairline-dark)] px-3 py-3 text-silver hover:border-paper hover:text-paper"
+                className="inline-flex items-center justify-center border border-[var(--hairline-dark)] px-3 py-3 text-silver transition-colors hover:border-paper hover:text-paper"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>

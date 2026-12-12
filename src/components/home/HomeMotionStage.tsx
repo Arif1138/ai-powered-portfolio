@@ -281,26 +281,114 @@ export function HomeMotionStage({
             });
           }
 
-          // Scenes 5-7: Restrained one-shot section entrances
-          ["#chapter-assistant", "#chapter-recruiter", "#chapter-contact"].forEach(
-            (selector) => {
-              const section = root.querySelector(selector);
-              if (!section) return;
-              gsap.from(section, {
-                y: 22,
+          // Scene 5: Ask Arif AI Knowledge Network & Console Choreography
+          const assistantSection = root.querySelector("#chapter-assistant");
+          if (assistantSection) {
+            const ragOrbit = assistantSection.querySelector("[data-rag-orbit]");
+            const ragEdges = assistantSection.querySelectorAll("[data-rag-edge]");
+            const ragNodes = assistantSection.querySelectorAll("[data-rag-node]");
+            const ragRing = assistantSection.querySelector("[data-rag-ring]");
+            const ragConsole = assistantSection.querySelector("[data-rag-console]");
+
+            if (ragOrbit) {
+              gsap.fromTo(
+                ragOrbit,
+                { drawSVG: "0% 0%" },
+                {
+                  drawSVG: "0% 100%",
+                  duration: 0.9,
+                  ease: "power2.out",
+                  scrollTrigger: {
+                    trigger: assistantSection,
+                    start: "top 86%",
+                    fastScrollEnd: true,
+                    once: true,
+                  },
+                }
+              );
+            }
+
+            if (ragEdges.length > 0) {
+              gsap.from(ragEdges, {
                 autoAlpha: 0,
                 duration: 0.55,
+                stagger: 0.05,
                 ease: "power2.out",
-                clearProps: "transform,opacity,visibility",
+                clearProps: "opacity,visibility",
                 scrollTrigger: {
-                  trigger: section,
-                  start: "top 92%",
+                  trigger: assistantSection,
+                  start: "top 86%",
                   fastScrollEnd: true,
                   once: true,
                 },
               });
             }
-          );
+
+            if (ragNodes.length > 0) {
+              gsap.from(ragNodes, {
+                scale: 0.75,
+                autoAlpha: 0,
+                transformOrigin: "center center",
+                stagger: 0.05,
+                duration: 0.45,
+                ease: "power2.out",
+                clearProps: "transform,opacity,visibility",
+                scrollTrigger: {
+                  trigger: assistantSection,
+                  start: "top 86%",
+                  fastScrollEnd: true,
+                  once: true,
+                },
+              });
+            }
+
+            if (isDesktop && ragRing) {
+              gsap.to(ragRing, {
+                rotation: 20,
+                svgOrigin: "210 170",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: assistantSection,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.8,
+                },
+              });
+            }
+
+            gsap.from(ragConsole ?? assistantSection, {
+              y: 22,
+              autoAlpha: 0,
+              duration: 0.55,
+              ease: "power2.out",
+              clearProps: "transform,opacity,visibility",
+              scrollTrigger: {
+                trigger: assistantSection,
+                start: "top 90%",
+                fastScrollEnd: true,
+                once: true,
+              },
+            });
+          }
+
+          // Scenes 6-7: Restrained one-shot section entrances
+          ["#chapter-recruiter", "#chapter-contact"].forEach((selector) => {
+            const section = root.querySelector(selector);
+            if (!section) return;
+            gsap.from(section, {
+              y: 22,
+              autoAlpha: 0,
+              duration: 0.55,
+              ease: "power2.out",
+              clearProps: "transform,opacity,visibility",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 92%",
+                fastScrollEnd: true,
+                once: true,
+              },
+            });
+          });
           }
 
           // Register chapter indicators AFTER pin triggers so spacer offsets are accurate

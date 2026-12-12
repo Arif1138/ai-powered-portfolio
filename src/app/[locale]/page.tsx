@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { AskArifChat } from "@/components/assistant/AskArifChat";
+import { AskArifExperience } from "@/components/assistant/AskArifExperience";
 import { HomeMotionStage } from "@/components/home/HomeMotionStage";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { TechnicalDnaExplorer } from "@/components/home/TechnicalDnaExplorer";
@@ -419,34 +419,13 @@ export default async function HomePage({
           aria-labelledby="assistant-heading"
           className="border-b border-[var(--hairline-dark)] bg-graphite py-20 lg:py-28"
         >
-          <div className="mx-auto grid max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
-            <div className="space-y-6 lg:col-span-5">
-              <h2
-                id="assistant-heading"
-                className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl"
-              >
-                {dict.home.assistantSection.headline}
-              </h2>
-              <p className="text-base leading-relaxed text-silver sm:text-lg">
-                {dict.home.assistantSection.lead}
-              </p>
-              <Link
-                href={localePath(typedLocale, "/assistant")}
-                className="inline-flex items-center gap-2 border border-periwinkle/60 px-5 py-3 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle hover:text-obsidian"
-              >
-                <span>{dict.home.assistantSection.openFullAssistant}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-7">
-              <AskArifChat
-                locale={typedLocale}
-                dict={dict}
-                aiConfigured={aiConfigured}
-                compact
-              />
-            </div>
+          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+            <AskArifExperience
+              locale={typedLocale}
+              dict={dict}
+              aiConfigured={aiConfigured}
+              variant="homepage"
+            />
           </div>
         </section>
 
