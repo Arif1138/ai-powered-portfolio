@@ -95,11 +95,15 @@ describe("Privacy-First Vercel Web Analytics Integration", () => {
     expect(middlewareConfig.matcher[0]).toContain("_vercel");
   });
 
-  it("mounts PortfolioAnalytics once at root layout with beforeSend wired and zero custom events", async () => {
+  it("mounts PortfolioAnalytics once on Vercel with beforeSend wired and skips outside Vercel", async () => {
     const { PortfolioAnalytics } = await import(
       "@/components/analytics/PortfolioAnalytics"
     );
-    render(createElement(PortfolioAnalytics));
+    render(createElement(PortfolioAnalytics, { enabled: false }));
+    expect(mockAnalyticsRender).not.toHaveBeenCalled();
+
+    cleanup();
+    render(createElement(PortfolioAnalytics, { enabled: true }));
 
     expect(mockAnalyticsRender).toHaveBeenCalledTimes(1);
     expect(mockAnalyticsRender.mock.calls[0]?.[0]).toEqual({
@@ -115,7 +119,9 @@ describe("Privacy-First Vercel Web Analytics Integration", () => {
       "utf8"
     );
 
-    const rootTagMatches = rootLayoutSource.match(/<PortfolioAnalytics\s*\/>/g) ?? [];
+    const rootTagMatches =
+      rootLayoutSource.match(/<PortfolioAnalytics\s+enabled=\{process\.env\.VERCEL === "1"\}\s*\/>/g) ??
+      [];
     expect(rootTagMatches).toHaveLength(1);
     expect(localeLayoutSource).not.toContain("@vercel/analytics");
     expect(localeLayoutSource).not.toContain("PortfolioAnalytics");

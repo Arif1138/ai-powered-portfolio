@@ -46,7 +46,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-obsidian text-paper antialiased selection:bg-periwinkle selection:text-obsidian">
         {children}
-        <PortfolioAnalytics />
+        <PortfolioAnalytics enabled={process.env.VERCEL === "1"} />
       </body>
     </html>
   );
