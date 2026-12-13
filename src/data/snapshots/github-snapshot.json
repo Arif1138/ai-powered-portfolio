@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-13T08:26:22.236Z",
+  "syncedAt": "2026-12-13T08:47:22.818Z",
   "source": "github-api",
   "repos": {
     "ghost-hunter": {
@@ -211,9 +211,9 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-12-12T10:53:56Z",
+      "pushedAt": "2026-12-13T08:37:49Z",
       "updatedAt": "2026-12-12T09:40:20Z",
-      "commitSha": "ed3a6c2c4a6f537f482e4ae7b60d4e1d73e58b6c",
+      "commitSha": "9db9f67dc62ef81a97deef20c499139d80c7a1e5",
       "languages": {
         "TypeScript": 435435,
         "CSS": 5080,
@@ -222,10 +222,11 @@
       },
       "dependencies": [],
       "inspectedFiles": [
-        "src/lib/rag/retrieval.ts"
+        "src/lib/rag/retrieval.ts",
+        "src/lib/github/discovery.ts"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "# BEYOND THE CODE — Arif Erdem Taşgın\n\nInteractive, AI-powered personal engineering portfolio of **Arif Erdem Taşgın** (Second-year Computer Engineering student at Marmara University, GitHub: [`Arif1138`](https://github.com/Arif1138)).\n\nIt pairs an editorial scroll-driven showcase (**PHASE PORTRAIT**) with a source-grounded Retrieval-Augmented Generation assistant (**Ask Arif AI**) and a fast, zero-animation **Recruiter View**.\n\n---\n\n## Core Capabilities\n\n- **PHASE PORTRAIT Scroll Storytelling:** 7-chapter GSAP (`ScrollTrigger`, `SplitText`, `DrawSVGPlugin`, `ScrollToPlugin`) narrative driven by *The Phase Construct* SVG, transitioning cleanly across dark Obsidian (`#08090C`) and light Paper (`#F0F0E8`) bands with full `prefers-reduced-motion` and mobile responsiveness.\n- **Verified GitHub Sync & External Team Support:** `npm run sync:github` synchronizes allowlisted solo repositories under `Arif1138` and external team collaborations (`yakup-efe-akca/ghost-hunter-game`) into `src/data/snapshots/github-snapshot.json`, explicitly separating Arif's individual contributions from teammates' work.\n- **Ask Arif AI (Grounded RAG):** Hybrid semantic (`Supabase pgvector` HNSW) + full-text (`tsvector` RRF) + structured metadata retrieval with Google Gemini (`gemini-3.5-flash-lite` / `gemini-embedding-001`) primary and OpenAI (`gpt-4o-mini` / `text-embedding-3-small`) fallback, strict system instructions, prompt-injection defense, rate limiting, and clickable source citations.\n- **Recruiter Fast-Track & Bilingual i18n (EN / TR):** Prefix-free default English (`/`) and Turkish (`/tr/...`) routes with compile-time dictionary key parity, dedicated `/recruiter` summary, `/resume`, `/projects/[slug]` case studies, and SEO/Open Graph/JSON-LD schemas.\n- **Honest Fallbacks:** Missing API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`), unuploaded PDF CV, and unverified public email never produce fake AI responses or fake contact submissions.\n\n---\n\n## Quickstart\n\n### Prerequisites\n- **Node.js `22.20+`** and **npm `10+`** (on this Windows workstation, Node lives at `C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node` and PowerShell scripts use `npm.cmd` / `npx.cmd`).\n\n### Installation & Local Development\n```bash\nnpm install\ncp .env.example .env.local\nnpm run dev\n```\n\nOn Windows PowerShell 5.1:\n```powershell\n$env:Path = \"C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node;\" + $env:Path\nnpm.cmd install\nCopy-Item .env.example .env.local\nnpm.cmd run dev\n```\n\n### Key Scripts\n| Script | Purpose |\n| :--- | :--- |\n| `npm run dev` | Start Next.js development server |\n| `npm run build` | Build production Next.js bundle |\n| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |\n| `npm run lint` | Run ESLint (`next/core-web-vitals`, `next/typescript`) |\n| `npm run test` | Run Vitest unit & integration tests |\n| `npm run test:e2e` | Run Playwright end-to-end tests |\n| `npm run sync:github` | Sync allowlisted solo + team GitHub repos into verified snapshot |\n| `npm run ingest:knowledge` | Index approved corpus into Supabase `pgvector` (supports `--dry-run`) |\n| `npm run eval:rag` | Run 32-question RAG retrieval & prompt-injection evaluation |\n\n---\n\n## Repository Structure\n\n```text\nsrc/\n├── app/\n│   ├── [locale]/                 # 'en' (prefix-free '/') and 'tr' ('/tr/...') routes\n│   ├── api/                      # /api/chat, /api/contact, /api/health\n│   ├── icon.svg                  # SVG favicon\n│   ├── opengraph-image.tsx       # Dynamic 1200x630 PNG social card\n│   ├── robots.ts & sitemap.ts    # Search engine discovery\n│   └── not-found.tsx             # Custom 404\n├── config/\n│   ├── profile.ts                # Owner-editable public profile & review checklist\n│   └── projects-allowlist.ts     # Featured (4) + Additional (3) allowlisted repos\n├── components/                   # Header, Footer, MotionStage, DNA graph, AskArifChat, ContactForm\n├── data/snapshots/               # Verified GitHub snapshot JSON\n└── lib/\n    ├── ai/                       # System prompt & Gemini/OpenAI provider abstraction\n    ├── github/                   # REST + raw fallback client, sanitizer, snapshot loader\n    ├── i18n/                     # EN & TR dictionaries with type parity\n    ├── motion/                   # GSAP plugin registration & matchMedia helpers\n    ├── rag/                      # Corpus builder, chunker, hybrid retrieval\n    ├── security/                 # Zod request guard, injection detector, rate limiter\n    └── seo/\n…",
+      "readmeExcerpt": "# BEYOND THE CODE — Arif Erdem Taşgın\n\nInteractive, AI-powered personal engineering portfolio of **Arif Erdem Taşgın** (Second-year Computer Engineering student at Marmara University, GitHub: [`Arif1138`](https://github.com/Arif1138)).\n\nIt pairs an editorial scroll-driven showcase (**PHASE PORTRAIT**) with a source-grounded Retrieval-Augmented Generation assistant (**Ask Arif AI**) and a fast, zero-animation **Recruiter View**.\n\n---\n\n## Core Capabilities\n\n- **PHASE PORTRAIT Scroll Storytelling:** 7-chapter GSAP (`ScrollTrigger`, `SplitText`, `DrawSVGPlugin`, `ScrollToPlugin`) narrative driven by *The Phase Construct* SVG, transitioning cleanly across dark Obsidian (`#08090C`) and light Paper (`#F0F0E8`) bands with full `prefers-reduced-motion` and mobile responsiveness.\n- **Automated GitHub Discovery & Daily RAG Sync:** `.github/workflows/sync-github.yml` runs daily (and manually via `workflow_dispatch`) to discover eligible new public repositories under `Arif1138` plus manual external collaborations (`PROJECT_DISCOVERY_CONFIG`), filter out private/fork/empty/compiled-only repos, detect renames and deletions by stable numeric `repoId`, update `All Projects` & `src/data/snapshots/github-snapshot.json` only on real changes, and incrementally sync `Supabase pgvector` via `npm run ingest:knowledge`.\n- **Ask Arif AI (Grounded RAG):** Hybrid semantic (`Supabase pgvector` HNSW) + full-text (`tsvector` RRF) + structured metadata retrieval with Google Gemini (`gemini-3.5-flash-lite` / `gemini-embedding-001`) primary and OpenAI (`gpt-4o-mini` / `text-embedding-3-small`) fallback, strict system instructions, prompt-injection defense, rate limiting, and clickable source citations.\n- **Recruiter Fast-Track & Bilingual i18n (EN / TR):** Prefix-free default English (`/`) and Turkish (`/tr/...`) routes with compile-time dictionary key parity, dedicated `/recruiter` summary, `/resume`, `/projects/[slug]` case studies, and SEO/Open Graph/JSON-LD schemas.\n- **Honest Fallbacks:** Missing API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`), unuploaded PDF CV, and unverified public email never produce fake AI responses or fake contact submissions.\n\n---\n\n## Quickstart\n\n### Prerequisites\n- **Node.js `22.20+`** and **npm `10+`** (on this Windows workstation, Node lives at `C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node` and PowerShell scripts use `npm.cmd` / `npx.cmd`).\n\n### Installation & Local Development\n```bash\nnpm install\ncp .env.example .env.local\nnpm run dev\n```\n\nOn Windows PowerShell 5.1:\n```powershell\n$env:Path = \"C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node;\" + $env:Path\nnpm.cmd install\nCopy-Item .env.example .env.local\nnpm.cmd run dev\n```\n\n### Key Scripts\n| Script | Purpose |\n| :--- | :--- |\n| `npm run dev` | Start Next.js development server |\n| `npm run build` | Build production Next.js bundle |\n| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |\n| `npm run lint` | Run ESLint (`next/core-web-vitals`, `next/typescript`) |\n| `npm run test` | Run Vitest unit & integration tests |\n| `npm run test:e2e` | Run Playwright end-to-end tests |\n| `npm run sync:github` | Sync allowlisted solo + team GitHub repos into verified snapshot |\n| `npm run ingest:knowledge` | Index approved corpus into Supabase `pgvector` (supports `--dry-run`) |\n| `npm run eval:rag` | Run 32-question RAG retrieval & prompt-injection evaluation |\n\n---\n\n## Repository Structure\n\n```text\nsrc/\n├── app/\n│   ├── [locale]/                 # 'en' (prefix-free '/') and 'tr' ('/tr/...') routes\n│   ├── api/                      # /api/chat, /api/contact, /api/health\n│   ├── icon.svg                  # SVG favicon\n│   ├── opengraph-image.tsx       # Dynamic 1200x630 PNG social card\n│   ├── robots.ts & sitemap.ts    # Search engine discovery\n│   └── not-found.tsx             # Custom 404\n├── config/\n│   ├── profile.ts                # Owner-editable public profile & review checklist\n│   └── projects-allowlist.ts     # Featured (4) + Additional (3) allowlisted repos\n├── components/                   # Header, Footer, MotionStage, DNA graph, AskArifChat, ContactForm\n├── data/snapshots/               # Verified GitHub snapshot JSON\n└── lib/\n    ├── ai/                       # System prompt & Gemini/OpenAI provider abstraction\n    ├── github/                   # REST + raw fallback client, sanitizer, snapshot loader\n    ├── i18n/                     # EN & TR dictionaries with type parity\n    ├── motion/                   # GSAP plugin registration &\n…",
       "contributors": [
         {
           "login": "Arif1138",
@@ -240,6 +241,13 @@
           "language": "TypeScript",
           "linesCount": 297,
           "excerpt": "import { createClient } from \"@supabase/supabase-js\";\nimport {\n  generateEmbedding,\n  getAiConfigurationStatus,\n  getSupabaseServerKey,\n  getSupabaseUrl,\n} from \"../ai/providers\";\nimport { chunkDocumentText } from \"./chunker\";\nimport { buildApprovedKnowledgeDocuments } from \"./documents\";\nimport type {\n  KnowledgeDocumentInput,\n  RagRetrievalResult,\n  RetrievedChunk,\n  SourceCitation,\n} from \"./types\";\n\nconst STOP_WORDS = new Set([\n  \"the\",\n  \"is\",\n  \"are\",\n  \"was\",\n  \"were\",\n  \"in\",\n  \"on\",\n  \"at\",\n  \"to\",\n  \"for\",\n  \"of\",\n  \"and\",\n  \"or\",\n  \"a\",\n  \"an\",\n  \"what\",\n  \"which\",\n  \"who\",\n  \"how\",\n  \"does\",\n  \"did\",\n  \"has\",\n  \"have\",\n  \"with\",\n  \"about\","
+        },
+        {
+          "path": "src/lib/github/discovery.ts",
+          "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/github/discovery.ts",
+          "language": "TypeScript",
+          "linesCount": 874,
+          "excerpt": "import { createHash } from \"node:crypto\";\nimport path from \"node:path\";\nimport type {\n  ExternalRepoOverride,\n  ProjectConfig,\n} from \"../../config/projects-allowlist\";\nimport { sanitizeRepoText } from \"./sanitize\";\nimport type {\n  ExcludedRepoRecord,\n  ExclusionReason,\n  GitHubRepoSnapshot,\n  GitHubSnapshotBundle,\n  SyncChangeSummary,\n} from \"./types\";\n\nexport interface GitHubApiRepoMeta {\n  id?: number;\n  name: string;\n  full_name: string;\n  owner?: {\n    login?: string;\n  };\n  html_url: string;\n  description: string | null;\n  homepage: string | null;\n  default_branch: string;\n  topics?: string[];\n  license: { spdx_id?: string | null } | null;\n  stargazers_count: number;\n  forks_count: number;\n  pushed_at: string;\n  updated_at: string;\n  private?: boolean;\n  fork?: boolean;\n  archived?: boolean;\n  size?: number;\n  language?: string | null;\n}\n\nexport interface GitHubTreeEntry {\n  path: string;\n  type: \"blob\" | \"tree\" | \"commit\";"
         }
       ]
     },
@@ -1460,25 +1468,9 @@
       }
     ],
     "changes": {
-      "added": [
-        "Arif1138/C_LinkedLists",
-        "Arif1138/C_Stacks",
-        "Arif1138/DataStructures_AsymptoticNotations",
-        "Arif1138/HanoiTower",
-        "Arif1138/N-Queens",
-        "Arif1138/PythonSQLExamples",
-        "Arif1138/Queues",
-        "Arif1138/StacksUsingQueues"
-      ],
+      "added": [],
       "updated": [
-        "Arif1138/Binary-Search-Tree-C",
-        "Arif1138/Differential_Equations_Homework_1",
-        "Arif1138/SnakeGameOnC",
-        "Arif1138/Titanic_Model",
-        "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
-        "Arif1138/WeatherConditionsInWW2",
-        "Arif1138/ai-powered-portfolio",
-        "yakup-efe-akca/ghost-hunter-game"
+        "Arif1138/ai-powered-portfolio"
       ],
       "renamed": [],
       "deleted": []
