@@ -1,12 +1,22 @@
-name: Sync Public GitHub Snapshot
+name: Daily GitHub Discovery & RAG Sync
 
 on:
   schedule:
-    - cron: "0 4 * * 1"
+    - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      force_rag_ingest:
+        description: "Run incremental Supabase RAG sync even if GitHub snapshot did not change"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-github-rag
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -24,19 +34,54 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync allowlisted public GitHub repositories
+      - name: Discover and sync public GitHub repositories
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run sync:github
 
-      - name: Commit updated snapshot if changed
+      - name: Detect snapshot changes
+        id: diff
         run: |
           if [ -n "$(git status --porcelain src/data/snapshots/github-snapshot.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add src/data/snapshots/github-snapshot.json
-            git commit -m "chore: refresh verified GitHub repository snapshot"
-            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No snapshot changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Incrementally update Supabase RAG knowledge base
+        if: steps.diff.outputs.changed == 'true' || github.event.inputs.force_rag_ingest == 'true'
+        env:
+          AI_PRIMARY_PROVIDER: ${{ secrets.AI_PRIMARY_PROVIDER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_EMBEDDING_MODEL: ${{ secrets.GEMINI_EMBEDDING_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_EMBEDDING_MODEL: ${{ secrets.OPENAI_EMBEDDING_MODEL }}
+          EMBEDDING_DIMENSIONS: ${{ secrets.EMBEDDING_DIMENSIONS }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          HAS_DB_KEY=false
+          if [ -n "${SUPABASE_SECRET_KEY:-}" ] || [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
+            HAS_DB_KEY=true
+          fi
+          HAS_AI_KEY=false
+          if [ -n "${GEMINI_API_KEY:-}" ] || [ -n "${OPENAI_API_KEY:-}" ]; then
+            HAS_AI_KEY=true
+          fi
+
+          if [ -z "${SUPABASE_URL:-}" ] || [ "$HAS_DB_KEY" != "true" ] || [ "$HAS_AI_KEY" != "true" ]; then
+            echo "::warning::Skipping automated Supabase RAG ingestion: configure SUPABASE_URL, SUPABASE_SECRET_KEY, and GEMINI_API_KEY in Repository Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+
+          npm run ingest:knowledge
+
+      - name: Commit and push updated snapshot (triggers Vercel deploy)
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/data/snapshots/github-snapshot.json
+          git commit -m "chore: sync public GitHub repositories and discovery catalog"
+          git push

@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { PUBLIC_PROFILE, TECHNICAL_DNA } from "../../config/profile";
-import { EXCLUDED_REPOS, PROJECTS_ALLOWLIST } from "../../config/projects-allowlist";
+import { EXCLUDED_REPOS } from "../../config/projects-allowlist";
+import { getAllApprovedProjects } from "../github/catalog";
 import { getVerifiedGitHubSnapshot } from "../github/snapshot";
+import type { GitHubSnapshotBundle } from "../github/types";
 import type { KnowledgeDocumentInput } from "./types";
 
 function sha256(value: string): string {
@@ -28,13 +30,26 @@ function buildDoc(
 /**
  * Builds the approved, sanitized public knowledge corpus strictly from:
  * - PUBLIC_PROFILE & TECHNICAL_DNA (owner-approved)
- * - PROJECTS_ALLOWLIST (explicitly allowlisted solo & team repositories)
- * - Verified GitHub snapshot READMEs & code excerpts
- * Private fields (such as private emails or non-allowlisted repos) are never included.
+ * - Curated PROJECTS_ALLOWLIST + eligible auto-discovered public repositories
+ * - Verified GitHub snapshot READMEs, dependency manifests & code excerpts
+ * Private fields (such as private emails or private/excluded repos) are never included.
  */
-export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
+export function buildApprovedKnowledgeDocuments(
+  bundleOverride?: GitHubSnapshotBundle
+): KnowledgeDocumentInput[] {
   const docs: KnowledgeDocumentInput[] = [];
-  const snapshotBundle = getVerifiedGitHubSnapshot();
+  const snapshotBundle = bundleOverride ?? getVerifiedGitHubSnapshot();
+  const approvedProjects = getAllApprovedProjects(snapshotBundle);
+
+  const extraPublicExcluded = (snapshotBundle.discovery?.excludedRepos ?? [])
+    .filter(
+      (rec) =>
+        rec.reason !== "private" &&
+        !EXCLUDED_REPOS.some((name) =>
+          rec.fullName.toLowerCase().endsWith(`/${name.toLowerCase()}`)
+        )
+    )
+    .map((rec) => `${rec.fullName} (${rec.reason})`);
 
   // 1. Owner-approved Public Profile & Career Objectives
   const profileLines = [
@@ -52,6 +67,11 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
     `Public Email: Not publicly published yet (use GitHub or LinkedIn).`,
     `PDF Resume: Structured profile available at /resume; downloadable PDF not yet uploaded.`,
     `Excluded Repositories (omitted from featured/public showcase): ${EXCLUDED_REPOS.join(", ")} — currently contain compiled .class files without published .java source code and are intentionally excluded per owner instruction.`,
+    ...(extraPublicExcluded.length > 0
+      ? [
+          `Automatically Filtered Public Repositories (omitted from showcase): ${extraPublicExcluded.join(", ")}.`,
+        ]
+      : []),
     `Turkish Statement: ${PUBLIC_PROFILE.turkishSupportingStatement}`,
   ].join("\n");
 
@@ -99,8 +119,8 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
     })
   );
 
-  // 3. Allowlisted Projects (Metadata + README + Code Excerpts)
-  for (const project of PROJECTS_ALLOWLIST) {
+  // 3. Approved Projects (Curated Allowlist + Auto-Discovered Public Repos)
+  for (const project of approvedProjects) {
     const snap = snapshotBundle.repos[project.slug];
     const repoFull = `${project.owner}/${project.repo}`;
     const caseStudyUrl = `/projects/${project.slug}`;
@@ -115,6 +135,11 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
             .join("\n")}`
         : "";
 
+    const discoveredDepsLine =
+      project.autoDiscovered && snap?.dependencies && snap.dependencies.length > 0
+        ? `Detected Dependencies: ${snap.dependencies.join(", ")}`
+        : "";
+
     const metaContent = [
       `Project: ${project.title.en} (${project.title.tr})`,
       `Slug: ${project.slug}`,
@@ -124,8 +149,10 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
       `Verified Languages: ${project.verifiedLanguages.join(", ")}`,
       `Language Bytes (GitHub): ${snap ? JSON.stringify(snap.languages) : "N/A"}`,
       `Verified Tools & Frameworks: ${project.verifiedTools.join(", ")}`,
+      ...(discoveredDepsLine ? [discoveredDepsLine] : []),
       `Algorithms & Data Structures: ${project.algorithmsAndStructures.join("; ")}`,
       `Summary: ${project.summary.en}`,
+      `Turkish Summary: ${project.summary.tr}`,
       `Problem Statement: ${project.problemStatement.en}`,
       `Architecture: ${project.architectureSummary.en}`,
       `Arif Erdem Taşgın's Individual Contributions:\n${project.individualContributions.en.map((c) => `- ${c}`).join("\n")}`,
@@ -144,13 +171,16 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
         filePath: null,
         commitSha: snap?.commitSha ?? null,
         publicUrl: caseStudyUrl,
-        content: metaContent,
+        content: project.autoDiscovered
+          ? metaContent
+          : metaContent.replace(`\nTurkish Summary: ${project.summary.tr}`, ""),
         structuredMeta: {
           slug: project.slug,
           ownership: project.ownership,
           tier: project.tier,
           verifiedLanguages: project.verifiedLanguages,
           algorithmsAndStructures: project.algorithmsAndStructures,
+          ...(project.autoDiscovered ? { autoDiscovered: true } : {}),
           keywords: [
             project.slug,
             project.repo,
@@ -204,4 +234,42 @@ export function buildApprovedKnowledgeDocuments(): KnowledgeDocumentInput[] {
   }
 
   return docs;
+}
+
+export interface IncrementalIngestPlan {
+  staleKeys: string[];
+  unchangedKeys: string[];
+  docsToUpsert: KnowledgeDocumentInput[];
+}
+
+/**
+ * Computes deterministic incremental diff between existing indexed Supabase
+ * `knowledge_documents` (source_key -> content_hash) and next approved corpus.
+ * Shared by both CLI ingestion and unit tests.
+ */
+export function planIncrementalIngestion(
+  existingHashes: ReadonlyMap<string, string>,
+  nextDocs: readonly KnowledgeDocumentInput[]
+): IncrementalIngestPlan {
+  const approvedKeys = new Set(nextDocs.map((doc) => doc.sourceKey));
+  const staleKeys = [...existingHashes.keys()].filter(
+    (key) => !approvedKeys.has(key)
+  );
+
+  const unchangedKeys: string[] = [];
+  const docsToUpsert: KnowledgeDocumentInput[] = [];
+
+  for (const doc of nextDocs) {
+    if (existingHashes.get(doc.sourceKey) === doc.contentHash) {
+      unchangedKeys.push(doc.sourceKey);
+    } else {
+      docsToUpsert.push(doc);
+    }
+  }
+
+  return {
+    staleKeys,
+    unchangedKeys,
+    docsToUpsert,
+  };
 }

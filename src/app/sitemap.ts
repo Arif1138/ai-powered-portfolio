@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
+import { getAllApprovedProjects } from "@/lib/github/catalog";
 
 const STATIC_PATHS = [
   "",
@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  for (const project of PROJECTS_ALLOWLIST) {
+  for (const project of getAllApprovedProjects()) {
     const updated = new Date(`${project.lastUpdated}T00:00:00Z`);
     entries.push({
       url: `${siteUrl}/projects/${project.slug}`,

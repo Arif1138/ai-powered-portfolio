@@ -63,7 +63,31 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
    - Rate Limit verification → burst >10 `/api/chat` requests in 60s and confirm `HTTP 429` + `Retry-After` is enforced consistently across serverless invocations.
    - Verify `/sitemap.xml`, `/robots.txt`, `/recruiter`, `/projects/ghost-hunter`, and `/contact` return `200`.
 
-## 4. Cost Control & Monitoring
+## 4. Automated Daily GitHub Discovery & GitHub Actions Secrets
+
+[`.github/workflows/sync-github.yml`](../.github/workflows/sync-github.yml) runs automatically every day at `04:00 UTC` (and on manual `workflow_dispatch`). It executes `npm run sync:github`, which:
+
+- Refreshes all manually curated projects in `PROJECTS_ALLOWLIST` (`Featured Projects` and curated case studies remain intact).
+- Discovers public repositories under `Arif1138` plus any collaborative external repositories listed in `PROJECT_DISCOVERY_CONFIG.manualIncludeRepos` (`src/config/projects-allowlist.ts`).
+- Excludes private repos, forks, empty repos (`size === 0` or empty tree), compiled-only repos (e.g., `.class`-only artifacts), and entries in `PROJECT_DISCOVERY_CONFIG.manualExcludeRepos`.
+- Detects newly added, updated, renamed (by stable numeric `repoId`), and deleted repositories without creating no-op commits when snapshot content is unchanged.
+- Runs `npm run ingest:knowledge` incrementally whenever snapshot content changes (or `force_rag_ingest: true`), re-embedding only modified documents by SHA-256 hash and pruning stale/deleted keys from Supabase.
+- Commits `src/data/snapshots/github-snapshot.json` only when changed, which automatically triggers a Vercel production deployment.
+
+Configure these **GitHub Actions Secrets** under **GitHub Repository → Settings → Secrets and variables → Actions → New repository secret**:
+
+| Secret Name | Required? | Description |
+| :--- | :--- | :--- |
+| `SUPABASE_URL` | **Required for RAG sync** | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_SECRET_KEY` | **Required for RAG sync** | Supabase `sb_secret_...` key (or legacy `SUPABASE_SERVICE_ROLE_KEY`) |
+| `GEMINI_API_KEY` | **Required for RAG sync** | Google AI Studio / Gemini API key for `gemini-embedding-001` |
+| `OPENAI_API_KEY` | Optional | Fallback OpenAI key if switching primary embeddings |
+| `AI_PRIMARY_PROVIDER` | Optional | Defaults to `gemini` |
+| `GEMINI_EMBEDDING_MODEL` | Optional | Defaults to `gemini-embedding-001` |
+
+*(Note: `GITHUB_TOKEN` is provided automatically by GitHub Actions — do not create a manual `GITHUB_TOKEN` secret.)*
+
+## 5. Cost Control & Monitoring
 
 - Keep `AI_RATE_LIMIT_PER_MIN` and `AI_DAILY_QUOTA` active, and configure hard spending caps / budget alerts in Google AI Studio / OpenAI billing dashboards.
 - Production `/api/chat` enforces **fail-closed** quota protection (`503 QUOTA_SERVICE_UNAVAILABLE`) whenever `SUPABASE_URL`/`SUPABASE_SECRET_KEY` or `consume_api_rate_limit` is unavailable, so cold starts or transient database outages never permit unthrottled AI consumption.

@@ -8,7 +8,10 @@ import {
   getSupabaseUrl,
 } from "../src/lib/ai/providers";
 import { chunkDocumentText } from "../src/lib/rag/chunker";
-import { buildApprovedKnowledgeDocuments } from "../src/lib/rag/documents";
+import {
+  buildApprovedKnowledgeDocuments,
+  planIncrementalIngestion,
+} from "../src/lib/rag/documents";
 
 function loadLocalEnv() {
   const envLocalPath = path.resolve(process.cwd(), ".env.local");
@@ -70,15 +73,14 @@ async function main() {
     throw selectErr;
   }
 
-  const existingByKey = new Map<string, { id: string; content_hash: string }>();
+  const existingHashes = new Map<string, string>();
   for (const row of existingRows ?? []) {
-    existingByKey.set(row.source_key, row);
+    existingHashes.set(row.source_key, row.content_hash);
   }
 
-  const approvedKeys = new Set(docs.map((d) => d.sourceKey));
-  const staleKeys = [...existingByKey.keys()].filter(
-    (key) => !approvedKeys.has(key)
-  );
+  const plan = planIncrementalIngestion(existingHashes, docs);
+  const { staleKeys, unchangedKeys, docsToUpsert } = plan;
+  const upsertKeys = new Set(docsToUpsert.map((d) => d.sourceKey));
 
   if (staleKeys.length > 0) {
     const { error: deleteErr } = await supabase
@@ -90,12 +92,10 @@ async function main() {
   }
 
   let reindexedCount = 0;
-  let skippedCount = 0;
+  const skippedCount = unchangedKeys.length;
 
   for (const { doc, chunks } of chunkedDocs) {
-    const existing = existingByKey.get(doc.sourceKey);
-    if (existing && existing.content_hash === doc.contentHash) {
-      skippedCount += 1;
+    if (!upsertKeys.has(doc.sourceKey)) {
       continue;
     }
 

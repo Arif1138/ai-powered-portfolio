@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectsDirectory } from "@/components/projects/ProjectsDirectory";
-import { ADDITIONAL_PROJECTS, FEATURED_PROJECTS } from "@/config/projects-allowlist";
+import { getAdditionalProjects, getFeaturedProjects } from "@/lib/github/catalog";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({
@@ -22,6 +22,8 @@ export default async function ProjectsPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
+  const featuredProjects = getFeaturedProjects();
+  const additionalProjects = getAdditionalProjects();
 
   return (
     <div className="bg-obsidian text-paper">
@@ -39,8 +41,8 @@ export default async function ProjectsPage({
           <ProjectsDirectory
             locale={typedLocale}
             dict={dict}
-            featured={FEATURED_PROJECTS}
-            additional={ADDITIONAL_PROJECTS}
+            featured={featuredProjects}
+            additional={additionalProjects}
           />
         </Suspense>
       </div>

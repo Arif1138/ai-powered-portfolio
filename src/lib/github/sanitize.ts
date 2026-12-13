@@ -6,6 +6,10 @@
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const SCRIPT_TAG_RE = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi;
 const STYLE_TAG_RE = /<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi;
+const IFRAME_TAG_RE = /<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi;
+const OBJECT_TAG_RE = /<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi;
+const EMBED_TAG_RE = /<embed\b[^>]*>/gi;
+const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
 const EVENT_HANDLER_RE = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
 
 export function sanitizeRepoText(raw: string, maxLength = 8000): string {
@@ -14,6 +18,10 @@ export function sanitizeRepoText(raw: string, maxLength = 8000): string {
     .replace(CONTROL_CHARS_RE, "")
     .replace(SCRIPT_TAG_RE, "")
     .replace(STYLE_TAG_RE, "")
+    .replace(IFRAME_TAG_RE, "")
+    .replace(OBJECT_TAG_RE, "")
+    .replace(EMBED_TAG_RE, "")
+    .replace(HTML_COMMENT_RE, "")
     .replace(EVENT_HANDLER_RE, "")
     .trim();
 

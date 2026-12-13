@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
-import { getProjectBySlug, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
+import {
+  getAllApprovedProjects,
+  getApprovedProjectBySlug,
+} from "@/lib/github/catalog";
 import {
   computeLanguageBreakdown,
   getProjectSnapshot,
@@ -16,8 +19,9 @@ import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
 export function generateStaticParams() {
   const locales = ["en", "tr"];
+  const approvedProjects = getAllApprovedProjects();
   return locales.flatMap((locale) =>
-    PROJECTS_ALLOWLIST.map((project) => ({
+    approvedProjects.map((project) => ({
       locale,
       slug: project.slug,
     }))
@@ -31,7 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
-  const project = getProjectBySlug(slug);
+  const project = getApprovedProjectBySlug(slug);
   if (!project) {
     return { title: "Project Not Found — BEYOND THE CODE" };
   }
@@ -49,7 +53,7 @@ export default async function ProjectCaseStudyPage({
   const { locale, slug } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
-  const project = getProjectBySlug(slug);
+  const project = getApprovedProjectBySlug(slug);
 
   if (!project) {
     notFound();
@@ -115,7 +119,9 @@ export default async function ProjectCaseStudyPage({
                 {dict.caseStudy.toolsLabel}
               </dt>
               <dd className="mt-1 text-sm text-paper">
-                {project.verifiedTools.join(", ")}
+                {project.verifiedTools.length > 0
+                  ? project.verifiedTools.join(", ")
+                  : "—"}
               </dd>
             </div>
             <div>
@@ -354,21 +360,23 @@ export default async function ProjectCaseStudyPage({
               </section>
             ) : null}
 
-            <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
-              <h2 className="font-display text-xl font-semibold text-paper">
-                {dict.caseStudy.algorithmsHeading}
-              </h2>
-              <ul className="space-y-2">
-                {project.algorithmsAndStructures.map((algo) => (
-                  <li
-                    key={algo}
-                    className="border-b border-[var(--hairline-dark)]/60 pb-2 font-mono text-xs text-paper last:border-b-0 last:pb-0 sm:text-sm"
-                  >
-                    {algo}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {project.algorithmsAndStructures.length > 0 ? (
+              <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
+                <h2 className="font-display text-xl font-semibold text-paper">
+                  {dict.caseStudy.algorithmsHeading}
+                </h2>
+                <ul className="space-y-2">
+                  {project.algorithmsAndStructures.map((algo) => (
+                    <li
+                      key={algo}
+                      className="border-b border-[var(--hairline-dark)]/60 pb-2 font-mono text-xs text-paper last:border-b-0 last:pb-0 sm:text-sm"
+                    >
+                      {algo}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             <section className="space-y-4 border border-[var(--hairline-dark)] bg-graphite/55 p-6">
               <h2 className="font-display text-xl font-semibold text-paper">

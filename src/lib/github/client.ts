@@ -1,4 +1,22 @@
-import { PROJECTS_ALLOWLIST, type ProjectConfig } from "../../config/projects-allowlist";
+import {
+  type ExternalRepoOverride,
+  PROJECT_DISCOVERY_CONFIG,
+  PROJECTS_ALLOWLIST,
+  type ProjectConfig,
+} from "../../config/projects-allowlist";
+import {
+  buildDiscoveredProjectConfig,
+  buildExcludedRecord,
+  computeSnapshotFingerprint,
+  detectSyncChanges,
+  evaluateRepoEligibility,
+  extractDependenciesFromManifest,
+  type GitHubApiRepoMeta,
+  type GitHubTreeEntry,
+  isManuallyExcluded,
+  selectRepresentativeSourceFiles,
+  slugifyRepoName,
+} from "./discovery";
 import {
   extractNotebookCodePreview,
   sanitizeCodeExcerpt,
@@ -6,9 +24,11 @@ import {
 } from "./sanitize";
 import type {
   CodeExcerpt,
+  ExcludedRepoRecord,
   GitHubContributorSnapshot,
   GitHubRepoSnapshot,
   GitHubSnapshotBundle,
+  SyncChangeSummary,
 } from "./types";
 
 const REPRESENTATIVE_FILES: Record<string, { path: string; language: string }[]> = {
@@ -23,6 +43,10 @@ const REPRESENTATIVE_FILES: Record<string, { path: string; language: string }[]>
   "lotka-volterra-ode": [
     { path: "RK4.py", language: "Python" },
     { path: "main.py", language: "Python" },
+  ],
+  "ai-powered-portfolio": [
+    { path: "src/lib/rag/retrieval.ts", language: "TypeScript" },
+    { path: "src/lib/github/discovery.ts", language: "TypeScript" },
   ],
   "binary-search-tree-c": [{ path: "BinarySearchTree.c", language: "C" }],
   "titanic-survival-model": [{ path: "project1.py", language: "Python" }],
@@ -75,6 +99,11 @@ const VERIFIED_BASELINE_META: Record<
     description:
       "Numerical simulation and visualization of the Lotka-Volterra (predator-prey) model using Euler and 4th-Order Runge-Kutta (RK4) methods with phase portrait analysis in Python.",
     languages: { Python: 1718 },
+  },
+  "ai-powered-portfolio": {
+    description:
+      "BEYOND THE CODE — Interactive AI-powered engineering portfolio featuring GSAP PHASE PORTRAIT motion and grounded Ask Arif AI RAG.",
+    languages: { TypeScript: 142000, CSS: 4800, SQL: 4200 },
   },
   "binary-search-tree-c": {
     description:
@@ -148,27 +177,91 @@ async function fetchRawFile(url: string): Promise<string | null> {
   }
 }
 
+/**
+ * Retrieves all public non-private repositories owned by `owner` using GitHub REST pagination.
+ */
+export async function fetchPublicUserRepos(
+  owner: string
+): Promise<{ repos: GitHubApiRepoMeta[]; ok: boolean }> {
+  const allRepos: GitHubApiRepoMeta[] = [];
+  const perPage = 100;
+
+  for (let page = 1; page <= 10; page++) {
+    const url = `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=owner&sort=updated&per_page=${perPage}&page=${page}`;
+    const res = await fetchJson<GitHubApiRepoMeta[]>(url);
+    if (!res.data || !Array.isArray(res.data)) {
+      return { repos: allRepos, ok: false };
+    }
+    // Never retain private repository entries even if an authenticated token somehow returned them.
+    const publicOnly = res.data.filter((repo) => repo.private !== true);
+    allRepos.push(...publicOnly);
+
+    if (res.data.length < perPage) {
+      return { repos: allRepos, ok: true };
+    }
+  }
+
+  return { repos: allRepos, ok: true };
+}
+
+async function fetchRepoTree(
+  owner: string,
+  repo: string,
+  branch: string
+): Promise<{ tree: GitHubTreeEntry[]; ok: boolean }> {
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+  const res = await fetchJson<{ tree?: GitHubTreeEntry[]; truncated?: boolean }>(url);
+  if (!res.data || !Array.isArray(res.data.tree)) {
+    return { tree: [], ok: false };
+  }
+  return { tree: res.data.tree, ok: true };
+}
+
+async function fetchCodeExcerpts(
+  owner: string,
+  repo: string,
+  branch: string,
+  htmlUrl: string,
+  filesToInspect: readonly { path: string; language: string }[]
+): Promise<CodeExcerpt[]> {
+  const codeExcerpts: CodeExcerpt[] = [];
+  for (const fileSpec of filesToInspect) {
+    const encodedPath = encodeURIComponent(fileSpec.path).replace(/%2F/g, "/");
+    const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodedPath}`;
+    const rawContent = await fetchRawFile(rawUrl);
+    if (!rawContent) continue;
+
+    const prepared = fileSpec.path.endsWith(".ipynb")
+      ? extractNotebookCodePreview(rawContent)
+      : rawContent;
+    const { excerpt, linesCount } = sanitizeCodeExcerpt(prepared);
+    if (!excerpt) continue;
+
+    codeExcerpts.push({
+      path: fileSpec.path,
+      url: `${htmlUrl}/blob/${branch}/${fileSpec.path}`,
+      language: fileSpec.language,
+      linesCount,
+      excerpt,
+    });
+  }
+  return codeExcerpts;
+}
+
 export async function fetchRepoSnapshot(
   project: ProjectConfig,
-  existing?: GitHubRepoSnapshot
+  existing?: GitHubRepoSnapshot,
+  preloadedMeta?: GitHubApiRepoMeta
 ): Promise<{ snapshot: GitHubRepoSnapshot | null; usedRestApi: boolean }> {
-  const base = `https://api.github.com/repos/${project.owner}/${project.repo}`;
+  const targetOwner = preloadedMeta?.owner?.login ?? project.owner;
+  const targetRepo = preloadedMeta?.name ?? project.repo;
+  const base = `https://api.github.com/repos/${targetOwner}/${targetRepo}`;
 
   const [repoRes, langRes, commitsRes, readmeRes, contribRes] =
     await Promise.all([
-      fetchJson<{
-        full_name: string;
-        html_url: string;
-        default_branch: string;
-        description: string | null;
-        homepage: string | null;
-        topics?: string[];
-        license?: { spdx_id?: string | null } | null;
-        stargazers_count: number;
-        forks_count: number;
-        pushed_at: string;
-        updated_at: string;
-      }>(base),
+      preloadedMeta
+        ? Promise.resolve({ data: preloadedMeta, rateLimited: false })
+        : fetchJson<GitHubApiRepoMeta>(base),
       fetchJson<Record<string, number>>(`${base}/languages`),
       fetchJson<{ sha: string }[]>(`${base}/commits?per_page=1`),
       fetchJson<{ content?: string; encoding?: string }>(`${base}/readme`),
@@ -189,7 +282,7 @@ export async function fetchRepoSnapshot(
     readmeExcerpt = sanitizeRepoText(decoded, 4500);
   } else if (!readmeExcerpt) {
     const rawReadme = await fetchRawFile(
-      `https://raw.githubusercontent.com/${project.owner}/${project.repo}/${branch}/README.md`
+      `https://raw.githubusercontent.com/${targetOwner}/${targetRepo}/${branch}/README.md`
     );
     if (rawReadme) {
       readmeExcerpt = sanitizeRepoText(rawReadme, 4500);
@@ -197,27 +290,13 @@ export async function fetchRepoSnapshot(
   }
 
   const filesToInspect = REPRESENTATIVE_FILES[project.slug] ?? [];
-  const codeExcerpts: CodeExcerpt[] = [];
-
-  for (const fileSpec of filesToInspect) {
-    const rawUrl = `https://raw.githubusercontent.com/${project.owner}/${project.repo}/${branch}/${encodeURIComponent(fileSpec.path).replace(/%2F/g, "/")}`;
-    const rawContent = await fetchRawFile(rawUrl);
-    if (!rawContent) continue;
-
-    const prepared = fileSpec.path.endsWith(".ipynb")
-      ? extractNotebookCodePreview(rawContent)
-      : rawContent;
-    const { excerpt, linesCount } = sanitizeCodeExcerpt(prepared);
-    if (!excerpt) continue;
-
-    codeExcerpts.push({
-      path: fileSpec.path,
-      url: `${htmlUrl}/blob/${branch}/${fileSpec.path}`,
-      language: fileSpec.language,
-      linesCount,
-      excerpt,
-    });
-  }
+  const codeExcerpts = await fetchCodeExcerpts(
+    targetOwner,
+    targetRepo,
+    branch,
+    htmlUrl,
+    filesToInspect
+  );
 
   const baseline = VERIFIED_BASELINE_META[project.slug];
   const contributors: GitHubContributorSnapshot[] = Array.isArray(contribRes.data)
@@ -235,10 +314,11 @@ export async function fetchRepoSnapshot(
   }
 
   const snapshot: GitHubRepoSnapshot = {
+    repoId: repoMeta?.id ?? existing?.repoId ?? null,
     slug: project.slug,
-    owner: project.owner,
-    repo: project.repo,
-    fullName: repoMeta?.full_name ?? existing?.fullName ?? `${project.owner}/${project.repo}`,
+    owner: targetOwner,
+    repo: targetRepo,
+    fullName: repoMeta?.full_name ?? existing?.fullName ?? `${targetOwner}/${targetRepo}`,
     htmlUrl,
     defaultBranch: branch,
     description: repoMeta?.description
@@ -251,6 +331,9 @@ export async function fetchRepoSnapshot(
     license: repoMeta?.license?.spdx_id ?? existing?.license ?? null,
     stargazersCount: repoMeta?.stargazers_count ?? existing?.stargazersCount ?? 0,
     forksCount: repoMeta?.forks_count ?? existing?.forksCount ?? 0,
+    isPrivate: repoMeta?.private ?? existing?.isPrivate ?? false,
+    isFork: repoMeta?.fork ?? existing?.isFork ?? false,
+    isArchived: repoMeta?.archived ?? existing?.isArchived ?? false,
     pushedAt: repoMeta?.pushed_at ?? existing?.pushedAt ?? `${project.lastUpdated}T00:00:00Z`,
     updatedAt: repoMeta?.updated_at ?? existing?.updatedAt ?? `${project.lastUpdated}T00:00:00Z`,
     commitSha: commitsRes.data?.[0]?.sha ?? existing?.commitSha ?? null,
@@ -260,6 +343,12 @@ export async function fetchRepoSnapshot(
         : existing?.languages && Object.keys(existing.languages).length > 0
           ? existing.languages
           : baseline?.languages ?? {},
+    dependencies: existing?.dependencies ?? [],
+    inspectedFiles:
+      codeExcerpts.length > 0
+        ? codeExcerpts.map((c) => c.path)
+        : existing?.inspectedFiles ?? [],
+    discoveredAutomatically: false,
     readmeExcerpt,
     contributors,
     codeExcerpts:
@@ -269,30 +358,401 @@ export async function fetchRepoSnapshot(
   return { snapshot, usedRestApi: Boolean(repoMeta) };
 }
 
-export async function syncAllAllowlistedRepos(
-  existing?: GitHubSnapshotBundle | null
-): Promise<GitHubSnapshotBundle> {
-  const repos: Record<string, GitHubRepoSnapshot> = {
-    ...(existing?.repos ?? {}),
+async function syncDiscoveredCandidate(params: {
+  meta: GitHubApiRepoMeta;
+  override?: ExternalRepoOverride;
+  existing?: GitHubSnapshotBundle | null;
+  reservedSlugs: Set<string>;
+  manualExcludeRepos: readonly string[];
+}): Promise<
+  | { kind: "excluded"; record: ExcludedRepoRecord }
+  | { kind: "skipped-rate-limit" }
+  | { kind: "eligible"; project: ProjectConfig; snapshot: GitHubRepoSnapshot }
+> {
+  const { meta, override, existing, reservedSlugs, manualExcludeRepos } = params;
+
+  // Hard guard: never expose private repositories in public snapshots or excluded lists
+  if (meta.private === true) {
+    return {
+      kind: "excluded",
+      record: { fullName: "[private-omitted]", repoId: null, reason: "private" },
+    };
+  }
+
+  if (isManuallyExcluded(meta.name, meta.full_name, manualExcludeRepos)) {
+    return {
+      kind: "excluded",
+      record: buildExcludedRecord(meta, "manual-exclude"),
+    };
+  }
+  if (meta.fork === true) {
+    return {
+      kind: "excluded",
+      record: buildExcludedRecord(meta, "fork"),
+    };
+  }
+  if (meta.size === 0) {
+    return {
+      kind: "excluded",
+      record: buildExcludedRecord(meta, "empty"),
+    };
+  }
+
+  const branch = meta.default_branch || "main";
+  const owner = meta.owner?.login ?? meta.full_name.split("/")[0] ?? "Arif1138";
+  const treeRes = await fetchRepoTree(owner, meta.name, branch);
+  if (!treeRes.ok) {
+    return { kind: "skipped-rate-limit" };
+  }
+
+  const eligibility = evaluateRepoEligibility(meta, treeRes.tree, manualExcludeRepos);
+  if (!eligibility.eligible) {
+    return {
+      kind: "excluded",
+      record: buildExcludedRecord(meta, eligibility.reason),
+    };
+  }
+
+  const base = `https://api.github.com/repos/${owner}/${meta.name}`;
+
+  // Look up existing discovered snapshot by numeric repoId first (for rename continuity), then slug/fullName
+  const prevEntries = Object.values(existing?.repos ?? {});
+  const prevSnap =
+    (typeof meta.id === "number"
+      ? prevEntries.find((s) => s.repoId === meta.id)
+      : undefined) ??
+    prevEntries.find(
+      (s) => s.fullName.toLowerCase() === meta.full_name.toLowerCase()
+    );
+
+  const slug =
+    override?.slug ??
+    slugifyRepoName(meta.name, owner, meta.id ?? null, reservedSlugs);
+  reservedSlugs.add(slug);
+
+  // Check if commit/push is unchanged so we avoid refetching unchanged manifests/excerpts when possible
+  const [langRes, commitsRes, contribRes] = await Promise.all([
+    fetchJson<Record<string, number>>(`${base}/languages`),
+    fetchJson<{ sha: string }[]>(`${base}/commits?per_page=1`),
+    fetchJson<{ login: string; contributions: number; html_url: string }[]>(
+      `${base}/contributors?per_page=10`
+    ),
+  ]);
+
+  const latestSha = commitsRes.data?.[0]?.sha ?? null;
+  const unchangedCommit =
+    Boolean(prevSnap) &&
+    Boolean(latestSha && prevSnap?.commitSha === latestSha) &&
+    prevSnap?.fullName.toLowerCase() === meta.full_name.toLowerCase();
+
+  let readmeExcerpt = unchangedCommit ? prevSnap?.readmeExcerpt ?? "" : "";
+  if (!readmeExcerpt) {
+    if (eligibility.readmePath) {
+      const encodedReadme = encodeURIComponent(eligibility.readmePath).replace(/%2F/g, "/");
+      const rawReadme = await fetchRawFile(
+        `https://raw.githubusercontent.com/${owner}/${meta.name}/${branch}/${encodedReadme}`
+      );
+      if (rawReadme) {
+        readmeExcerpt = sanitizeRepoText(rawReadme, 4500);
+      }
+    } else {
+      const readmeRes = await fetchJson<{ content?: string; encoding?: string }>(
+        `${base}/readme`
+      );
+      if (readmeRes.data?.content && readmeRes.data.encoding === "base64") {
+        readmeExcerpt = sanitizeRepoText(
+          Buffer.from(readmeRes.data.content, "base64").toString("utf8"),
+          4500
+        );
+      }
+    }
+  }
+
+  let dependencies = unchangedCommit ? prevSnap?.dependencies ?? [] : [];
+  if (!unchangedCommit || dependencies.length === 0) {
+    const depSet = new Set<string>();
+    for (const manifestPath of eligibility.manifestFiles.slice(0, 2)) {
+      const encoded = encodeURIComponent(manifestPath).replace(/%2F/g, "/");
+      const rawManifest = await fetchRawFile(
+        `https://raw.githubusercontent.com/${owner}/${meta.name}/${branch}/${encoded}`
+      );
+      if (!rawManifest) continue;
+      for (const dep of extractDependenciesFromManifest(manifestPath, rawManifest)) {
+        depSet.add(dep);
+      }
+    }
+    dependencies = [...depSet].slice(0, 12);
+  }
+
+  const representativeSpecs = selectRepresentativeSourceFiles(eligibility.sourceFiles, 3);
+  const codeExcerpts =
+    unchangedCommit && prevSnap && prevSnap.codeExcerpts.length > 0
+      ? prevSnap.codeExcerpts
+      : await fetchCodeExcerpts(
+          owner,
+          meta.name,
+          branch,
+          meta.html_url,
+          representativeSpecs
+        );
+
+  const contributors: GitHubContributorSnapshot[] = Array.isArray(contribRes.data)
+    ? contribRes.data.map((c) => ({
+        login: c.login,
+        contributions: c.contributions,
+        htmlUrl: c.html_url,
+      }))
+    : prevSnap?.contributors ?? [];
+
+  const inspectedFiles = [
+    ...(eligibility.readmePath ? [eligibility.readmePath] : []),
+    ...eligibility.manifestFiles.slice(0, 2),
+    ...codeExcerpts.map((c) => c.path),
+  ];
+
+  const snapshot: GitHubRepoSnapshot = {
+    repoId: meta.id ?? prevSnap?.repoId ?? null,
+    slug,
+    owner,
+    repo: meta.name,
+    fullName: meta.full_name,
+    htmlUrl: meta.html_url,
+    defaultBranch: branch,
+    description: meta.description
+      ? sanitizeRepoText(meta.description, 600)
+      : prevSnap?.description ?? null,
+    homepage: meta.homepage ?? null,
+    topics: Array.isArray(meta.topics) ? meta.topics : [],
+    license: meta.license?.spdx_id ?? null,
+    stargazersCount: meta.stargazers_count ?? 0,
+    forksCount: meta.forks_count ?? 0,
+    isPrivate: false,
+    isFork: false,
+    isArchived: Boolean(meta.archived),
+    pushedAt: meta.pushed_at ?? prevSnap?.pushedAt ?? new Date().toISOString(),
+    updatedAt: meta.updated_at ?? prevSnap?.updatedAt ?? new Date().toISOString(),
+    commitSha: latestSha ?? prevSnap?.commitSha ?? null,
+    languages:
+      langRes.data && Object.keys(langRes.data).length > 0
+        ? langRes.data
+        : prevSnap?.languages && Object.keys(prevSnap.languages).length > 0
+          ? prevSnap.languages
+          : meta.language
+            ? { [meta.language]: Math.max(1, (meta.size ?? 1) * 100) }
+            : {},
+    dependencies,
+    inspectedFiles: [...new Set(inspectedFiles)],
+    discoveredAutomatically: true,
+    readmeExcerpt,
+    contributors,
+    codeExcerpts,
   };
 
+  const project = buildDiscoveredProjectConfig({
+    slug,
+    meta,
+    snapshot,
+    override,
+  });
+
+  return { kind: "eligible", project, snapshot };
+}
+
+export interface GitHubPortfolioSyncResult {
+  bundle: GitHubSnapshotBundle;
+  changed: boolean;
+  changes: SyncChangeSummary;
+}
+
+/**
+ * Synchronizes curated allowlisted repositories AND automatically discovers
+ * eligible public repositories under `Arif1138` plus manual external collaborative
+ * overrides. Preserves `syncedAt` when content is unchanged to prevent empty commits.
+ */
+export async function syncGitHubPortfolio(
+  existing?: GitHubSnapshotBundle | null
+): Promise<GitHubPortfolioSyncResult> {
+  const { githubOwner, manualExcludeRepos, manualIncludeRepos } =
+    PROJECT_DISCOVERY_CONFIG;
+
+  const userReposRes = await fetchPublicUserRepos(githubOwner);
+  const discoveredByFullName = new Map<string, GitHubApiRepoMeta>();
+  const discoveredById = new Map<number, GitHubApiRepoMeta>();
+
+  for (const repoMeta of userReposRes.repos) {
+    discoveredByFullName.set(repoMeta.full_name.toLowerCase(), repoMeta);
+    if (typeof repoMeta.id === "number") {
+      discoveredById.set(repoMeta.id, repoMeta);
+    }
+  }
+
+  const nextRepos: Record<string, GitHubRepoSnapshot> = {};
+  const curatedFullNames = new Set<string>();
+  const curatedRepoIds = new Set<number>();
+  const reservedSlugs = new Set<string>();
   let restApiCount = 0;
+
+  // 1. Sync curated allowlist projects (preserving Featured & curated Additional metadata)
   for (const project of PROJECTS_ALLOWLIST) {
+    reservedSlugs.add(project.slug);
+    const prevSnap = existing?.repos?.[project.slug];
+    const preloadedById =
+      typeof prevSnap?.repoId === "number"
+        ? discoveredById.get(prevSnap.repoId)
+        : undefined;
+    const preloadedByName = discoveredByFullName.get(
+      `${project.owner}/${project.repo}`.toLowerCase()
+    );
+    const preloaded = preloadedById ?? preloadedByName;
+
     const { snapshot, usedRestApi } = await fetchRepoSnapshot(
       project,
-      existing?.repos?.[project.slug]
+      prevSnap,
+      preloaded
     );
+
     if (snapshot) {
-      repos[project.slug] = snapshot;
+      nextRepos[project.slug] = snapshot;
+      curatedFullNames.add(snapshot.fullName.toLowerCase());
+      if (typeof snapshot.repoId === "number") {
+        curatedRepoIds.add(snapshot.repoId);
+      }
     }
+    curatedFullNames.add(`${project.owner}/${project.repo}`.toLowerCase());
+
     if (usedRestApi) {
       restApiCount += 1;
     }
   }
 
-  return {
+  // 2. Discover new/updated public repositories under Arif1138 + manual external overrides
+  const discoveredProjects: ProjectConfig[] = [];
+  const excludedRepos: ExcludedRepoRecord[] = [];
+  let hadDiscoveryTreeError = false;
+
+  if (userReposRes.ok) {
+    const candidatePairs: {
+      meta: GitHubApiRepoMeta;
+      override?: ExternalRepoOverride;
+    }[] = [];
+
+    for (const meta of userReposRes.repos) {
+      const fullLower = meta.full_name.toLowerCase();
+      if (
+        curatedFullNames.has(fullLower) ||
+        (typeof meta.id === "number" && curatedRepoIds.has(meta.id))
+      ) {
+        continue;
+      }
+      candidatePairs.push({ meta });
+    }
+
+    for (const extOverride of manualIncludeRepos) {
+      const fullLower = `${extOverride.owner}/${extOverride.repo}`.toLowerCase();
+      if (curatedFullNames.has(fullLower)) continue;
+      const extRes = await fetchJson<GitHubApiRepoMeta>(
+        `https://api.github.com/repos/${encodeURIComponent(extOverride.owner)}/${encodeURIComponent(extOverride.repo)}`
+      );
+      if (extRes.data) {
+        candidatePairs.push({ meta: extRes.data, override: extOverride });
+      }
+    }
+
+    for (const { meta, override } of candidatePairs) {
+      const outcome = await syncDiscoveredCandidate({
+        meta,
+        override,
+        existing,
+        reservedSlugs,
+        manualExcludeRepos,
+      });
+
+      if (outcome.kind === "excluded") {
+        if (outcome.record.reason !== "private") {
+          excludedRepos.push(outcome.record);
+        }
+        continue;
+      }
+
+      if (outcome.kind === "skipped-rate-limit") {
+        hadDiscoveryTreeError = true;
+        // Preserve any prior snapshot for this repo if GitHub tree API temporarily failed
+        const prevMatch = Object.values(existing?.repos ?? {}).find(
+          (s) =>
+            (typeof meta.id === "number" && s.repoId === meta.id) ||
+            s.fullName.toLowerCase() === meta.full_name.toLowerCase()
+        );
+        const prevProject = existing?.discovery?.discoveredProjects.find(
+          (p) => `${p.owner}/${p.repo}`.toLowerCase() === meta.full_name.toLowerCase()
+        );
+        if (prevMatch && prevProject) {
+          nextRepos[prevMatch.slug] = prevMatch;
+          discoveredProjects.push(prevProject);
+          reservedSlugs.add(prevMatch.slug);
+        }
+        continue;
+      }
+
+      nextRepos[outcome.project.slug] = outcome.snapshot;
+      discoveredProjects.push(outcome.project);
+    }
+  } else {
+    // Discovery API unavailable: retain existing discovered projects rather than dropping live data
+    hadDiscoveryTreeError = true;
+    for (const prevProject of existing?.discovery?.discoveredProjects ?? []) {
+      discoveredProjects.push(prevProject);
+      const prevSnap = existing?.repos?.[prevProject.slug];
+      if (prevSnap) {
+        nextRepos[prevProject.slug] = prevSnap;
+      }
+    }
+    for (const prevExcluded of existing?.discovery?.excludedRepos ?? []) {
+      excludedRepos.push(prevExcluded);
+    }
+  }
+
+  discoveredProjects.sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
+  excludedRepos.sort((a, b) => a.fullName.localeCompare(b.fullName));
+
+  const changes = detectSyncChanges(existing, nextRepos, discoveredProjects);
+  const candidateBundle: GitHubSnapshotBundle = {
     syncedAt: new Date().toISOString(),
-    source: restApiCount === PROJECTS_ALLOWLIST.length ? "github-api" : "fallback",
-    repos,
+    source:
+      restApiCount === PROJECTS_ALLOWLIST.length && userReposRes.ok
+        ? "github-api"
+        : "fallback",
+    repos: nextRepos,
+    discovery: {
+      owner: githubOwner,
+      status: userReposRes.ok && !hadDiscoveryTreeError ? "ok" : "fallback",
+      discoveredProjects,
+      excludedRepos,
+      changes,
+    },
   };
+
+  const prevFingerprint = computeSnapshotFingerprint(existing);
+  const nextFingerprint = computeSnapshotFingerprint(candidateBundle);
+  const changed = !existing || prevFingerprint !== nextFingerprint;
+
+  if (!changed && existing) {
+    return {
+      bundle: existing,
+      changed: false,
+      changes: { added: [], updated: [], renamed: [], deleted: [] },
+    };
+  }
+
+  return {
+    bundle: candidateBundle,
+    changed: true,
+    changes,
+  };
+}
+
+export async function syncAllAllowlistedRepos(
+  existing?: GitHubSnapshotBundle | null
+): Promise<GitHubSnapshotBundle> {
+  const result = await syncGitHubPortfolio(existing);
+  return result.bundle;
 }

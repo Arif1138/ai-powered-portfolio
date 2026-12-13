@@ -79,6 +79,34 @@ export interface ProjectConfig {
     tr: string;
   };
   lastUpdated: string;
+  autoDiscovered?: boolean;
+}
+
+export interface ExternalRepoOverride {
+  owner: string;
+  repo: string;
+  slug?: string;
+  ownership?: ProjectOwnership;
+  teamSize?: number;
+  note?: {
+    en: string;
+    tr: string;
+  };
+}
+
+export interface ProjectDiscoveryConfig {
+  githubOwner: string;
+  /**
+   * Matches bare repository name (e.g. "Smart-Shopping-System") or "owner/repo"
+   * case-insensitively to exclude a public repo from auto-discovery and public UI.
+   */
+  manualExcludeRepos: readonly string[];
+  /**
+   * Collaborative or external repositories hosted under other GitHub accounts
+   * to include automatically in All Projects & RAG even if not under githubOwner.
+   * Note: yakup-efe-akca/ghost-hunter-game is already curated in PROJECTS_ALLOWLIST.
+   */
+  manualIncludeRepos: readonly ExternalRepoOverride[];
 }
 
 /**
@@ -91,6 +119,15 @@ export const EXCLUDED_REPOS = [
   "Java-Rent-A-Car-Simulation",
   "Smart-Shopping-System",
 ] as const;
+
+export const PROJECT_DISCOVERY_CONFIG: ProjectDiscoveryConfig = {
+  githubOwner: "Arif1138",
+  manualExcludeRepos: [...EXCLUDED_REPOS],
+  manualIncludeRepos: [
+    // Add future external collaborative repositories here, for example:
+    // { owner: "teammate-login", repo: "shared-repo", ownership: "team", teamSize: 3 }
+  ],
+};
 
 export const PROJECTS_ALLOWLIST: ProjectConfig[] = [
   {
