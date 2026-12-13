@@ -16,6 +16,7 @@ interface DailyCounter {
 }
 
 const ipBuckets = new Map<string, SlidingWindowEntry>();
+const contactHourlyBuckets = new Map<string, SlidingWindowEntry>();
 const dailyCounters = new Map<string, DailyCounter>();
 
 function getUtcDateKey(nowMs: number): string {
@@ -206,7 +207,229 @@ export async function checkDistributedRateLimit(params: {
   };
 }
 
+export interface ContactRateLimitDecision {
+  allowed: boolean;
+  reason?:
+    | "per-hour-limit"
+    | "daily-quota-exceeded"
+    | "quota-backend-unavailable";
+  retryAfterSeconds?: number;
+  remainingPerHour: number;
+  remainingDaily: number;
+  backend: "supabase-atomic" | "memory-fallback" | "fail-closed";
+}
+
+export function checkContactRateLimitInMemory(
+  clientKey: string,
+  nowMs = Date.now(),
+  options?: { perHourLimit?: number; dailyQuota?: number }
+): Omit<ContactRateLimitDecision, "backend"> {
+  const perHourLimit =
+    options?.perHourLimit ??
+    Math.max(1, Number(process.env.CONTACT_RATE_LIMIT_PER_HOUR ?? "3"));
+  const dailyQuota =
+    options?.dailyQuota ??
+    Math.max(1, Number(process.env.CONTACT_DAILY_QUOTA ?? "20"));
+
+  const scope = "contact";
+  const today = getUtcDateKey(nowMs);
+  let scopeDaily = dailyCounters.get(scope);
+  if (!scopeDaily || scopeDaily.dateKey !== today) {
+    scopeDaily = { dateKey: today, count: 0 };
+    dailyCounters.set(scope, scopeDaily);
+  }
+
+  if (scopeDaily.count >= dailyQuota) {
+    return {
+      allowed: false,
+      reason: "daily-quota-exceeded",
+      retryAfterSeconds: 3600,
+      remainingPerHour: 0,
+      remainingDaily: 0,
+    };
+  }
+
+  const windowStart = nowMs - 3_600_000;
+  const bucketKey = `${scope}:${clientKey}`;
+  const entry = contactHourlyBuckets.get(bucketKey) ?? { timestamps: [] };
+  entry.timestamps = entry.timestamps.filter((ts) => ts > windowStart);
+
+  if (entry.timestamps.length >= perHourLimit) {
+    const oldest = entry.timestamps[0] ?? nowMs;
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((oldest + 3_600_000 - nowMs) / 1000)
+    );
+    contactHourlyBuckets.set(bucketKey, entry);
+    return {
+      allowed: false,
+      reason: "per-hour-limit",
+      retryAfterSeconds,
+      remainingPerHour: 0,
+      remainingDaily: Math.max(0, dailyQuota - scopeDaily.count),
+    };
+  }
+
+  entry.timestamps.push(nowMs);
+  contactHourlyBuckets.set(bucketKey, entry);
+  scopeDaily.count += 1;
+
+  return {
+    allowed: true,
+    remainingPerHour: Math.max(0, perHourLimit - entry.timestamps.length),
+    remainingDaily: Math.max(0, dailyQuota - scopeDaily.count),
+  };
+}
+
+/**
+ * Enforces distributed atomic hourly (max 3/hr per IP) and global daily (max 20/day)
+ * contact quotas in Supabase. Fails closed whenever the rate-limit backend is
+ * unavailable so arbitrary contact floods cannot reach Resend.
+ */
+export async function checkDistributedContactRateLimit(params: {
+  clientKey: string;
+  nowMs?: number;
+  perHourLimit?: number;
+  dailyQuota?: number;
+  failClosed?: boolean;
+  allowMemoryFallbackForTests?: boolean;
+}): Promise<ContactRateLimitDecision> {
+  const nowMs = params.nowMs ?? Date.now();
+  const perHourLimit =
+    params.perHourLimit ??
+    Math.max(1, Number(process.env.CONTACT_RATE_LIMIT_PER_HOUR ?? "3"));
+  const dailyQuota =
+    params.dailyQuota ??
+    Math.max(1, Number(process.env.CONTACT_DAILY_QUOTA ?? "20"));
+  const failClosed = params.failClosed ?? true;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabaseUrl = getSupabaseUrl();
+      const supabaseKey = getSupabaseServerKey();
+      if (supabaseUrl && supabaseKey) {
+        const supabase = createClient(supabaseUrl, supabaseKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const clientHash = hashClientIdentifier(`contact:${params.clientKey}`);
+
+        // 1. Prefer dedicated consume_contact_rate_limit RPC (migration 003)
+        const dedicated = await supabase.rpc("consume_contact_rate_limit", {
+          p_client_hash: clientHash,
+          p_per_hour_limit: perHourLimit,
+          p_daily_quota: dailyQuota,
+          p_now: new Date(nowMs).toISOString(),
+        });
+
+        const dedicatedRow = Array.isArray(dedicated.data)
+          ? dedicated.data[0]
+          : dedicated.data;
+        if (!dedicated.error && dedicatedRow && typeof dedicatedRow.allowed === "boolean") {
+          return {
+            allowed: dedicatedRow.allowed,
+            reason:
+              dedicatedRow.reason === "daily-quota-exceeded" ||
+              dedicatedRow.reason === "per-hour-limit"
+                ? dedicatedRow.reason
+                : undefined,
+            retryAfterSeconds:
+              typeof dedicatedRow.retry_after_seconds === "number"
+                ? dedicatedRow.retry_after_seconds
+                : undefined,
+            remainingPerHour: Number(dedicatedRow.remaining_per_hour ?? 0),
+            remainingDaily: Number(dedicatedRow.remaining_daily ?? 0),
+            backend: "supabase-atomic",
+          };
+        }
+
+        // 2. Fallback to existing deployed migration 002 RPC using UTC hour-floored bucket key
+        const missingDedicatedRpc =
+          dedicated.error?.code === "PGRST202" ||
+          dedicated.error?.code === "42883" ||
+          Boolean(dedicated.error?.message?.includes("consume_contact_rate_limit"));
+
+        if (missingDedicatedRpc) {
+          const hourFloorMs = Math.floor(nowMs / 3_600_000) * 3_600_000;
+          const legacyRpc = await supabase.rpc("consume_api_rate_limit", {
+            p_scope: "contact",
+            p_client_hash: clientHash,
+            p_per_minute_limit: perHourLimit,
+            p_daily_quota: dailyQuota,
+            p_now: new Date(hourFloorMs).toISOString(),
+          });
+
+          const legacyRow = Array.isArray(legacyRpc.data)
+            ? legacyRpc.data[0]
+            : legacyRpc.data;
+          if (!legacyRpc.error && legacyRow && typeof legacyRow.allowed === "boolean") {
+            const retryAfterSeconds =
+              legacyRow.reason === "per-minute-limit"
+                ? Math.max(1, Math.ceil((hourFloorMs + 3_600_000 - nowMs) / 1000))
+                : typeof legacyRow.retry_after_seconds === "number"
+                  ? legacyRow.retry_after_seconds
+                  : undefined;
+
+            return {
+              allowed: legacyRow.allowed,
+              reason:
+                legacyRow.reason === "daily-quota-exceeded"
+                  ? "daily-quota-exceeded"
+                  : legacyRow.reason === "per-minute-limit"
+                    ? "per-hour-limit"
+                    : undefined,
+              retryAfterSeconds,
+              remainingPerHour: Number(legacyRow.remaining_per_minute ?? 0),
+              remainingDaily: Number(legacyRow.remaining_daily ?? 0),
+              backend: "supabase-atomic",
+            };
+          }
+
+          if (legacyRpc.error) {
+            console.warn(
+              "[contact-rate-limit] Supabase atomic RPC unavailable:",
+              legacyRpc.error.message
+            );
+          }
+        } else if (dedicated.error) {
+          console.warn(
+            "[contact-rate-limit] Supabase atomic RPC unavailable:",
+            dedicated.error.message
+          );
+        }
+      }
+    } catch (error) {
+      console.warn(
+        "[contact-rate-limit] Distributed contact quota check failed:",
+        error instanceof Error ? error.message : "unknown error"
+      );
+    }
+  } else if (failClosed && !params.allowMemoryFallbackForTests) {
+    console.warn("[contact-rate-limit] Supabase quota backend is not configured.");
+  }
+
+  if (failClosed && !params.allowMemoryFallbackForTests) {
+    return {
+      allowed: false,
+      reason: "quota-backend-unavailable",
+      retryAfterSeconds: 60,
+      remainingPerHour: 0,
+      remainingDaily: 0,
+      backend: "fail-closed",
+    };
+  }
+
+  const localDecision = checkContactRateLimitInMemory(params.clientKey, nowMs, {
+    perHourLimit,
+    dailyQuota,
+  });
+  return {
+    ...localDecision,
+    backend: "memory-fallback",
+  };
+}
+
 export function resetRateLimitsForTests() {
   ipBuckets.clear();
+  contactHourlyBuckets.clear();
   dailyCounters.clear();
 }

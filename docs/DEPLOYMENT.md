@@ -20,18 +20,24 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 | `SUPABASE_SECRET_KEY` | **Required in Production** | Supabase `sb_secret_...` server secret key (fail-closed `503 QUOTA_SERVICE_UNAVAILABLE` if unset/unreachable in production) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Optional (legacy) | Legacy Supabase `service_role` JWT key (supported fallback if `SUPABASE_SECRET_KEY` is unset) |
 | `GITHUB_TOKEN` | Optional | Higher rate limit (5,000 req/hr) for `sync:github` |
-| `RESEND_API_KEY` | Optional (for `/contact`) | Resend email API key |
-| `CONTACT_FROM_EMAIL` | Optional | Verified sender address in Resend |
-| `CONTACT_TO_EMAIL` | Optional | Owner inbox receiving contact messages |
+| `RESEND_API_KEY` | Optional (for `/contact`) | Resend server-side email API key |
+| `CONTACT_FROM_EMAIL` | Optional (for `/contact`) | `onboarding@resend.dev` for sandbox testing, or verified domain sender for production |
+| `CONTACT_TO_EMAIL` | Optional (for `/contact`) | Owner inbox (`ariferdemtasgin@gmail.com`) receiving contact messages |
+| `CONTACT_RATE_LIMIT_PER_HOUR` | Optional (`3`) | Max contact submissions per IP per hour (atomic Supabase limit) |
+| `CONTACT_DAILY_QUOTA` | Optional (`20`) | Global daily contact submission quota (atomic Supabase limit) |
 | `NEXT_PUBLIC_SITE_URL` | **Recommended** | Canonical production URL (`https://your-domain.vercel.app`) for `sitemap.xml`, `robots.txt`, and OG |
 | `SUPABASE_PUBLISHABLE_KEY` | Local audit only | Optional local `.env.local` key for `npm run verify:supabase-security` (do NOT add to Vercel) |
 
 ## 2. Supabase `pgvector` & Atomic Rate-Limit Setup
 
 1. Create a Supabase project (Free Tier: `500 MB` DB, `5 GB` egress).
-2. Open **SQL Editor** and execute both migrations in order:
+2. Open **SQL Editor** and execute the migrations in order:
    - [`supabase/migrations/001_rag_schema.sql`](../supabase/migrations/001_rag_schema.sql) — creates `knowledge_documents`, `knowledge_chunks`, HNSW/GIN indexes, `match_knowledge_hybrid`, enables RLS, and revokes all table + RPC privileges from `public`, `anon`, and `authenticated`.
    - [`supabase/migrations/002_rate_limit_quota.sql`](../supabase/migrations/002_rate_limit_quota.sql) — creates `api_rate_limit_counters` and atomic `consume_api_rate_limit` (using `FOR UPDATE` deterministic row locking and SHA-256 client hashes so rate limits and daily quotas are shared across all Vercel serverless instances), with all `public`/`anon`/`authenticated` access revoked.
+   - [`supabase/migrations/003_contact_hourly_rate_limit.sql`](../supabase/migrations/003_contact_hourly_rate_limit.sql) — adds dedicated atomic hourly (`3/hr/IP`) and daily (`20/day`) RPC `consume_contact_rate_limit` on `api_rate_limit_counters` (`service_role` only).
+3. **Resend Contact Setup Notes (Free Tier & Domain Verification):**
+   - **Initial Sandbox Testing:** Resend's Free Tier supports `CONTACT_FROM_EMAIL=onboarding@resend.dev` without purchasing a domain, allowing delivery **only to the Resend account owner's verified email address** (`CONTACT_TO_EMAIL`).
+   - **Unrestricted Production Sending:** To use a custom sender address and deliver reliably to any inbox without sandbox restrictions, add and verify a custom domain (SPF & DKIM DNS records) in Resend Dashboard and set `CONTACT_FROM_EMAIL="BEYOND THE CODE <contact@yourdomain.com>"`.
 3. Populate embeddings locally (or after profile/project changes) with `.env.local` configured:
    ```bash
    npm run sync:github

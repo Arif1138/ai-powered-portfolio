@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getVerifiedGitHubSnapshot } from "@/lib/github/snapshot";
+import { isContactServiceConfigured } from "@/lib/security/contact-guard";
 
 export async function GET() {
   const ai = getAiConfigurationStatus();
   const snapshot = getVerifiedGitHubSnapshot();
-  const contactConfigured = Boolean(
-    process.env.RESEND_API_KEY?.trim() &&
-      process.env.CONTACT_TO_EMAIL?.trim() &&
-      process.env.CONTACT_FROM_EMAIL?.trim()
-  );
+  const contactConfigured = isContactServiceConfigured();
 
   return NextResponse.json({
     ok: true,

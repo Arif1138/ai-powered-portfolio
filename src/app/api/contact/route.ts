@@ -1,20 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import type { Locale } from "@/lib/i18n/config";
 import { extractClientIp } from "@/lib/security/chat-guard";
-import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
+import {
+  buildContactEmailPayload,
+  computeSubmissionFingerprint,
+  ContactRequestSchema,
+  getContactEmailConfig,
+  isContactServiceConfigured,
+  isDuplicateContactSubmission,
+  localizeContactError,
+  recordContactSubmission,
+} from "@/lib/security/contact-guard";
+import { checkDistributedContactRateLimit } from "@/lib/security/rate-limit";
 
-const ContactSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(150),
-  message: z.string().trim().min(10).max(2000),
-});
+export { isContactServiceConfigured };
 
-export function isContactServiceConfigured(): boolean {
-  return Boolean(
-    process.env.RESEND_API_KEY?.trim() &&
-      process.env.CONTACT_TO_EMAIL?.trim() &&
-      process.env.CONTACT_FROM_EMAIL?.trim()
-  );
+function resolveRequestLocale(raw: unknown): Locale {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "locale" in raw &&
+    (raw as { locale?: unknown }).locale === "tr"
+  ) {
+    return "tr";
+  }
+  return "en";
 }
 
 export async function POST(request: NextRequest) {
@@ -23,75 +33,132 @@ export async function POST(request: NextRequest) {
     raw = await request.json();
   } catch {
     return NextResponse.json(
-      { code: "INVALID_JSON", message: "Request body must be valid JSON." },
-      { status: 400 }
-    );
-  }
-
-  const parsed = ContactSchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json(
       {
-        code: "VALIDATION_ERROR",
-        message: parsed.error.issues[0]?.message ?? "Invalid contact input.",
+        code: "INVALID_JSON",
+        message: localizeContactError("en", "INVALID_JSON"),
       },
       { status: 400 }
     );
   }
 
-  const clientIp = extractClientIp(request.headers);
-  const limit = await checkDistributedRateLimit({
-    scope: "contact",
-    clientKey: clientIp,
-    perMinuteLimit: 3,
-    dailyQuota: 100,
-  });
-  if (!limit.allowed) {
+  const fallbackLocale = resolveRequestLocale(raw);
+  const parsed = ContactRequestSchema.safeParse(raw);
+  if (!parsed.success) {
     return NextResponse.json(
-      { code: "RATE_LIMITED", message: "Too many contact attempts. Try again later." },
       {
-        status: 429,
-        headers: { "Retry-After": String(limit.retryAfterSeconds ?? 60) },
-      }
+        code: "VALIDATION_ERROR",
+        message: localizeContactError(fallbackLocale, "VALIDATION_ERROR"),
+        detail: parsed.error.issues[0]?.message,
+      },
+      { status: 400 }
     );
   }
 
-  if (!isContactServiceConfigured()) {
+  const { locale } = parsed.data;
+
+  // Honeypot trap: silently succeed without touching Resend or rate-limit quota
+  if (parsed.data.website.trim().length > 0) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const config = getContactEmailConfig();
+  if (!config) {
     return NextResponse.json(
       {
         code: "CONTACT_NOT_CONFIGURED",
-        message:
-          "Email delivery is not configured yet. Please use GitHub or LinkedIn.",
+        message: localizeContactError(locale, "CONTACT_NOT_CONFIGURED"),
       },
       { status: 503 }
     );
   }
 
-  const resendResponse = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    signal: AbortSignal.timeout(10000),
-    body: JSON.stringify({
-      from: process.env.CONTACT_FROM_EMAIL,
-      to: [process.env.CONTACT_TO_EMAIL],
-      reply_to: parsed.data.email,
-      subject: `[BEYOND THE CODE] Portfolio inquiry from ${parsed.data.name}`,
-      text: `From: ${parsed.data.name} <${parsed.data.email}>\n\n${parsed.data.message}`,
-    }),
+  const clientIp = extractClientIp(request.headers);
+  const fingerprint = computeSubmissionFingerprint(clientIp, parsed.data);
+  if (isDuplicateContactSubmission(fingerprint)) {
+    return NextResponse.json(
+      {
+        code: "DUPLICATE_SUBMISSION",
+        message: localizeContactError(locale, "DUPLICATE_SUBMISSION"),
+      },
+      { status: 409 }
+    );
+  }
+
+  const limit = await checkDistributedContactRateLimit({
+    clientKey: clientIp,
   });
 
-  if (!resendResponse.ok) {
+  if (!limit.allowed) {
+    if (limit.reason === "quota-backend-unavailable") {
+      return NextResponse.json(
+        {
+          code: "QUOTA_SERVICE_UNAVAILABLE",
+          reason: limit.reason,
+          message: localizeContactError(locale, "QUOTA_SERVICE_UNAVAILABLE"),
+        },
+        {
+          status: 503,
+          headers: { "Retry-After": String(limit.retryAfterSeconds ?? 60) },
+        }
+      );
+    }
+
+    const isDaily = limit.reason === "daily-quota-exceeded";
+    return NextResponse.json(
+      {
+        code: "RATE_LIMITED",
+        reason: limit.reason,
+        message: localizeContactError(
+          locale,
+          isDaily ? "RATE_LIMITED_DAY" : "RATE_LIMITED_HOUR"
+        ),
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSeconds ?? 3600) },
+      }
+    );
+  }
+
+  const payload = buildContactEmailPayload(parsed.data, config);
+
+  let resendStatus = 0;
+  try {
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify(payload),
+    });
+    resendStatus = resendResponse.status;
+
+    if (!resendResponse.ok) {
+      // Log only status code — never log API keys, visitor emails, or message body
+      console.warn(
+        `[contact] Resend provider rejected delivery (status=${resendStatus}).`
+      );
+      return NextResponse.json(
+        {
+          code: "DELIVERY_FAILED",
+          message: localizeContactError(locale, "DELIVERY_FAILED"),
+        },
+        { status: 502 }
+      );
+    }
+  } catch {
+    console.warn("[contact] Resend delivery request failed or timed out.");
     return NextResponse.json(
       {
         code: "DELIVERY_FAILED",
-        message: "Failed to deliver email via configured provider.",
+        message: localizeContactError(locale, "DELIVERY_FAILED"),
       },
       { status: 502 }
     );
   }
 
+  recordContactSubmission(fingerprint);
   return NextResponse.json({ ok: true });
 }

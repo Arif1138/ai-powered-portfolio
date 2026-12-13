@@ -378,4 +378,53 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     );
     expect(overflow).toBe(false);
   });
+
+  test("renders bilingual contact form fields, privacy notice, direct email fallback, and server guards cleanly", async ({
+    page,
+    request,
+  }) => {
+    for (const localeUrl of ["/contact", "/tr/contact"]) {
+      await page.goto(localeUrl);
+      await expect(page.locator('input[name="fullName"]')).toBeVisible();
+      await expect(page.locator('input[name="email"]')).toBeVisible();
+      await expect(page.locator('input[name="company"]')).toBeVisible();
+      await expect(page.locator('select[name="subject"] option')).toHaveCount(4);
+      await expect(page.locator('textarea[name="message"]')).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "ariferdemtasgin@gmail.com" }).first()
+      ).toHaveAttribute("href", "mailto:ariferdemtasgin@gmail.com");
+
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth + 1
+      );
+      expect(overflow, `Overflow on ${localeUrl}`).toBe(false);
+    }
+
+    // Server-side validation rejects header injection & incomplete payloads (0 emails sent)
+    const badRes = await request.post("/api/contact", {
+      data: {
+        locale: "en",
+        fullName: "Bad\r\nHeader",
+        email: "invalid",
+        subject: "internship",
+        message: "short",
+      },
+    });
+    expect(badRes.status()).toBe(400);
+
+    // Honeypot trap silently drops bots with HTTP 200 and zero Resend calls
+    const botRes = await request.post("/api/contact", {
+      data: {
+        locale: "tr",
+        fullName: "Spam Bot",
+        email: "bot@example.com",
+        subject: "general",
+        message: "Bot honeypot validation check with sufficient length.",
+        website: "https://bot-trap.example",
+      },
+    });
+    expect(botRes.status()).toBe(200);
+  });
 });
