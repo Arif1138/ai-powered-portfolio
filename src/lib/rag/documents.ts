@@ -52,20 +52,30 @@ export function buildApprovedKnowledgeDocuments(
     .map((rec) => `${rec.fullName} (${rec.reason})`);
 
   // 1. Owner-approved Public Profile & Career Objectives
+  const trainingLines = PUBLIC_PROFILE.additionalTraining
+    .map(
+      (t) =>
+        `${t.title.en} (${t.status.en}) / ${t.title.tr} (${t.status.tr})`
+    )
+    .join("; ");
+
   const profileLines = [
     `Full Name: ${PUBLIC_PROFILE.fullName}`,
     `University: ${PUBLIC_PROFILE.university.en} (${PUBLIC_PROFILE.university.tr})`,
     `Department: ${PUBLIC_PROFILE.department.en} (${PUBLIC_PROFILE.department.tr})`,
     `Academic Year: ${PUBLIC_PROFILE.academicYear.en} (${PUBLIC_PROFILE.educationPeriod})`,
-    `English Proficiency: ${PUBLIC_PROFILE.englishProficiency.note.en}`,
+    `GPA (Not Ortalaması): ${PUBLIC_PROFILE.gpa.en} (${PUBLIC_PROFILE.gpa.tr})`,
+    `Languages: ${PUBLIC_PROFILE.nativeLanguage.en}, English ${PUBLIC_PROFILE.englishProficiency.level} (${PUBLIC_PROFILE.nativeLanguage.tr}, İngilizce ${PUBLIC_PROFILE.englishProficiency.level})`,
     `Known Programming Languages: ${PUBLIC_PROFILE.knownLanguages.join(", ")}`,
     `Technical Foundations: ${PUBLIC_PROFILE.technicalFoundations.join(", ")}`,
-    `Career Interests: ${PUBLIC_PROFILE.careerInterests.join(", ")}`,
-    `Internship Status: Open to Software Engineering, AI, Machine Learning, and Data Science internships.`,
+    `Career Interests & Target Internships: ${PUBLIC_PROFILE.careerInterests.join(", ")} (Yazılım mühendisliği, yapay zekâ, makine öğrenmesi, veri bilimi ve backend geliştirme).`,
+    `Additional Training (Ek Eğitim): ${trainingLines}`,
+    `Internship Status: Open to Software Engineering, Backend Development, Artificial Intelligence, Machine Learning, and Data Science internships.`,
     `GitHub Profile: ${PUBLIC_PROFILE.githubUrl}`,
     `LinkedIn Profile: ${PUBLIC_PROFILE.linkedin.url}`,
-    `Public Email: Not publicly published yet (use GitHub or LinkedIn).`,
-    `PDF Resume: Structured profile available at /resume; downloadable PDF not yet uploaded.`,
+    `Public Email: ${PUBLIC_PROFILE.publicEmail ?? "Not publicly published"}`,
+    `Phone Number: Not publicly published (private; never disclosed).`,
+    `Downloadable PDF Resumes: English PDF at ${PUBLIC_PROFILE.resumePdfUrls.en} and Turkish PDF at ${PUBLIC_PROFILE.resumePdfUrls.tr} (also viewable on /resume and /tr/resume).`,
     `Excluded Repositories (omitted from featured/public showcase): ${EXCLUDED_REPOS.join(", ")} — currently contain compiled .class files without published .java source code and are intentionally excluded per owner instruction.`,
     ...(extraPublicExcluded.length > 0
       ? [
@@ -89,10 +99,73 @@ export function buildApprovedKnowledgeDocuments(
         university: PUBLIC_PROFILE.university.en,
         department: PUBLIC_PROFILE.department.en,
         educationPeriod: PUBLIC_PROFILE.educationPeriod,
+        gpa: PUBLIC_PROFILE.gpa.en,
+        englishLevel: PUBLIC_PROFILE.englishProficiency.level,
+        publicEmail: PUBLIC_PROFILE.publicEmail,
+        resumePdfUrls: PUBLIC_PROFILE.resumePdfUrls,
         knownLanguages: [...PUBLIC_PROFILE.knownLanguages],
         technicalFoundations: [...PUBLIC_PROFILE.technicalFoundations],
         careerInterests: [...PUBLIC_PROFILE.careerInterests],
+        additionalTraining: PUBLIC_PROFILE.additionalTraining.map((t) => t.title.en),
         openToInternship: PUBLIC_PROFILE.openToInternship,
+      },
+    })
+  );
+
+  // 1b. Approved Public Bilingual CV (EN & TR PDFs)
+  const cvContent = [
+    `# Arif Erdem Taşgın — Official Public CV / Özgeçmiş`,
+    `Role: Computer Engineering Student | Internship Candidate (Bilgisayar Mühendisliği Öğrencisi | Staj Adayı)`,
+    `Public Contact Email: ${PUBLIC_PROFILE.publicEmail}`,
+    `GitHub: https://github.com/Arif1138 | LinkedIn: https://www.linkedin.com/in/ariferdemtasgin`,
+    `Portfolio: https://ai-powered-portfolio-xi.vercel.app`,
+    `English CV PDF: ${PUBLIC_PROFILE.resumePdfUrls.en} (accessible at /resume)`,
+    `Turkish CV PDF: ${PUBLIC_PROFILE.resumePdfUrls.tr} (accessible at /tr/resume)`,
+    `Phone Number: Private (intentionally excluded from public portfolio & CVs).`,
+    ``,
+    `## Profile / Profil`,
+    `Second-year Computer Engineering student at Marmara University, working on algorithms, data structures and practical software projects in C, Java and Python. Seeking internships in software engineering, backend development, artificial intelligence, machine learning and data science.`,
+    `(TR): Marmara Üniversitesi Bilgisayar Mühendisliği 2. sınıf öğrencisi. C, Java ve Python ile algoritmalar, veri yapıları ve uygulamalı yazılım projeleri üzerine çalışıyorum. Yazılım mühendisliği, backend, yapay zekâ, makine öğrenmesi ve veri bilimi alanlarında staj arıyorum.`,
+    ``,
+    `## Education / Eğitim`,
+    `Marmara University | Computer Engineering — 2025 - Present | Second year | GPA: 73.3/100 (Marmara Üniversitesi | Bilgisayar Mühendisliği | Not ortalaması: 73,3/100)`,
+    ``,
+    `## Additional Training / Ek Eğitim`,
+    `Data Science and Machine Learning 2026: 100-Day Bootcamp - Atıl Samancıoğlu | In progress`,
+    `(TR): Veri Bilimi ve Makine Öğrenmesi 2026: 100 Günlük Kamp - Atıl Samancıoğlu | Devam ediyor`,
+    ``,
+    `## Technical Skills / Teknik Beceriler`,
+    `Programming: C, Java, Python`,
+    `Foundations: Algorithms, data structures, object-oriented programming`,
+    `Project technologies: JavaFX, Git/GitHub, Next.js, TypeScript, GSAP, Supabase, pgvector, Gemini API`,
+    ``,
+    `## Highlighted Projects in CV`,
+    `- BEYOND THE CODE | AI-Assisted Portfolio: Interactive Next.js portfolio with AI-assisted development, Gemini API, Supabase/pgvector hybrid RAG, atomic usage quotas, and daily GitHub Actions sync.`,
+    `- GhostHunter | Java, JavaFX: Three-person game development team; GameLoop and AnimationTimer-based delta time calculations.`,
+    `- Weather Conditions in WW2 | Python, Machine Learning: Regression comparison on 119,040 records; Linear Regression test R² 0.4399, Random Forest test R² 0.9523.`,
+    `- Snake Game in C | C, Data Structures: Modeled snake body and collision detection using a circular queue and occupancy matrix.`,
+    ``,
+    `## Languages / Diller`,
+    `Turkish: Native (Türkçe: Ana dil) | English: B1 (İngilizce: B1)`,
+  ].join("\n");
+
+  docs.push(
+    buildDoc({
+      sourceKey: "cv:public",
+      sourceTitle: "Arif Erdem Taşgın — Official Public CV (EN & TR PDFs)",
+      sourceType: "cv",
+      repository: null,
+      filePath: "public/resume/arif-erdem-tasgin-cv-en.pdf",
+      commitSha: null,
+      publicUrl: "/resume",
+      content: cvContent,
+      structuredMeta: {
+        gpa: PUBLIC_PROFILE.gpa.en,
+        englishLevel: PUBLIC_PROFILE.englishProficiency.level,
+        publicEmail: PUBLIC_PROFILE.publicEmail,
+        enPdfUrl: PUBLIC_PROFILE.resumePdfUrls.en,
+        trPdfUrl: PUBLIC_PROFILE.resumePdfUrls.tr,
+        training: PUBLIC_PROFILE.additionalTraining[0].title.en,
       },
     })
   );

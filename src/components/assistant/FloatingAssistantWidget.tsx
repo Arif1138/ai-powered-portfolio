@@ -56,7 +56,7 @@ export function FloatingAssistantWidget({
         aria-label={dict.assistantPage.floatingOpenLabel}
         aria-expanded={open}
         aria-controls="floating-assistant-dialog"
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 border border-periwinkle/65 bg-obsidian/95 px-3.5 py-2.5 text-sm font-medium text-paper shadow-lg backdrop-blur-sm transition-colors hover:bg-periwinkle hover:text-obsidian sm:bottom-5 sm:right-5 sm:gap-2.5 sm:px-4 sm:py-3"
+        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 border border-periwinkle/65 bg-obsidian/95 px-3.5 py-2.5 text-sm font-medium text-paper shadow-lg backdrop-blur-sm transition-colors hover:bg-periwinkle hover:text-obsidian sm:bottom-5 sm:right-5 sm:gap-2.5 sm:px-4 sm:py-3"
       >
         <MessageSquareText className="h-4 w-4 text-periwinkle" aria-hidden="true" />
         <span>{dict.assistantPage.floatingOpenLabel}</span>

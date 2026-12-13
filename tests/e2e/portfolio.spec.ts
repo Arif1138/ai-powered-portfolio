@@ -249,7 +249,7 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
         ``,
         `event: delta`,
         `data: ${JSON.stringify({
-          text: `Grounded answer for: ${question}`,
+          text: `Grounded answer for: ${question} ([TR PDF](/resume/arif-erdem-tasgin-cv-tr.pdf))`,
         })}`,
         ``,
         `event: done`,
@@ -292,5 +292,90 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await expect(page.getByText(`Grounded answer for: ${secondQuestion}`)).toBeVisible();
 
     expect(submittedQuestions).toEqual([firstQuestion, secondQuestion]);
+
+    // Verify Turkish assistant preserves static PDF links without /tr prefix rewriting
+    await page.goto("/tr/assistant");
+    const trInput = page.getByPlaceholder("Türkçe veya İngilizce bir soru yazın…");
+    await trInput.fill("Türkçe CV nerede?");
+    await trInput.press("Enter");
+    await expect(page.getByRole("link", { name: "TR PDF" })).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-tr.pdf"
+    );
+  });
+
+  test("serves locale-matched EN/TR PDF CVs with SAMEORIGIN framing and wires Resume & Recruiter views", async ({
+    page,
+    request,
+  }) => {
+    const enPdfRes = await request.get("/resume/arif-erdem-tasgin-cv-en.pdf");
+    expect(enPdfRes.status()).toBe(200);
+    expect(enPdfRes.headers()["content-type"]).toContain("application/pdf");
+    expect(enPdfRes.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+
+    const trPdfRes = await request.get("/resume/arif-erdem-tasgin-cv-tr.pdf");
+    expect(trPdfRes.status()).toBe(200);
+    expect(trPdfRes.headers()["content-type"]).toContain("application/pdf");
+    expect(trPdfRes.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+
+    const homeRes = await request.get("/");
+    expect(homeRes.headers()["x-frame-options"]).toBe("DENY");
+
+    // English Resume page
+    await page.goto("/resume");
+    await expect(page.getByTestId("resume-download-cv")).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-en.pdf"
+    );
+    await expect(page.getByTestId("resume-view-pdf")).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-en.pdf"
+    );
+    await expect(page.getByTestId("resume-pdf-frame")).toHaveAttribute(
+      "src",
+      /\/resume\/arif-erdem-tasgin-cv-en\.pdf/
+    );
+    await expect(page.getByText("73.3/100")).toBeVisible();
+    await expect(page.getByText("ariferdemtasgin@gmail.com")).toBeVisible();
+
+    // Turkish Resume page
+    await page.goto("/tr/resume");
+    await expect(page.getByTestId("resume-download-cv")).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-tr.pdf"
+    );
+    await expect(page.getByTestId("resume-pdf-frame")).toHaveAttribute(
+      "src",
+      /\/resume\/arif-erdem-tasgin-cv-tr\.pdf/
+    );
+    await expect(page.getByText("73,3/100")).toBeVisible();
+
+    // Recruiter views (EN & TR) expose direct CV download & Resume links
+    await page.goto("/recruiter");
+    await expect(page.getByTestId("recruiter-download-cv")).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-en.pdf"
+    );
+    await expect(page.getByTestId("recruiter-view-resume")).toHaveAttribute(
+      "href",
+      "/resume"
+    );
+
+    await page.goto("/tr/recruiter");
+    await expect(page.getByTestId("recruiter-download-cv")).toHaveAttribute(
+      "href",
+      "/resume/arif-erdem-tasgin-cv-tr.pdf"
+    );
+    await expect(page.getByTestId("recruiter-view-resume")).toHaveAttribute(
+      "href",
+      "/tr/resume"
+    );
+
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1
+    );
+    expect(overflow).toBe(false);
   });
 });

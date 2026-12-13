@@ -4,7 +4,7 @@ import { AskArifExperience } from "@/components/assistant/AskArifExperience";
 import { HomeMotionStage } from "@/components/home/HomeMotionStage";
 import { TechnicalDnaExplorer } from "@/components/home/TechnicalDnaExplorer";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
-import { PUBLIC_PROFILE, TECHNICAL_DNA } from "@/config/profile";
+import { getResumePdfUrl, PUBLIC_PROFILE, TECHNICAL_DNA } from "@/config/profile";
 import { FEATURED_PROJECTS, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
@@ -19,6 +19,11 @@ export default async function HomePage({
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
   const aiConfigured = getAiConfigurationStatus().configured;
+  const pdfUrl = getResumePdfUrl(typedLocale);
+  const downloadFilename =
+    typedLocale === "tr"
+      ? "arif-erdem-tasgin-cv-tr.pdf"
+      : "arif-erdem-tasgin-cv-en.pdf";
 
   const featuredMeta = FEATURED_PROJECTS.map((project) => ({
     slug: project.slug,
@@ -496,6 +501,13 @@ export default async function HomePage({
                   <span>{dict.home.recruiterBand.openResume}</span>
                 </Link>
                 <a
+                  href={pdfUrl}
+                  download={downloadFilename}
+                  className="inline-flex items-center gap-2 border border-[var(--hairline-light)] px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink"
+                >
+                  <span>{dict.home.recruiterBand.downloadCv}</span>
+                </a>
+                <a
                   href={PUBLIC_PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -562,6 +574,21 @@ export default async function HomePage({
                 >
                   <span>{dict.home.contact.linkedinLabel}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                {PUBLIC_PROFILE.publicEmail ? (
+                  <a
+                    href={`mailto:${PUBLIC_PROFILE.publicEmail}`}
+                    className="inline-flex items-center gap-2 border border-[var(--hairline-dark)] bg-graphite px-5 py-3 text-sm font-medium text-paper transition-colors hover:border-periwinkle hover:text-periwinkle"
+                  >
+                    <span>{PUBLIC_PROFILE.publicEmail}</span>
+                  </a>
+                ) : null}
+                <a
+                  href={pdfUrl}
+                  download={downloadFilename}
+                  className="inline-flex items-center gap-2 border border-[var(--hairline-dark)] bg-graphite px-5 py-3 text-sm font-medium text-paper transition-colors hover:border-periwinkle hover:text-periwinkle"
+                >
+                  <span>{dict.home.contact.downloadCvLabel}</span>
                 </a>
                 <Link
                   href={localePath(typedLocale, "/contact")}

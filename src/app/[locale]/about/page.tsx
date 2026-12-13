@@ -58,8 +58,25 @@ export default async function AboutPage({
               <p className="font-mono text-xs text-slate-light tabular-nums">
                 {typedLocale === "tr"
                   ? PUBLIC_PROFILE.educationPeriodTr
-                  : PUBLIC_PROFILE.educationPeriod}
+                  : PUBLIC_PROFILE.educationPeriod}{" "}
+                · {dict.about.gpaLabel}: {PUBLIC_PROFILE.gpa[typedLocale]}
               </p>
+            </div>
+
+            <div className="space-y-3 border border-[var(--hairline-light)] p-6">
+              <h2 className="font-display text-2xl font-semibold text-ink">
+                {dict.about.trainingHeading}
+              </h2>
+              {PUBLIC_PROFILE.additionalTraining.map((training) => (
+                <div key={training.title.en} className="space-y-1">
+                  <p className="text-base font-semibold text-ink">
+                    {training.title[typedLocale]}
+                  </p>
+                  <p className="font-mono text-xs text-slate-light">
+                    {training.status[typedLocale]}
+                  </p>
+                </div>
+              ))}
             </div>
 
             <div className="space-y-4">
@@ -105,6 +122,8 @@ export default async function AboutPage({
               <p className="text-sm text-slate-light">
                 {dict.about.englishLabel}:{" "}
                 <strong className="text-ink">
+                  {PUBLIC_PROFILE.nativeLanguage[typedLocale]} ·{" "}
+                  {typedLocale === "tr" ? "İngilizce" : "English"}:{" "}
                   {PUBLIC_PROFILE.englishProficiency.note[typedLocale]}
                 </strong>
               </p>

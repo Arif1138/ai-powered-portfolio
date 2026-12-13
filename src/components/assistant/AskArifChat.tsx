@@ -60,7 +60,14 @@ function getSourceIcon(sourceType: SourceCitation["sourceType"]) {
   }
 }
 
+function isStaticAssetPath(href: string): boolean {
+  return /\.(?:pdf|png|jpg|jpeg|webp|svg)$/i.test(href.split(/[?#]/)[0] ?? "");
+}
+
 function toSafeInternalHref(locale: Locale, rawHref: string): string {
+  if (rawHref === "/tr" || rawHref.startsWith("/tr/")) {
+    return rawHref;
+  }
   const withoutLocale = rawHref.replace(/^\/(?:en|tr)(?=\/|$)/, "") || "/";
   return localePath(locale, withoutLocale);
 }
@@ -133,7 +140,7 @@ function createMarkdownComponents(locale: Locale): Components {
         return <span className="text-silver">{children}</span>;
       }
 
-      if (safeHref.startsWith("http")) {
+      if (safeHref.startsWith("http") || isStaticAssetPath(safeHref)) {
         return (
           <a
             href={safeHref}

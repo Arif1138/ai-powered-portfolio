@@ -48,20 +48,45 @@ export const PUBLIC_PROFILE = {
   },
   educationPeriod: "2025 – Present",
   educationPeriodTr: "2025 – Günümüz",
+  gpa: {
+    en: "73.3/100",
+    tr: "73,3/100",
+  },
+  nativeLanguage: {
+    en: "Turkish (Native)",
+    tr: "Türkçe (Ana dil)",
+  },
   englishProficiency: {
-    level: "B2",
+    level: "B1",
     note: {
-      en: "B2 (self-reported)",
-      tr: "B2 (öz beyan)",
+      en: "B1",
+      tr: "B1",
     },
   },
   knownLanguages: ["C", "Java", "Python"] as const,
-  technicalFoundations: ["Algorithms", "Data Structures"] as const,
+  technicalFoundations: [
+    "Algorithms",
+    "Data Structures",
+    "Object-Oriented Programming",
+  ] as const,
   careerInterests: [
     "Software Engineering",
+    "Backend Development",
     "Artificial Intelligence",
     "Machine Learning",
     "Data Science",
+  ] as const,
+  additionalTraining: [
+    {
+      title: {
+        en: "Data Science and Machine Learning 2026: 100-Day Bootcamp — Atıl Samancıoğlu",
+        tr: "Veri Bilimi ve Makine Öğrenmesi 2026: 100 Günlük Kamp – Atıl Samancıoğlu",
+      },
+      status: {
+        en: "In progress",
+        tr: "Devam ediyor",
+      },
+    },
   ] as const,
   openToInternship: true,
   githubUsername: "Arif1138",
@@ -72,14 +97,23 @@ export const PUBLIC_PROFILE = {
     verificationNote:
       "Verified by portfolio owner (https://www.linkedin.com/in/ariferdemtasgin).",
   },
-  // Kept null until explicitly supplied by the portfolio owner
-  publicEmail: null as string | null,
-  resumePdfUrl: null as string | null,
+  publicEmail: "ariferdemtasgin@gmail.com" as string | null,
+  resumePdfUrl: "/resume/arif-erdem-tasgin-cv-en.pdf" as string | null,
+  resumePdfUrls: {
+    en: "/resume/arif-erdem-tasgin-cv-en.pdf",
+    tr: "/resume/arif-erdem-tasgin-cv-tr.pdf",
+  } as const,
   turkishSupportingStatement:
     "Merakla öğreniyor, mühendislikle geliştiriyor ve teknolojiyle geleceği şekillendirmeyi hedefliyorum.",
   englishSupportingStatement:
     "Learning with curiosity, engineering with precision, and aiming to shape the future through technology.",
 } as const;
+
+export function getResumePdfUrl(locale: "en" | "tr"): string {
+  return locale === "tr"
+    ? PUBLIC_PROFILE.resumePdfUrls.tr
+    : PUBLIC_PROFILE.resumePdfUrls.en;
+}
 
 export const TECHNICAL_DNA: TechnicalDnaNode[] = [
   {
@@ -175,18 +209,6 @@ export const TECHNICAL_DNA: TechnicalDnaNode[] = [
 ];
 
 export const CONTENT_REVIEW_CHECKLIST: ContentReviewItem[] = [
-  {
-    id: "public-email",
-    field: "PUBLIC_PROFILE.publicEmail",
-    status: "pending-owner-input",
-    note: "Owner stated contact email will be added later; keep null and avoid exposing private git email.",
-  },
-  {
-    id: "resume-pdf",
-    field: "PUBLIC_PROFILE.resumePdfUrl",
-    status: "pending-owner-input",
-    note: "Owner stated PDF CV will be supplied later; /resume renders structured verified profile until uploaded.",
-  },
   {
     id: "java-class-repos",
     field: "EXCLUDED_REPOS",

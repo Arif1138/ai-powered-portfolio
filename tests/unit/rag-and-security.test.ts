@@ -22,18 +22,32 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
     resetRateLimitsForTests();
   });
 
-  it("builds approved knowledge corpus covering profile and all 7 allowlisted projects without private email", () => {
+  it("builds approved knowledge corpus covering profile, bilingual CV, and all approved projects without stale B2 or phone data", () => {
     const docs = buildApprovedKnowledgeDocuments();
     const keys = docs.map((d) => d.sourceKey);
 
     expect(keys).toContain("profile:public");
     expect(keys).toContain("profile:technical-dna");
+    expect(keys).toContain("cv:public");
     for (const project of PROJECTS_ALLOWLIST) {
       expect(keys).toContain(`project:${project.slug}:metadata`);
     }
 
-    const serialized = JSON.stringify(docs);
-    expect(serialized).not.toContain("ariferdemtasgin@gmail.com");
+    const profileDoc = docs.find((d) => d.sourceKey === "profile:public");
+    const cvDoc = docs.find((d) => d.sourceKey === "cv:public");
+    expect(profileDoc?.content).toContain("73.3/100");
+    expect(profileDoc?.content).toContain("English B1");
+    expect(profileDoc?.content).toContain("ariferdemtasgin@gmail.com");
+    expect(profileDoc?.content).toContain("Atıl Samancıoğlu");
+    expect(profileDoc?.content).toContain("/resume/arif-erdem-tasgin-cv-tr.pdf");
+    expect(cvDoc?.content).toContain("/resume/arif-erdem-tasgin-cv-en.pdf");
+    expect(cvDoc?.content).toContain("73,3/100");
+
+    // Ensure no stale B2 proficiency remains in profile/CV docs and no phone number leaks
+    const identityDocsText = `${profileDoc?.content ?? ""}\n${cvDoc?.content ?? ""}`;
+    expect(identityDocsText).not.toMatch(/\bB2\b/);
+    expect(identityDocsText).not.toMatch(/(?:\+90|05\d{2})/);
+    expect(JSON.stringify(docs)).not.toMatch(/\+90\s*5\d{2}/);
   });
 
   it("chunks documents within bounded token limits", () => {

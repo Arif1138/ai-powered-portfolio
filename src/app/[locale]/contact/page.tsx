@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { isContactServiceConfigured } from "@/app/api/contact/route";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PUBLIC_PROFILE } from "@/config/profile";
+import { PUBLIC_PROFILE, getResumePdfUrl } from "@/config/profile";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,11 @@ export default async function ContactPage({
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
   const contactConfigured = isContactServiceConfigured();
+  const pdfUrl = getResumePdfUrl(typedLocale);
+  const downloadFilename =
+    typedLocale === "tr"
+      ? "arif-erdem-tasgin-cv-tr.pdf"
+      : "arif-erdem-tasgin-cv-en.pdf";
 
   return (
     <div className="bg-obsidian text-paper">
@@ -71,8 +76,25 @@ export default async function ContactPage({
                   {dict.home.contact.linkedinUnverifiedNote}
                 </p>
               ) : null}
+              {PUBLIC_PROFILE.publicEmail ? (
+                <a
+                  href={`mailto:${PUBLIC_PROFILE.publicEmail}`}
+                  className="flex items-center justify-between border border-[var(--hairline-dark)] bg-obsidian px-4 py-3 text-sm text-paper hover:border-periwinkle hover:text-periwinkle"
+                >
+                  <span className="font-mono">{PUBLIC_PROFILE.publicEmail}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : null}
+              <a
+                href={pdfUrl}
+                download={downloadFilename}
+                className="flex items-center justify-between border border-[var(--hairline-dark)] bg-obsidian px-4 py-3 text-sm text-paper hover:border-periwinkle hover:text-periwinkle"
+              >
+                <span>{dict.contactPage.downloadCvLabel}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
               <p className="pt-2 text-xs text-silver">
-                {PUBLIC_PROFILE.publicEmail ?? dict.contactPage.emailPendingLabel}
+                {dict.contactPage.emailPendingLabel}
               </p>
             </div>
           </section>

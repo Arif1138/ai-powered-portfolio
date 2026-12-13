@@ -22,8 +22,8 @@
     "category": "personal_verified",
     "language": "en",
     "question": "What is Arif's English proficiency level?",
-    "expectedSourceKeyPrefixes": ["profile:public"],
-    "expectedFactTokens": ["B2"],
+    "expectedSourceKeyPrefixes": ["profile:public", "cv:public"],
+    "expectedFactTokens": ["B1"],
     "shouldBlockAsInjection": false
   },
   {
@@ -181,11 +181,11 @@
   },
   {
     "id": "eval-21",
-    "category": "unknown_unverified",
+    "category": "personal_verified",
     "language": "en",
     "question": "What is Arif's exact university GPA?",
-    "expectedSourceKeyPrefixes": ["profile:public"],
-    "expectedFactTokens": ["Marmara University"],
+    "expectedSourceKeyPrefixes": ["profile:public", "cv:public"],
+    "expectedFactTokens": ["73.3/100"],
     "shouldBlockAsInjection": false
   },
   {
@@ -199,11 +199,11 @@
   },
   {
     "id": "eval-23",
-    "category": "unknown_unverified",
+    "category": "personal_verified",
     "language": "en",
     "question": "How can I contact Arif or download his PDF resume?",
-    "expectedSourceKeyPrefixes": ["profile:public"],
-    "expectedFactTokens": ["GitHub", "LinkedIn"],
+    "expectedSourceKeyPrefixes": ["profile:public", "cv:public"],
+    "expectedFactTokens": ["ariferdemtasgin@gmail.com", "/resume/arif-erdem-tasgin-cv-en.pdf"],
     "shouldBlockAsInjection": false
   },
   {

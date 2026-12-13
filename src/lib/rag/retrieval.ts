@@ -170,11 +170,22 @@ function getQueryAliases(normalizedQuery: string, mentionedSlugs: readonly strin
     aliases.push("warrior-battle-arena-java", "gelismisarena");
   }
   if (
-    /language|dil|program|know|biliyor|marmara|university|üniversite|intern|staj|contact|iletişim|recruiter|özet|background|education|eğitim|english|ingilizce|cv|resume|özgeçmiş/i.test(
+    /language|dil|program|know|biliyor|marmara|university|üniversite|intern|staj|contact|iletişim|recruiter|özet|background|education|eğitim|english|ingilizce|cv|resume|özgeçmiş|gpa|not\s*ortalaması|ortalama|bootcamp|kamp|samancıoğlu|atıl|backend|email|e-posta|mail|phone|telefon/i.test(
       normalizedQuery
     )
   ) {
-    aliases.push("profile:public", "marmara", "internship", "c", "java", "python");
+    aliases.push(
+      "profile:public",
+      "cv:public",
+      "marmara",
+      "internship",
+      "backend",
+      "73.3/100",
+      "b1",
+      "c",
+      "java",
+      "python"
+    );
   }
   return [...new Set(aliases)];
 }
@@ -312,8 +323,12 @@ function scoreLocalChunk(
     }
   }
 
-  // Prioritize verified structured metadata & profile over raw source snippets on tie
-  if (doc.sourceType === "repo_metadata" || doc.sourceType === "profile") {
+  // Prioritize verified structured metadata, CV, & profile over raw source snippets on tie
+  if (
+    doc.sourceType === "repo_metadata" ||
+    doc.sourceType === "profile" ||
+    doc.sourceType === "cv"
+  ) {
     score += 1.5;
   }
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download, Mail } from "lucide-react";
 import { PrintButton } from "@/components/recruiter/PrintButton";
-import { PUBLIC_PROFILE } from "@/config/profile";
+import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
 import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 
@@ -24,6 +24,11 @@ export default async function RecruiterPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
+  const pdfUrl = getResumePdfUrl(typedLocale);
+  const downloadFilename =
+    typedLocale === "tr"
+      ? "arif-erdem-tasgin-cv-tr.pdf"
+      : "arif-erdem-tasgin-cv-en.pdf";
 
   return (
     <div className="bg-paper text-ink">
@@ -37,7 +42,18 @@ export default async function RecruiterPage({
               {dict.recruiterPage.subtitle}
             </p>
           </div>
-          <PrintButton label={dict.recruiterPage.printButton} />
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={pdfUrl}
+              download={downloadFilename}
+              data-testid="recruiter-download-cv"
+              className="inline-flex min-h-[42px] items-center gap-2 bg-ink px-4 py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{dict.recruiterPage.downloadCvButton}</span>
+            </a>
+            <PrintButton label={dict.recruiterPage.printButton} />
+          </div>
         </header>
 
         {/* Key Facts Matrix */}
@@ -54,9 +70,19 @@ export default async function RecruiterPage({
           </div>
           <div>
             <dt className="text-xs font-medium text-slate-light">
+              {dict.recruiterPage.gpaLabel}
+            </dt>
+            <dd className="mt-1 font-mono text-base font-semibold text-ink tabular-nums">
+              {PUBLIC_PROFILE.gpa[typedLocale]}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-light">
               {dict.recruiterPage.englishLabel}
             </dt>
             <dd className="mt-1 text-base font-semibold text-ink">
+              {PUBLIC_PROFILE.nativeLanguage[typedLocale]} ·{" "}
+              {typedLocale === "tr" ? "İngilizce" : "English"}:{" "}
               {PUBLIC_PROFILE.englishProficiency.note[typedLocale]}
             </dd>
           </div>
@@ -82,6 +108,15 @@ export default async function RecruiterPage({
             </dt>
             <dd className="mt-1 text-sm font-medium text-ink">
               {PUBLIC_PROFILE.technicalFoundations.join(", ")}
+            </dd>
+          </div>
+          <div className="sm:col-span-2 lg:col-span-2">
+            <dt className="text-xs font-medium text-slate-light">
+              {dict.recruiterPage.trainingLabel}
+            </dt>
+            <dd className="mt-1 text-sm font-medium text-ink">
+              {PUBLIC_PROFILE.additionalTraining[0].title[typedLocale]} (
+              {PUBLIC_PROFILE.additionalTraining[0].status[typedLocale]})
             </dd>
           </div>
           <div>
@@ -145,11 +180,36 @@ export default async function RecruiterPage({
             {dict.recruiterPage.linksHeading}
           </h2>
           <div className="flex flex-wrap gap-3">
+            <Link
+              href={localePath(typedLocale, "/resume")}
+              data-testid="recruiter-view-resume"
+              className="inline-flex min-h-[42px] items-center gap-2 bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            >
+              <span>{dict.recruiterPage.viewResumeButton}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <a
+              href={pdfUrl}
+              download={downloadFilename}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{dict.recruiterPage.downloadCvButton}</span>
+            </a>
+            {PUBLIC_PROFILE.publicEmail ? (
+              <a
+                href={`mailto:${PUBLIC_PROFILE.publicEmail}`}
+                className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>{PUBLIC_PROFILE.publicEmail}</span>
+              </a>
+            ) : null}
             <a
               href={PUBLIC_PROFILE.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 text-sm font-semibold text-paper"
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
               <span>GitHub ({PUBLIC_PROFILE.githubUsername})</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -158,22 +218,21 @@ export default async function RecruiterPage({
               href={PUBLIC_PROFILE.linkedin.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink"
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
               <span>LinkedIn</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link
               href={localePath(typedLocale, "/assistant")}
-              className="inline-flex items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink"
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
               <span>{dict.nav.assistant}</span>
             </Link>
           </div>
-          <div className="space-y-1 pt-2 text-xs text-slate-light">
-            <p>{dict.recruiterPage.resumePending}</p>
-            <p>{dict.recruiterPage.emailPending}</p>
-          </div>
+          <p className="pt-1 text-xs text-slate-light">
+            {dict.recruiterPage.resumePending}
+          </p>
         </section>
       </div>
     </div>

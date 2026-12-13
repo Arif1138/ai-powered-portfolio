@@ -26,6 +26,14 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Allow same-origin iframe PDF preview on /resume and /tr/resume only
+        source: "/resume/:file*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
     ];
   },
 };

@@ -120,6 +120,7 @@ export interface Dictionary {
       lead: string;
       openRecruiterView: string;
       openResume: string;
+      downloadCv: string;
       openGithub: string;
       summaryItems: {
         label: string;
@@ -133,6 +134,7 @@ export interface Dictionary {
       githubLabel: string;
       linkedinLabel: string;
       linkedinUnverifiedNote: string;
+      downloadCvLabel: string;
       openContactPage: string;
       equilibriumCaption: string;
     };
@@ -141,6 +143,8 @@ export interface Dictionary {
     title: string;
     intro: string;
     educationHeading: string;
+    gpaLabel: string;
+    trainingHeading: string;
     focusHeading: string;
     languagesHeading: string;
     englishLabel: string;
@@ -227,15 +231,20 @@ export interface Dictionary {
     title: string;
     subtitle: string;
     printButton: string;
+    viewResumeButton: string;
+    downloadCvButton: string;
     educationLabel: string;
+    gpaLabel: string;
     englishLabel: string;
     availabilityLabel: string;
     availabilityValue: string;
     languagesLabel: string;
     foundationsLabel: string;
     interestsLabel: string;
+    trainingLabel: string;
     featuredProjectsHeading: string;
     linksHeading: string;
+    emailLabel: string;
     resumePending: string;
     emailPending: string;
   };
@@ -245,8 +254,16 @@ export interface Dictionary {
     pdfStatusTitle: string;
     pdfStatusPending: string;
     pdfDownloadLabel: string;
+    pdfOpenNewTabLabel: string;
+    pdfAlternateLocaleLabel: string;
+    pdfViewerTitle: string;
+    pdfMobileHint: string;
     educationHeading: string;
+    gpaLabel: string;
+    trainingHeading: string;
     skillsHeading: string;
+    languagesLabel: string;
+    contactHeading: string;
     selectedEvidenceHeading: string;
     openRecruiterView: string;
   };
@@ -262,6 +279,7 @@ export interface Dictionary {
     messageLabel: string;
     submitLabel: string;
     emailPendingLabel: string;
+    downloadCvLabel: string;
   };
   privacyPage: {
     title: string;
