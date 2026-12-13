@@ -61,8 +61,9 @@ export const ContactRequestSchema = z
 
 export type ValidatedContactInput = z.infer<typeof ContactRequestSchema>;
 
-const BARE_EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
-const DISPLAY_EMAIL_RE = /^[^<>\r\n]+<\s*([^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+)\s*>$/;
+const BARE_EMAIL_RE = /^[^\s@,;<>'"\\]+@[^\s@,;<>'"\\]+\.[^\s@,;<>'"\\]+$/;
+const DISPLAY_EMAIL_RE = /^[^<>\r\n]+<\s*([^\s@,;<>'"\\]+@[^\s@,;<>'"\\]+\.[^\s@,;<>'"\\]+)\s*>$/;
+const RESEND_API_KEY_RE = /^re_[A-Za-z0-9_-]{4,250}$/;
 
 export interface ContactEmailConfig {
   apiKey: string;
@@ -71,17 +72,34 @@ export interface ContactEmailConfig {
   usingResendSandbox: boolean;
 }
 
+export function normalizeEnvValue(raw: string | undefined): string {
+  if (!raw) return "";
+  let value = raw.trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
+    (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+export function isValidResendApiKey(value: string): boolean {
+  const clean = normalizeEnvValue(value);
+  return !HEADER_INJECTION_RE.test(clean) && RESEND_API_KEY_RE.test(clean);
+}
+
 function sanitizeSingleLineHeader(value: string): string {
   return value.replace(/[\r\n\u0000-\u001F\u007F]+/g, " ").trim();
 }
 
 export function isValidSingleEmailAddress(value: string): boolean {
-  const clean = value.trim();
+  const clean = normalizeEnvValue(value);
   return !HEADER_INJECTION_RE.test(clean) && BARE_EMAIL_RE.test(clean);
 }
 
 export function isValidSenderAddress(value: string): boolean {
-  const clean = value.trim();
+  const clean = normalizeEnvValue(value);
   if (!clean || HEADER_INJECTION_RE.test(clean)) return false;
   if (BARE_EMAIL_RE.test(clean)) return true;
   const match = clean.match(DISPLAY_EMAIL_RE);
@@ -89,14 +107,18 @@ export function isValidSenderAddress(value: string): boolean {
 }
 
 export function getContactEmailConfig(): ContactEmailConfig | null {
-  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
-  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() ?? "";
-  const fromEmail = process.env.CONTACT_FROM_EMAIL?.trim() ?? "";
+  const apiKey = normalizeEnvValue(process.env.RESEND_API_KEY);
+  const toEmail = normalizeEnvValue(process.env.CONTACT_TO_EMAIL);
+  const fromEmail = normalizeEnvValue(process.env.CONTACT_FROM_EMAIL);
 
   if (!apiKey || !toEmail || !fromEmail) {
     return null;
   }
-  if (!isValidSingleEmailAddress(toEmail) || !isValidSenderAddress(fromEmail)) {
+  if (
+    !isValidResendApiKey(apiKey) ||
+    !isValidSingleEmailAddress(toEmail) ||
+    !isValidSenderAddress(fromEmail)
+  ) {
     return null;
   }
 
@@ -106,6 +128,76 @@ export function getContactEmailConfig(): ContactEmailConfig | null {
     fromEmail,
     usingResendSandbox: fromEmail.toLowerCase().includes("onboarding@resend.dev"),
   };
+}
+
+const ALLOWED_RESEND_ERROR_TYPES: ReadonlySet<string> = new Set([
+  "validation_error",
+  "missing_required_field",
+  "invalid_idempotency_key",
+  "invalid_idempotent_request",
+  "concurrent_idempotent_requests",
+  "invalid_access",
+  "invalid_parameter",
+  "invalid_region",
+  "rate_limit_exceeded",
+  "missing_api_key",
+  "invalid_api_key",
+  "invalid_from_address",
+  "not_found",
+  "method_not_allowed",
+  "application_error",
+  "internal_server_error",
+  "daily_quota_exceeded",
+  "monthly_quota_exceeded",
+  "restricted_api_key",
+  "security_error",
+]);
+
+export interface SafeResendErrorDiagnostic {
+  status: number;
+  errorType: string;
+}
+
+export function extractSafeResendErrorDiagnostic(
+  status: number,
+  rawBody: string
+): SafeResendErrorDiagnostic {
+  let rawName = "";
+
+  try {
+    const parsed = JSON.parse(rawBody) as {
+      name?: unknown;
+    };
+    if (typeof parsed.name === "string") {
+      rawName = parsed.name.trim().toLowerCase();
+    }
+  } catch {
+    rawName = "";
+  }
+
+  const errorType = ALLOWED_RESEND_ERROR_TYPES.has(rawName)
+    ? rawName
+    : "unknown_error";
+
+  return {
+    status,
+    errorType,
+  };
+}
+
+export function extractSafeResendEmailId(rawBody: string): string | null {
+  try {
+    const parsed = JSON.parse(rawBody) as { id?: unknown };
+    if (typeof parsed.id === "string") {
+      const clean = parsed.id.trim();
+      if (/^[A-Za-z0-9_-]{8,128}$/.test(clean)) {
+        return clean;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export function isContactServiceConfigured(): boolean {

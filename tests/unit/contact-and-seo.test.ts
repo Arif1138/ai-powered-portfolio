@@ -9,6 +9,8 @@ import {
   buildContactEmailPayload,
   ContactRequestSchema,
   escapeHtml,
+  extractSafeResendErrorDiagnostic,
+  getContactEmailConfig,
   resetContactDeduplicationForTests,
 } from "@/lib/security/contact-guard";
 import {
@@ -183,6 +185,7 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     for (const key of ENV_KEYS) {
       const prev = savedEnv[key];
@@ -217,7 +220,7 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
 
     const res = await contactPost(req);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({ ok: true, emailId: "email_test_123" });
 
     // Exactly ONE email call (never auto-replying to visitor) + Idempotency-Key header set
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -478,6 +481,145 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     expect(((await unconfRes.json()) as { code: string }).code).toBe(
       "CONTACT_NOT_CONFIGURED"
     );
+  });
+
+  it("strips accidental surrounding quotes/whitespace from env vars and rejects malformed RESEND_API_KEY values", async () => {
+    process.env.RESEND_API_KEY = '  "re_test_dummy_key"  ';
+    process.env.CONTACT_FROM_EMAIL = ' "onboarding@resend.dev" ';
+    process.env.CONTACT_TO_EMAIL = " 'ariferdemtasgin@gmail.com' ";
+
+    const normalized = getContactEmailConfig();
+    expect(normalized).toEqual({
+      apiKey: "re_test_dummy_key",
+      fromEmail: "onboarding@resend.dev",
+      toEmail: "ariferdemtasgin@gmail.com",
+      usingResendSandbox: true,
+    });
+
+    const sentHeaders: HeadersInit[] = [];
+    const sentPayloads: Record<string, unknown>[] = [];
+    const fetchMock = vi.fn(async (_url: string | URL, init?: RequestInit) => {
+      sentHeaders.push(init?.headers ?? {});
+      sentPayloads.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+      return new Response(JSON.stringify({ id: "email_norm_ok" }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const res = await contactPost(
+      makeContactReq({
+        locale: "en",
+        fullName: "Alan Turing",
+        email: "alan@example.com",
+        subject: "internship",
+        message: "Testing normalized Resend header and sender formatting.",
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const hdr = sentHeaders[0] as Record<string, string>;
+    expect(hdr.Authorization).toBe("Bearer re_test_dummy_key");
+    expect(hdr["User-Agent"]).toBe("beyond-the-code-portfolio/1.0");
+    expect(hdr["Content-Type"]).toBe("application/json");
+    expect(hdr["Idempotency-Key"]).toMatch(/^contact-[a-f0-9]{32}-\d+$/);
+    expect(sentPayloads[0]?.from).toBe("onboarding@resend.dev");
+    expect(sentPayloads[0]?.to).toEqual(["ariferdemtasgin@gmail.com"]);
+
+    // Malformed keys must fail cleanly as unconfigured (503) rather than hitting Resend with 400
+    for (const badKey of [
+      "Bearer re_test_dummy_key",
+      "RESEND_API_KEY=re_test_dummy_key",
+      "re_bad key",
+      "not_a_resend_key",
+    ]) {
+      process.env.RESEND_API_KEY = badKey;
+      expect(getContactEmailConfig()).toBeNull();
+      const badRes = await contactPost(
+        makeContactReq({
+          locale: "en",
+          fullName: "Alan Turing",
+          email: "alan@example.com",
+          subject: "job",
+          message: `Checking bad key format handling for ${badKey}.`,
+        })
+      );
+      expect(badRes.status).toBe(503);
+      expect(((await badRes.json()) as { code: string }).code).toBe(
+        "CONTACT_NOT_CONFIGURED"
+      );
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs only status and allowlisted errorType on HTTP 400 without raw provider bodies, secrets, or visitor PII", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const rawLeakyMessage =
+      "RAW_PROVIDER_TEXT API key is invalid for test@example.com re_secret_999 Bearer tok_abc";
+    const fetch400 = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            statusCode: 400,
+            name: "validation_error",
+            message: rawLeakyMessage,
+          }),
+          { status: 400, headers: { "content-type": "application/json" } }
+        )
+    );
+    vi.stubGlobal("fetch", fetch400);
+
+    const secretMessage = "Private recruiter inquiry content that must never be logged.";
+    const res = await contactPost(
+      makeContactReq({
+        locale: "tr",
+        fullName: "Gizem Kaya",
+        email: "gizem.private@example.com",
+        subject: "collaboration",
+        message: secretMessage,
+      })
+    );
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as {
+      code: string;
+      errorType: string;
+      message: string;
+    };
+    expect(body.code).toBe("DELIVERY_FAILED");
+    expect(body.errorType).toBe("validation_error");
+    expect(JSON.stringify(body)).not.toContain("RAW_PROVIDER_TEXT");
+
+    const contactWarnCall = warnSpy.mock.calls.find(
+      (args) => typeof args[0] === "string" && args[0].includes("[contact]")
+    );
+    expect(contactWarnCall).toBeDefined();
+    const logLine = String(contactWarnCall?.[0] ?? "");
+    expect(logLine).toContain("status=400");
+    expect(logLine).toContain("errorType=validation_error");
+    expect(logLine).not.toContain("RAW_PROVIDER_TEXT");
+    expect(logLine).not.toContain("test@example.com");
+    expect(logLine).not.toContain("re_secret_999");
+    expect(logLine).not.toContain("re_test_dummy_key");
+    expect(logLine).not.toContain("gizem.private@example.com");
+    expect(logLine).not.toContain(secretMessage);
+
+    expect(
+      extractSafeResendErrorDiagnostic(
+        400,
+        '{"name":"invalid_idempotency_key","message":"Idempotency key invalid"}'
+      )
+    ).toEqual({
+      status: 400,
+      errorType: "invalid_idempotency_key",
+    });
+
+    expect(
+      extractSafeResendErrorDiagnostic(
+        400,
+        '{"name":"custom_leaky_error","message":"Leaky raw details"}'
+      )
+    ).toEqual({
+      status: 400,
+      errorType: "unknown_error",
+    });
   });
 
   it("never exposes contact messages in RAG corpus and keeps complete EN/TR sitemap & robots", () => {

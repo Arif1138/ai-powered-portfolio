@@ -10,6 +10,7 @@ export async function GET() {
 
   return NextResponse.json({
     ok: true,
+    commitSha: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
     ai,
     distributedRateLimitConfigured: ai.supabaseConfigured,
     contactConfigured: Boolean(contactConfig),

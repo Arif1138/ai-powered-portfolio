@@ -5,6 +5,8 @@ import {
   buildContactEmailPayload,
   computeSubmissionFingerprint,
   ContactRequestSchema,
+  extractSafeResendEmailId,
+  extractSafeResendErrorDiagnostic,
   getContactEmailConfig,
   isContactServiceConfigured,
   localizeContactError,
@@ -140,12 +142,14 @@ export async function POST(request: NextRequest) {
 
   const payload = buildContactEmailPayload(parsed.data, config);
 
+  let emailId: string | null = null;
   try {
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json",
+        "User-Agent": "beyond-the-code-portfolio/1.0",
         "Idempotency-Key": dedup.idempotencyKey,
       },
       signal: AbortSignal.timeout(10000),
@@ -153,22 +157,32 @@ export async function POST(request: NextRequest) {
     });
 
     if (!resendResponse.ok) {
+      const errorBody = await resendResponse.text().catch(() => "");
+      const diag = extractSafeResendErrorDiagnostic(
+        resendResponse.status,
+        errorBody
+      );
       console.warn(
-        `[contact] Resend provider rejected delivery (status=${resendResponse.status}).`
+        `[contact] Resend provider rejected delivery (status=${diag.status}, errorType=${diag.errorType}).`
       );
       return NextResponse.json(
         {
           code: "DELIVERY_FAILED",
+          errorType: diag.errorType,
           message: localizeContactError(locale, "DELIVERY_FAILED"),
         },
         { status: 502 }
       );
     }
+
+    const okBody = await resendResponse.text().catch(() => "");
+    emailId = extractSafeResendEmailId(okBody);
   } catch {
     console.warn("[contact] Resend delivery request failed or timed out.");
     return NextResponse.json(
       {
         code: "DELIVERY_FAILED",
+        errorType: "network_or_timeout",
         message: localizeContactError(locale, "DELIVERY_FAILED"),
       },
       { status: 502 }
@@ -176,5 +190,5 @@ export async function POST(request: NextRequest) {
   }
 
   recordContactSubmission(fingerprint);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json(emailId ? { ok: true, emailId } : { ok: true });
 }
