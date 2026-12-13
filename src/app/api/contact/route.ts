@@ -7,11 +7,13 @@ import {
   ContactRequestSchema,
   getContactEmailConfig,
   isContactServiceConfigured,
-  isDuplicateContactSubmission,
   localizeContactError,
   recordContactSubmission,
 } from "@/lib/security/contact-guard";
-import { checkDistributedContactRateLimit } from "@/lib/security/rate-limit";
+import {
+  checkDistributedContactDuplicate,
+  checkDistributedContactRateLimit,
+} from "@/lib/security/rate-limit";
 
 export { isContactServiceConfigured };
 
@@ -74,7 +76,23 @@ export async function POST(request: NextRequest) {
 
   const clientIp = extractClientIp(request.headers);
   const fingerprint = computeSubmissionFingerprint(clientIp, parsed.data);
-  if (isDuplicateContactSubmission(fingerprint)) {
+
+  // Distributed cross-instance duplicate check (backed by Supabase + Resend Idempotency-Key)
+  const dedup = await checkDistributedContactDuplicate({ fingerprint });
+  if (dedup.unavailable) {
+    return NextResponse.json(
+      {
+        code: "QUOTA_SERVICE_UNAVAILABLE",
+        reason: "quota-backend-unavailable",
+        message: localizeContactError(locale, "QUOTA_SERVICE_UNAVAILABLE"),
+      },
+      {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      }
+    );
+  }
+  if (dedup.duplicate) {
     return NextResponse.json(
       {
         code: "DUPLICATE_SUBMISSION",
@@ -122,23 +140,21 @@ export async function POST(request: NextRequest) {
 
   const payload = buildContactEmailPayload(parsed.data, config);
 
-  let resendStatus = 0;
   try {
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json",
+        "Idempotency-Key": dedup.idempotencyKey,
       },
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify(payload),
     });
-    resendStatus = resendResponse.status;
 
     if (!resendResponse.ok) {
-      // Log only status code — never log API keys, visitor emails, or message body
       console.warn(
-        `[contact] Resend provider rejected delivery (status=${resendStatus}).`
+        `[contact] Resend provider rejected delivery (status=${resendResponse.status}).`
       );
       return NextResponse.json(
         {

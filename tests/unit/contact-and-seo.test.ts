@@ -20,6 +20,7 @@ import {
 const mockRpcState = {
   mode: "ok" as "ok" | "missing-003" | "rpc-error",
   hourlyCounts: new Map<string, number>(),
+  dedupKeys: new Set<string>(),
   dailyCount: 0,
 };
 
@@ -28,6 +29,37 @@ vi.mock("@supabase/supabase-js", () => ({
     rpc: vi.fn(async (fnName: string, args: Record<string, unknown>) => {
       if (mockRpcState.mode === "rpc-error") {
         return { data: null, error: { message: "connection refused" } };
+      }
+
+      if (args.p_scope === "contact-dedup") {
+        const key = `${String(args.p_client_hash)}:${String(args.p_now)}`;
+        if (mockRpcState.dedupKeys.has(key)) {
+          return {
+            data: [
+              {
+                allowed: false,
+                reason: "per-minute-limit",
+                retry_after_seconds: 300,
+                remaining_per_minute: 0,
+                remaining_daily: 5000,
+              },
+            ],
+            error: null,
+          };
+        }
+        mockRpcState.dedupKeys.add(key);
+        return {
+          data: [
+            {
+              allowed: true,
+              reason: null,
+              retry_after_seconds: null,
+              remaining_per_minute: 0,
+              remaining_daily: 4999,
+            },
+          ],
+          error: null,
+        };
       }
 
       if (fnName === "consume_contact_rate_limit" && mockRpcState.mode === "missing-003") {
@@ -143,6 +175,7 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
 
     mockRpcState.mode = "ok";
     mockRpcState.hourlyCounts.clear();
+    mockRpcState.dedupKeys.clear();
     mockRpcState.dailyCount = 0;
 
     resetRateLimitsForTests();
@@ -158,10 +191,12 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     }
   });
 
-  it("delivers valid EN/TR submissions strictly to owner email using Reply-To and HTML escaping", async () => {
+  it("delivers valid EN/TR submissions strictly to owner email using Reply-To, Idempotency-Key, and HTML escaping", async () => {
     const sentPayloads: Record<string, unknown>[] = [];
+    const sentHeaders: HeadersInit[] = [];
     const fetchMock = vi.fn(async (_url: string | URL, init?: RequestInit) => {
       sentPayloads.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+      sentHeaders.push(init?.headers ?? {});
       return new Response(JSON.stringify({ id: "email_test_123" }), { status: 200 });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -184,8 +219,10 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
 
-    // Exactly ONE email call (never auto-replying to visitor)
+    // Exactly ONE email call (never auto-replying to visitor) + Idempotency-Key header set
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    const hdr = sentHeaders[0] as Record<string, string>;
+    expect(hdr["Idempotency-Key"]).toMatch(/^contact-[a-f0-9]{32}-\d+$/);
     const payload = sentPayloads[0]!;
     expect(payload.from).toBe("onboarding@resend.dev");
     expect(payload.to).toEqual(["ariferdemtasgin@gmail.com"]);
@@ -263,7 +300,7 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     expect(formatted.subject).toContain("Proje İş Birliği — Test User");
   });
 
-  it("silently drops honeypot spam and blocks duplicate re-submissions", async () => {
+  it("silently drops honeypot spam and blocks duplicate re-submissions even across cold serverless instances", async () => {
     const fetchMock = vi.fn(
       async () => new Response(JSON.stringify({ id: "email_ok" }), { status: 200 })
     );
@@ -283,7 +320,7 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     expect(botRes.status).toBe(200);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // Legitimate submit followed by immediate duplicate
+    // Legitimate submit on instance A
     const legitimateBody = {
       locale: "tr",
       fullName: "Ahmet Demir",
@@ -295,9 +332,13 @@ describe("Contact Form Security, Rate Limiting & Resend Integration", () => {
     expect(first.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const dup = await contactPost(makeContactReq(legitimateBody, "198.51.100.5"));
-    expect(dup.status).toBe(409);
-    const dupBody = (await dup.json()) as { code: string };
+    // Simulate a separate cold Vercel serverless instance (local Map empty)
+    resetContactDeduplicationForTests();
+    const coldInstanceDup = await contactPost(
+      makeContactReq(legitimateBody, "198.51.100.5")
+    );
+    expect(coldInstanceDup.status).toBe(409);
+    const dupBody = (await coldInstanceDup.json()) as { code: string };
     expect(dupBody.code).toBe("DUPLICATE_SUBMISSION");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
-import { isContactServiceConfigured } from "@/app/api/contact/route";
+import { getContactEmailConfig } from "@/lib/security/contact-guard";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PUBLIC_PROFILE, getResumePdfUrl } from "@/config/profile";
 import { getDictionary, type Locale } from "@/lib/i18n";
@@ -25,7 +25,7 @@ export default async function ContactPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
-  const contactConfigured = isContactServiceConfigured();
+  const contactConfig = getContactEmailConfig();
   const pdfUrl = getResumePdfUrl(typedLocale);
   const downloadFilename =
     typedLocale === "tr"
@@ -106,7 +106,8 @@ export default async function ContactPage({
             <ContactForm
               locale={typedLocale}
               dict={dict}
-              isConfigured={contactConfigured}
+              isConfigured={Boolean(contactConfig)}
+              isSandboxSender={Boolean(contactConfig?.usingResendSandbox)}
             />
           </section>
         </div>

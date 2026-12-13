@@ -385,6 +385,8 @@ export const trDictionary: Dictionary = {
     privacyNoticeTitle: "Gizlilik Bildirimi",
     privacyNoticeBody:
       "İletiler yalnızca e-posta adresiniz Reply-To olacak şekilde Resend aracılığıyla Arif'in gelen kutusuna iletilir. Form içerikleri herkese açık veritabanında saklanmaz, ziyaretçiye otomatik yanıt gönderilmez ve Ask Arif AI bilgi tabanına eklenmez.",
+    sandboxNotice:
+      "Gönderim modu: test amaçlı onboarding@resend.dev adresi etkindir (özel alan adı doğrulanana kadar yalnızca Arif'in doğrulanmış Resend hesap e-postasına teslimat yapabilen test yapılandırmasıdır).",
     directEmailFallbackLabel: "Doğrudan e-posta alternatifi",
     emailPendingLabel: "Doğrudan e-posta: ariferdemtasgin@gmail.com",
     downloadCvLabel: "CV İndir (TR PDF)",
@@ -404,6 +406,10 @@ export const trDictionary: Dictionary = {
       {
         heading: "3. Güvenilmeyen Girdi Sınırı",
         body: "Tüm ziyaretçi istemleri ve GitHub depolarından çekilen metinler güvenilmeyen veri olarak işlenir. Asistan kod çalıştıramaz, kabuk komutlarına veya özel dosyalara erişemez.",
+      },
+      {
+        heading: "4. Resend Üzerinden İletişim Formu Teslimatı",
+        body: "İletişim formu ile gönderilen ad soyad, e-posta, isteğe bağlı şirket, konu ve mesaj bilgileri Resend e-posta API'si üzerinden yalnızca e-posta adresiniz Reply-To olacak şekilde doğrudan Arif'in gelen kutusuna iletilir. Mesajlar veritabanında tutulmaz, Ask Arif AI RAG bilgi tabanına eklenmez ve ziyaretçiye otomatik onay e-postası gönderilmez. Saatlik/günlük hız sınırları ve yinelenen gönderim koruması için Supabase'de yalnızca kısaltılmış SHA-256 özetleri geçici olarak tutulur.",
       },
     ],
   },

@@ -35,7 +35,8 @@ describe("ContactForm Bilingual UI & Interaction States", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<ContactForm locale="tr" dict={dict} isConfigured />);
+    render(<ContactForm locale="tr" dict={dict} isConfigured isSandboxSender />);
+    expect(screen.getByRole("note")).toHaveTextContent("onboarding@resend.dev");
 
     const nameInput = screen.getByLabelText(dict.contactPage.nameLabel);
     const emailInput = screen.getByLabelText(dict.contactPage.emailLabel);

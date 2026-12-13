@@ -5,6 +5,7 @@ import {
   getSupabaseUrl,
   isSupabaseConfigured,
 } from "../ai/providers";
+import { isDuplicateContactSubmission } from "./contact-guard";
 
 interface SlidingWindowEntry {
   timestamps: number[];
@@ -425,6 +426,95 @@ export async function checkDistributedContactRateLimit(params: {
   return {
     ...localDecision,
     backend: "memory-fallback",
+  };
+}
+
+export interface DistributedDuplicateDecision {
+  duplicate: boolean;
+  unavailable?: boolean;
+  idempotencyKey: string;
+  backend: "memory-cache" | "supabase-atomic" | "fail-closed";
+}
+
+const CONTACT_DEDUP_WINDOW_MS = 5 * 60 * 1000;
+
+/**
+ * Enforces cross-instance distributed duplicate suppression across Vercel
+ * serverless instances using Supabase's atomic counter RPC and generates
+ * a deterministic Resend Idempotency-Key for the 5-minute window.
+ */
+export async function checkDistributedContactDuplicate(params: {
+  fingerprint: string;
+  nowMs?: number;
+  failClosed?: boolean;
+}): Promise<DistributedDuplicateDecision> {
+  const nowMs = params.nowMs ?? Date.now();
+  const failClosed = params.failClosed ?? true;
+  const windowIndex = Math.floor(nowMs / CONTACT_DEDUP_WINDOW_MS);
+  const windowStartIso = new Date(windowIndex * CONTACT_DEDUP_WINDOW_MS).toISOString();
+  const idempotencyKey = `contact-${params.fingerprint}-${windowIndex}`;
+
+  if (isDuplicateContactSubmission(params.fingerprint, nowMs)) {
+    return {
+      duplicate: true,
+      idempotencyKey,
+      backend: "memory-cache",
+    };
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabaseUrl = getSupabaseUrl();
+      const supabaseKey = getSupabaseServerKey();
+      if (supabaseUrl && supabaseKey) {
+        const supabase = createClient(supabaseUrl, supabaseKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { data, error } = await supabase.rpc("consume_api_rate_limit", {
+          p_scope: "contact-dedup",
+          p_client_hash: params.fingerprint,
+          p_per_minute_limit: 1,
+          p_daily_quota: 5000,
+          p_now: windowStartIso,
+        });
+
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!error && row && typeof row.allowed === "boolean") {
+          return {
+            duplicate: !row.allowed,
+            idempotencyKey,
+            backend: "supabase-atomic",
+          };
+        }
+
+        if (error) {
+          console.warn(
+            "[contact-dedup] Supabase atomic dedup RPC unavailable:",
+            error.message
+          );
+        }
+      }
+    } catch (error) {
+      console.warn(
+        "[contact-dedup] Distributed dedup check failed:",
+        error instanceof Error ? error.message : "unknown error"
+      );
+    }
+  }
+
+  if (failClosed) {
+    return {
+      duplicate: false,
+      unavailable: true,
+      idempotencyKey,
+      backend: "fail-closed",
+    };
+  }
+
+  return {
+    duplicate: false,
+    idempotencyKey,
+    backend: "memory-cache",
   };
 }
 

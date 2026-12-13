@@ -298,6 +298,7 @@ export interface Dictionary {
     validationErrorMessage: string;
     privacyNoticeTitle: string;
     privacyNoticeBody: string;
+    sandboxNotice: string;
     directEmailFallbackLabel: string;
     emailPendingLabel: string;
     downloadCvLabel: string;

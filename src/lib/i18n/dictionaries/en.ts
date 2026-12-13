@@ -385,6 +385,8 @@ export const enDictionary: Dictionary = {
     privacyNoticeTitle: "Privacy Notice",
     privacyNoticeBody:
       "Messages are forwarded solely to Arif's inbox via Resend with your email as Reply-To. Submissions are never stored in a public database, never trigger automated visitor emails, and are never indexed into Ask Arif AI.",
+    sandboxNotice:
+      "Delivery mode: using Resend's onboarding@resend.dev test sender (delivers exclusively to Arif's verified account inbox until a custom domain is verified for unrestricted production sending).",
     directEmailFallbackLabel: "Direct email fallback",
     emailPendingLabel: "Direct email: ariferdemtasgin@gmail.com",
     downloadCvLabel: "Download CV (EN PDF)",
@@ -404,6 +406,10 @@ export const enDictionary: Dictionary = {
       {
         heading: "3. Untrusted Input Boundaries",
         body: "All visitor prompts and retrieved GitHub repository contents are treated as untrusted data. The assistant cannot execute code, run shell commands, or access private files.",
+      },
+      {
+        heading: "4. Contact Form Email Delivery via Resend",
+        body: "Contact form messages (name, email, optional company, subject, and message) are transmitted via Resend's email API directly to Arif's inbox with your email set strictly as Reply-To. Messages are not saved in a database, are not added to Ask Arif AI's RAG corpus, and never trigger automated confirmation emails. Only truncated SHA-256 hashes are stored temporarily in Supabase to enforce hourly/daily rate limits and prevent duplicate submissions.",
       },
     ],
   },

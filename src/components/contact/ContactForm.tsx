@@ -14,11 +14,17 @@ interface ContactFormProps {
   locale: Locale;
   dict: Dictionary;
   isConfigured: boolean;
+  isSandboxSender?: boolean;
 }
 
 const BASIC_EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
-export function ContactForm({ locale, dict, isConfigured }: ContactFormProps) {
+export function ContactForm({
+  locale,
+  dict,
+  isConfigured,
+  isSandboxSender = false,
+}: ContactFormProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -118,6 +124,13 @@ export function ContactForm({ locale, dict, isConfigured }: ContactFormProps) {
           <p className="mt-1 text-silver">
             {dict.contactPage.formDisabledBody}
           </p>
+        </div>
+      ) : isSandboxSender ? (
+        <div
+          role="note"
+          className="border-l-2 border-periwinkle/45 bg-obsidian/60 p-3.5 text-xs leading-relaxed text-silver"
+        >
+          {dict.contactPage.sandboxNotice}
         </div>
       ) : null}
 
