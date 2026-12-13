@@ -13,6 +13,40 @@ import {
   planIncrementalIngestion,
 } from "../src/lib/rag/documents";
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function generateEmbeddingWithRetry(
+  text: string,
+  maxAttempts = 3
+): Promise<number[] | null> {
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const embedding = await generateEmbedding(text);
+      if (embedding && embedding.length > 0) {
+        return embedding;
+      }
+      lastError = new Error("Empty embedding returned");
+    } catch (error) {
+      lastError = error;
+    }
+
+    if (attempt < maxAttempts) {
+      const delayMs = 1000 * attempt;
+      console.warn(
+        `[ingest-knowledge] Embedding attempt ${attempt}/${maxAttempts} failed; retrying in ${delayMs}ms...`
+      );
+      await sleep(delayMs);
+    }
+  }
+  if (lastError) {
+    throw lastError;
+  }
+  return null;
+}
+
 function loadLocalEnv() {
   const envLocalPath = path.resolve(process.cwd(), ".env.local");
   if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
@@ -131,7 +165,7 @@ async function main() {
 
     const rowsToInsert = [];
     for (const chunk of chunks) {
-      const embedding = await generateEmbedding(chunk.content);
+      const embedding = await generateEmbeddingWithRetry(chunk.content);
       if (!embedding) {
         throw new Error(`Embedding generation failed for ${doc.sourceKey}`);
       }
@@ -153,7 +187,7 @@ async function main() {
   }
 
   console.log(
-    `[ingest-knowledge] Complete: reindexed=${reindexedCount}, unchanged=${skippedCount}, pruned=${staleKeys.length}.`
+    `[ingest-knowledge] Complete: totalDocs=${docs.length}, reindexed=${reindexedCount}, unchanged=${skippedCount}, pruned=${staleKeys.length}.`
   );
 }
 

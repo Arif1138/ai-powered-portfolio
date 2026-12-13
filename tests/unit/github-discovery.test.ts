@@ -539,4 +539,53 @@ describe("Change Detection, Unified Catalog & Incremental RAG Updates", () => {
     expect(secondSync.changed).toBe(false);
     expect(secondSync.bundle.syncedAt).toBe(firstSync.bundle.syncedAt);
   });
+
+  it("preserves previously discovered and curated projects when GitHub API is temporarily unavailable (503/403)", async () => {
+    const baseSnapshot = getVerifiedGitHubSnapshot();
+    const meta = makeMeta();
+    const snap = makeSnapshot();
+    const discoveredProject = buildDiscoveredProjectConfig({
+      slug: "edgevisionlab",
+      meta,
+      snapshot: snap,
+    });
+
+    const bundleWithExistingDiscovery: GitHubSnapshotBundle = {
+      ...baseSnapshot,
+      repos: {
+        ...baseSnapshot.repos,
+        edgevisionlab: snap,
+      },
+      discovery: {
+        owner: "Arif1138",
+        status: "ok",
+        discoveredProjects: [
+          ...(baseSnapshot.discovery?.discoveredProjects ?? []),
+          discoveredProject,
+        ],
+        excludedRepos: baseSnapshot.discovery?.excludedRepos ?? [],
+        changes: {
+          added: ["Arif1138/EdgeVisionLab"],
+          updated: [],
+          renamed: [],
+          deleted: [],
+        },
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("Service Unavailable", { status: 503 }))
+    );
+
+    const fallbackSync = await syncGitHubPortfolio(bundleWithExistingDiscovery);
+    expect(fallbackSync.changed).toBe(false);
+    expect(fallbackSync.bundle.discovery?.discoveredProjects.map((p) => p.slug)).toContain(
+      "edgevisionlab"
+    );
+    expect(fallbackSync.bundle.repos["edgevisionlab"]).toBeDefined();
+    expect(Object.keys(fallbackSync.bundle.repos).length).toBeGreaterThanOrEqual(
+      Object.keys(bundleWithExistingDiscovery.repos).length
+    );
+  });
 });

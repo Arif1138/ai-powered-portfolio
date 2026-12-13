@@ -71,8 +71,8 @@ Copy `.env.example` to `.env.local` locally or configure the same keys in **Verc
 - Discovers public repositories under `Arif1138` plus any collaborative external repositories listed in `PROJECT_DISCOVERY_CONFIG.manualIncludeRepos` (`src/config/projects-allowlist.ts`).
 - Excludes private repos, forks, empty repos (`size === 0` or empty tree), compiled-only repos (e.g., `.class`-only artifacts), and entries in `PROJECT_DISCOVERY_CONFIG.manualExcludeRepos`.
 - Detects newly added, updated, renamed (by stable numeric `repoId`), and deleted repositories without creating no-op commits when snapshot content is unchanged.
-- Runs `npm run ingest:knowledge` incrementally whenever snapshot content changes (or `force_rag_ingest: true`), re-embedding only modified documents by SHA-256 hash and pruning stale/deleted keys from Supabase.
-- Commits `src/data/snapshots/github-snapshot.json` only when changed, which automatically triggers a Vercel production deployment.
+- Runs `npm run ingest:knowledge` incrementally on **every run** (even if the snapshot file did not change on that run), ensuring any previously interrupted or failed RAG sync recovers automatically while issuing **zero embedding API calls** whenever Supabase SHA-256 `content_hash` values already match, and pruning stale/deleted keys from Supabase.
+- Commits `src/data/snapshots/github-snapshot.json` only when changed (under least-privilege `permissions: contents: write`), which triggers Vercel's Git integration, and optionally invokes `VERCEL_DEPLOY_HOOK_URL` (free on Vercel Hobby) so bot-authored commits reliably deploy without requiring a paid Vercel team seat or exposing a personal email in bot commits.
 
 Configure these **GitHub Actions Secrets** under **GitHub Repository → Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -81,6 +81,7 @@ Configure these **GitHub Actions Secrets** under **GitHub Repository → Setting
 | `SUPABASE_URL` | **Required for RAG sync** | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
 | `SUPABASE_SECRET_KEY` | **Required for RAG sync** | Supabase `sb_secret_...` key (or legacy `SUPABASE_SERVICE_ROLE_KEY`) |
 | `GEMINI_API_KEY` | **Required for RAG sync** | Google AI Studio / Gemini API key for `gemini-embedding-001` |
+| `VERCEL_DEPLOY_HOOK_URL` | Optional (Recommended free safeguard) | Vercel **Project Settings → Git → Deploy Hooks** URL targeting `main`, used when `github-actions[bot]` commits are skipped by Hobby Git author rules |
 | `OPENAI_API_KEY` | Optional | Fallback OpenAI key if switching primary embeddings |
 | `AI_PRIMARY_PROVIDER` | Optional | Defaults to `gemini` |
 | `GEMINI_EMBEDDING_MODEL` | Optional | Defaults to `gemini-embedding-001` |
