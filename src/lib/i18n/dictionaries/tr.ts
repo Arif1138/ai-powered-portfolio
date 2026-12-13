@@ -411,6 +411,10 @@ export const trDictionary: Dictionary = {
         heading: "4. Resend Üzerinden İletişim Formu Teslimatı",
         body: "İletişim formu ile gönderilen ad soyad, e-posta, isteğe bağlı şirket, konu ve mesaj bilgileri Resend e-posta API'si üzerinden yalnızca e-posta adresiniz Reply-To olacak şekilde doğrudan Arif'in gelen kutusuna iletilir. Mesajlar veritabanında tutulmaz, Ask Arif AI RAG bilgi tabanına eklenmez ve ziyaretçiye otomatik onay e-postası gönderilmez. Saatlik/günlük hız sınırları ve yinelenen gönderim koruması için Supabase'de yalnızca kısaltılmış SHA-256 özetleri geçici olarak tutulur.",
       },
+      {
+        heading: "5. Gizlilik Odaklı Web Analitiği (Vercel)",
+        body: "Bu portföy, Türkçe ve İngilizce sayfalardaki toplu sayfa görüntülemelerini takip çerezi yerleştirmeden ve kişisel ziyaretçi profili oluşturmadan ölçmek için ücretsiz Vercel Hobby planı kapsamındaki Vercel Web Analytics hizmetini kullanır. Sayfa görüntüleme olayı gönderilmeden önce URL sorgu parametreleri ve parça (#) kısımları temizlenir. İletişim formu içerikleri, Ask Arif AI sohbet mesajları, e-posta adresleri, telefon numaraları ve API anahtarları analitik sistemine kesinlikle gönderilmez.",
+      },
     ],
   },
   footer: {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { PortfolioAnalytics } from "@/components/analytics/PortfolioAnalytics";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -45,6 +46,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-obsidian text-paper antialiased selection:bg-periwinkle selection:text-obsidian">
         {children}
+        <PortfolioAnalytics />
       </body>
     </html>
   );

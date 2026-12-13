@@ -411,6 +411,10 @@ export const enDictionary: Dictionary = {
         heading: "4. Contact Form Email Delivery via Resend",
         body: "Contact form messages (name, email, optional company, subject, and message) are transmitted via Resend's email API directly to Arif's inbox with your email set strictly as Reply-To. Messages are not saved in a database, are not added to Ask Arif AI's RAG corpus, and never trigger automated confirmation emails. Only truncated SHA-256 hashes are stored temporarily in Supabase to enforce hourly/daily rate limits and prevent duplicate submissions.",
       },
+      {
+        heading: "5. Privacy-Friendly Web Analytics (Vercel)",
+        body: "This portfolio uses Vercel Web Analytics on the free Hobby plan to measure aggregate page views across English and Turkish routes without setting tracking cookies or building personal visitor profiles. Query parameters and URL fragments are stripped before any page-view event is sent. Contact form contents, Ask Arif AI chat messages, email addresses, phone numbers, and API keys are never collected by analytics.",
+      },
     ],
   },
   footer: {
