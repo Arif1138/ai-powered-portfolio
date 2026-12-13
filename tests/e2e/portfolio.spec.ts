@@ -222,4 +222,75 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
       );
     }
   });
+
+  test("submits Ask Arif AI queries via both Ask button click and Enter key on desktop and mobile", async ({
+    page,
+  }) => {
+    const submittedQuestions: string[] = [];
+
+    await page.route("**/api/chat", async (route) => {
+      const payload = route.request().postDataJSON() as {
+        messages?: { role: string; content: string }[];
+      };
+      const question = payload.messages?.at(-1)?.content ?? "";
+      submittedQuestions.push(question);
+
+      const sseBody = [
+        `event: sources`,
+        `data: ${JSON.stringify([
+          {
+            sourceTitle: "N Queens — Verified Case Study",
+            sourceType: "repo_metadata",
+            repository: "Arif1138/N-Queens",
+            filePath: null,
+            publicUrl: "/projects/n-queens",
+          },
+        ])}`,
+        ``,
+        `event: delta`,
+        `data: ${JSON.stringify({
+          text: `Grounded answer for: ${question}`,
+        })}`,
+        ``,
+        `event: done`,
+        `data: ${JSON.stringify({
+          provider: "gemini",
+          model: "gemini-3.5-flash-lite",
+          retrievalMode: "supabase-hybrid",
+        })}`,
+        ``,
+      ].join("\n");
+
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream; charset=utf-8",
+        body: sseBody,
+      });
+    });
+
+    await page.goto("/assistant");
+
+    const input = page.getByPlaceholder("Type a question in English or Turkish…");
+    const askButton = page.getByTestId("ask-submit-button");
+
+    // Verify full-width / >=44px touch ergonomics on mobile and desktop
+    const btnBox = await askButton.boundingBox();
+    expect(btnBox).not.toBeNull();
+    expect(btnBox!.height).toBeGreaterThanOrEqual(44);
+
+    // 1. Submit by clicking the Ask button
+    const firstQuestion = "Tell me about N-Queens and HanoiTower";
+    await input.fill(firstQuestion);
+    await expect(askButton).toBeEnabled();
+    await askButton.click();
+    await expect(page.getByText(`Grounded answer for: ${firstQuestion}`)).toBeVisible();
+
+    // 2. Submit by pressing Enter
+    const secondQuestion = "How does Queues work?";
+    await input.fill(secondQuestion);
+    await input.press("Enter");
+    await expect(page.getByText(`Grounded answer for: ${secondQuestion}`)).toBeVisible();
+
+    expect(submittedQuestions).toEqual([firstQuestion, secondQuestion]);
+  });
 });

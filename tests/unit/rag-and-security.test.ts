@@ -5,7 +5,10 @@ import { PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
 import { getSupabaseServerKey, isSupabaseConfigured } from "@/lib/ai/providers";
 import { chunkDocumentText } from "@/lib/rag/chunker";
 import { buildApprovedKnowledgeDocuments } from "@/lib/rag/documents";
-import { retrieveGroundedContext } from "@/lib/rag/retrieval";
+import {
+  detectMentionedProjectSlugs,
+  retrieveGroundedContext,
+} from "@/lib/rag/retrieval";
 import { detectPromptInjectionAttempt } from "@/lib/security/chat-guard";
 import {
   checkChatRateLimit,
@@ -59,6 +62,36 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
     expect(
       langRes.chunks.some((c) => c.sourceKey === "profile:public")
     ).toBe(true);
+  });
+
+  it("includes all mentioned projects in multi-project English and Turkish RAG retrieval within bounded chunk budget", async () => {
+    const enQuery =
+      "Which C repositories does Arif have for N-Queens, HanoiTower, or queues?";
+    const detectedEn = detectMentionedProjectSlugs(enQuery);
+    expect(detectedEn).toContain("n-queens");
+    expect(detectedEn).toContain("hanoitower");
+    expect(detectedEn).toContain("queues");
+
+    const prevUrl = process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_URL;
+    try {
+      const enRes = await retrieveGroundedContext(enQuery, 6);
+      expect(enRes.chunks.length).toBeLessThanOrEqual(10);
+      const keys = enRes.chunks.map((c) => c.sourceKey);
+      expect(keys).toContain("project:n-queens:metadata");
+      expect(keys).toContain("project:hanoitower:metadata");
+      expect(keys).toContain("project:queues:metadata");
+
+      const trQuery =
+        "Arif'in N-Queens, HanoiTower ve DataStructures_AsymptoticNotations projeleri neler?";
+      const trRes = await retrieveGroundedContext(trQuery, 6);
+      const trKeys = trRes.chunks.map((c) => c.sourceKey);
+      expect(trKeys).toContain("project:n-queens:metadata");
+      expect(trKeys).toContain("project:hanoitower:metadata");
+      expect(trKeys).toContain("project:datastructures-asymptoticnotations:metadata");
+    } finally {
+      if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
+    }
   });
 
   it("detects secret-exfiltration prompt injections while allowing normal recruiter questions", () => {

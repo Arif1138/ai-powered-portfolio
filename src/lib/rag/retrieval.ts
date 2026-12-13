@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
+import type { ProjectConfig } from "../../config/projects-allowlist";
 import {
   generateEmbedding,
   getAiConfigurationStatus,
   getSupabaseServerKey,
   getSupabaseUrl,
 } from "../ai/providers";
+import { getAllApprovedProjects } from "../github/catalog";
 import { chunkDocumentText } from "./chunker";
 import { buildApprovedKnowledgeDocuments } from "./documents";
 import type {
@@ -63,8 +65,89 @@ function tokenize(text: string): string[] {
     .filter((token) => token.length >= 2 && !STOP_WORDS.has(token));
 }
 
-function getQueryAliases(normalizedQuery: string): string[] {
-  const aliases: string[] = [];
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function splitCamelCaseAndSeparators(raw: string): string {
+  return raw
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase("en-US");
+}
+
+function containsWholePhrase(normalizedSpaceText: string, phrase: string): boolean {
+  const clean = phrase.trim().toLocaleLowerCase("en-US");
+  if (clean.length < 3) return false;
+  const re = new RegExp(`(^|\\s)${escapeRegExp(clean)}(\\s|$)`, "i");
+  return re.test(normalizedSpaceText);
+}
+
+const CURATED_PROJECT_MATCHERS: { slug: string; pattern: RegExp }[] = [
+  { slug: "ghost-hunter", pattern: /\bghost\s*hunter|\bghosthunter/i },
+  { slug: "snake-game-c", pattern: /\bsnake\b|\byılan/i },
+  { slug: "weather-conditions-ww2", pattern: /\bweather|\bww2\b|\bworld war/i },
+  { slug: "lotka-volterra-ode", pattern: /\blotka|\bvolterra|\brk4\b|\beuler\b/i },
+  { slug: "binary-search-tree-c", pattern: /\bbst\b|\bbinary\s*search\s*tree/i },
+  { slug: "titanic-survival-model", pattern: /\btitanic\b/i },
+  { slug: "warrior-battle-arena-java", pattern: /\bwarrior\b|\bgelismisarena/i },
+  { slug: "ai-powered-portfolio", pattern: /\bai-powered-portfolio|\bbeyond\s*the\s*code\b/i },
+];
+
+/**
+ * Dynamically detects all approved curated or auto-discovered project slugs
+ * referenced in a visitor query (including multi-project questions such as
+ * "N-Queens, HanoiTower, or queues"). Capped at 5 to bound prompt size/cost.
+ */
+export function detectMentionedProjectSlugs(
+  query: string,
+  projects: readonly ProjectConfig[] = getAllApprovedProjects()
+): string[] {
+  const lower = query.toLocaleLowerCase("en-US");
+  const normalizedSpace = lower
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const compactQuery = normalizedSpace.replace(/\s+/g, "");
+  const matched: string[] = [];
+
+  for (const project of projects) {
+    const slugSpace = project.slug.replace(/-/g, " ").toLocaleLowerCase("en-US");
+    const repoSpace = project.repo
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase("en-US");
+    const camelSpace = splitCamelCaseAndSeparators(project.repo);
+    const repoCompact = project.repo
+      .toLocaleLowerCase("en-US")
+      .replace(/[^a-z0-9]/g, "");
+
+    const curatedRule = CURATED_PROJECT_MATCHERS.find((m) => m.slug === project.slug);
+    const hits =
+      lower.includes(project.slug.toLocaleLowerCase("en-US")) ||
+      lower.includes(project.repo.toLocaleLowerCase("en-US")) ||
+      containsWholePhrase(normalizedSpace, slugSpace) ||
+      containsWholePhrase(normalizedSpace, repoSpace) ||
+      containsWholePhrase(normalizedSpace, camelSpace) ||
+      (repoCompact.length >= 6 && compactQuery.includes(repoCompact)) ||
+      Boolean(curatedRule?.pattern.test(query));
+
+    if (hits && !matched.includes(project.slug)) {
+      matched.push(project.slug);
+    }
+    if (matched.length >= 5) {
+      break;
+    }
+  }
+
+  return matched;
+}
+
+function getQueryAliases(normalizedQuery: string, mentionedSlugs: readonly string[]): string[] {
+  const aliases = [...mentionedSlugs];
   if (/ghost\s*hunter|oyun|game|javafx/i.test(normalizedQuery)) {
     aliases.push("ghost-hunter", "ghosthunter", "java", "javafx", "basetoken");
   }
@@ -93,7 +176,112 @@ function getQueryAliases(normalizedQuery: string): string[] {
   ) {
     aliases.push("profile:public", "marmara", "internship", "c", "java", "python");
   }
-  return aliases;
+  return [...new Set(aliases)];
+}
+
+function extractProjectSlugFromSourceKey(sourceKey: string): string | null {
+  if (!sourceKey.startsWith("project:")) return null;
+  const parts = sourceKey.split(":");
+  return parts[1] ?? null;
+}
+
+function toChunkFromDoc(doc: KnowledgeDocumentInput, score = 0.005): RetrievedChunk {
+  const firstChunk = chunkDocumentText(doc.content)[0];
+  return {
+    sourceKey: doc.sourceKey,
+    sourceTitle: doc.sourceTitle,
+    sourceType: doc.sourceType,
+    repository: doc.repository,
+    filePath: doc.filePath,
+    publicUrl: doc.publicUrl,
+    content: firstChunk?.content ?? doc.content,
+    score,
+  };
+}
+
+/**
+ * Applies multi-project coverage and per-repository diversity capping so
+ * multi-project questions include every explicitly mentioned project while
+ * keeping prompt context bounded (<= 10 chunks) with zero extra API calls.
+ */
+function applyMultiProjectDiversityAndCoverage(params: {
+  candidates: readonly RetrievedChunk[];
+  mentionedSlugs: readonly string[];
+  allDocs: readonly KnowledgeDocumentInput[];
+  limit: number;
+}): RetrievedChunk[] {
+  const { candidates, mentionedSlugs, allDocs, limit } = params;
+  const maxTotal = Math.min(10, Math.max(limit + 1, mentionedSlugs.length + 4));
+  const selected: RetrievedChunk[] = [];
+  const seenSourceKeys = new Set<string>();
+  const repoCounts = new Map<string, number>();
+
+  const pushChunk = (chunk: RetrievedChunk) => {
+    if (seenSourceKeys.has(chunk.sourceKey) || selected.length >= maxTotal) {
+      return;
+    }
+    seenSourceKeys.add(chunk.sourceKey);
+    selected.push(chunk);
+    const slug = extractProjectSlugFromSourceKey(chunk.sourceKey);
+    if (slug) {
+      repoCounts.set(slug, (repoCounts.get(slug) ?? 0) + 1);
+    }
+  };
+
+  // 1. Guarantee metadata coverage for every explicitly mentioned project (up to 5)
+  for (const slug of mentionedSlugs) {
+    const metadataKey = `project:${slug}:metadata`;
+    const fromCandidates =
+      candidates.find((c) => c.sourceKey === metadataKey) ??
+      candidates.find((c) => extractProjectSlugFromSourceKey(c.sourceKey) === slug);
+
+    if (fromCandidates) {
+      pushChunk(fromCandidates);
+      continue;
+    }
+
+    const fromCatalog = allDocs.find((d) => d.sourceKey === metadataKey);
+    if (fromCatalog) {
+      pushChunk(toChunkFromDoc(fromCatalog, 0.99));
+    }
+  }
+
+  // 2. Fill remaining budget from candidates with per-repo cap = 2 when diverse candidates exist
+  const maxPerRepo = mentionedSlugs.length >= 2 ? 2 : 3;
+  const deferred: RetrievedChunk[] = [];
+
+  for (const candidate of candidates) {
+    if (selected.length >= maxTotal) break;
+    if (seenSourceKeys.has(candidate.sourceKey)) continue;
+
+    const slug = extractProjectSlugFromSourceKey(candidate.sourceKey);
+    if (slug && (repoCounts.get(slug) ?? 0) >= maxPerRepo) {
+      deferred.push(candidate);
+      continue;
+    }
+    pushChunk(candidate);
+  }
+
+  for (const candidate of deferred) {
+    if (selected.length >= maxTotal) break;
+    pushChunk(candidate);
+  }
+
+  // 3. Always anchor with verified owner public profile if room or if profile not present
+  const hasProfile = selected.some((item) => item.sourceKey === "profile:public");
+  if (!hasProfile) {
+    const profileDoc = allDocs.find((d) => d.sourceKey === "profile:public");
+    if (profileDoc) {
+      if (selected.length >= maxTotal && selected.length > mentionedSlugs.length + 1) {
+        selected.pop();
+      }
+      if (selected.length < maxTotal) {
+        pushChunk(toChunkFromDoc(profileDoc, 0.005));
+      }
+    }
+  }
+
+  return selected;
 }
 
 function scoreLocalChunk(
@@ -132,13 +320,17 @@ function scoreLocalChunk(
   return score;
 }
 
-function retrieveLocalLexical(query: string, limit: number): RetrievedChunk[] {
-  const docs = buildApprovedKnowledgeDocuments();
+function retrieveLocalLexical(
+  query: string,
+  limit: number,
+  allDocs: readonly KnowledgeDocumentInput[],
+  mentionedSlugs: readonly string[]
+): RetrievedChunk[] {
   const queryTokens = tokenize(query);
-  const aliases = getQueryAliases(query.toLocaleLowerCase("en-US"));
+  const aliases = getQueryAliases(query.toLocaleLowerCase("en-US"), mentionedSlugs);
 
   const scored: RetrievedChunk[] = [];
-  for (const doc of docs) {
+  for (const doc of allDocs) {
     const chunks = chunkDocumentText(doc.content);
     for (const chunk of chunks) {
       const score = scoreLocalChunk(queryTokens, aliases, doc, chunk.content);
@@ -159,26 +351,12 @@ function retrieveLocalLexical(query: string, limit: number): RetrievedChunk[] {
 
   scored.sort((a, b) => b.score - a.score);
 
-  // Always include the verified public profile if score list is short or general
-  const top = scored.slice(0, limit);
-  const hasProfile = top.some((item) => item.sourceKey === "profile:public");
-  if (!hasProfile) {
-    const profileDoc = docs.find((d) => d.sourceKey === "profile:public");
-    if (profileDoc) {
-      top.push({
-        sourceKey: profileDoc.sourceKey,
-        sourceTitle: profileDoc.sourceTitle,
-        sourceType: profileDoc.sourceType,
-        repository: profileDoc.repository,
-        filePath: profileDoc.filePath,
-        publicUrl: profileDoc.publicUrl,
-        content: profileDoc.content,
-        score: 1,
-      });
-    }
-  }
-
-  return top;
+  return applyMultiProjectDiversityAndCoverage({
+    candidates: scored,
+    mentionedSlugs,
+    allDocs,
+    limit,
+  });
 }
 
 function deduplicateCitations(chunks: RetrievedChunk[]): SourceCitation[] {
@@ -212,6 +390,8 @@ export async function retrieveGroundedContext(
   limit = 6
 ): Promise<RagRetrievalResult> {
   const status = getAiConfigurationStatus();
+  const allDocs = buildApprovedKnowledgeDocuments();
+  const mentionedSlugs = detectMentionedProjectSlugs(query);
 
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {
@@ -221,14 +401,15 @@ export async function retrieveGroundedContext(
       if (embedding && supabaseKey && supabaseUrl) {
         const supabase = createClient(supabaseUrl, supabaseKey);
 
+        const candidateCount = Math.max(limit * 2, 12);
         const { data, error } = await supabase.rpc("match_knowledge_hybrid", {
           query_embedding: embedding,
           query_text: query,
-          match_count: limit,
+          match_count: candidateCount,
         });
 
         if (!error && Array.isArray(data) && data.length > 0) {
-          const chunks: RetrievedChunk[] = data.map(
+          const candidates: RetrievedChunk[] = data.map(
             (row: {
               source_key: string;
               source_title: string;
@@ -250,25 +431,12 @@ export async function retrieveGroundedContext(
             })
           );
 
-          // Always anchor meta/out-of-scope queries with verified owner public profile
-          const hasProfile = chunks.some((item) => item.sourceKey === "profile:public");
-          if (!hasProfile) {
-            const profileDoc = buildApprovedKnowledgeDocuments().find(
-              (d) => d.sourceKey === "profile:public"
-            );
-            if (profileDoc) {
-              chunks.push({
-                sourceKey: profileDoc.sourceKey,
-                sourceTitle: profileDoc.sourceTitle,
-                sourceType: profileDoc.sourceType,
-                repository: profileDoc.repository,
-                filePath: profileDoc.filePath,
-                publicUrl: profileDoc.publicUrl,
-                content: profileDoc.content,
-                score: 0.005,
-              });
-            }
-          }
+          const chunks = applyMultiProjectDiversityAndCoverage({
+            candidates,
+            mentionedSlugs,
+            allDocs,
+            limit,
+          });
 
           return {
             mode: "supabase-hybrid",
@@ -286,7 +454,7 @@ export async function retrieveGroundedContext(
     }
   }
 
-  const localChunks = retrieveLocalLexical(query, limit);
+  const localChunks = retrieveLocalLexical(query, limit, allDocs, mentionedSlugs);
   return {
     mode: "local-lexical",
     chunks: localChunks,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -175,6 +175,7 @@ export function AskArifChat({
   const [stage, setStage] = useState<AssistantStage>("idle");
   const [activeAssistantId, setActiveAssistantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const inputId = useId();
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const stickToBottomRef = useRef(true);
@@ -628,17 +629,14 @@ export function AskArifChat({
       ) : null}
 
       {/* Input form */}
-      <form onSubmit={handleSubmit} className="space-y-2.5">
-        <label
-          htmlFor={`assistant-input-${compact ? "compact" : "full"}`}
-          className="sr-only"
-        >
+      <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+        <label htmlFor={inputId} className="sr-only">
           {dict.assistantPage.inputLabel}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex flex-1">
             <input
-              id={`assistant-input-${compact ? "compact" : "full"}`}
+              id={inputId}
               type="text"
               value={input}
               onChange={(event) => setInput(event.target.value)}
@@ -653,12 +651,12 @@ export function AskArifChat({
               </span>
             ) : null}
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             {isLoading ? (
               <button
                 type="button"
                 onClick={() => abortRef.current?.abort()}
-                className="inline-flex items-center justify-center gap-2 border border-periwinkle px-4 py-3 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle/15"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-periwinkle px-4 py-3 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle/15 sm:flex-none"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{dict.assistantPage.stopButton}</span>
@@ -666,8 +664,9 @@ export function AskArifChat({
             ) : (
               <button
                 type="submit"
-                disabled={!input.trim()}
-                className="inline-flex items-center justify-center gap-2 bg-periwinkle px-5 py-3 text-sm font-semibold text-obsidian transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                data-testid="ask-submit-button"
+                disabled={!input.trim() || isLoading}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-periwinkle px-5 py-3 text-sm font-semibold text-obsidian transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 <span>{dict.home.assistantSection.sendLabel}</span>
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
