@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-13T08:47:22.818Z",
+  "syncedAt": "2026-12-14T20:28:12.291Z",
   "source": "github-api",
   "repos": {
     "ghost-hunter": {
@@ -211,13 +211,13 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-12-13T08:37:49Z",
+      "pushedAt": "2026-12-13T11:51:31Z",
       "updatedAt": "2026-12-12T09:40:20Z",
-      "commitSha": "9db9f67dc62ef81a97deef20c499139d80c7a1e5",
+      "commitSha": "af95f05b6959cc7e612242c161e56cd1efb8ac27",
       "languages": {
-        "TypeScript": 435435,
+        "TypeScript": 616212,
+        "PLpgSQL": 7516,
         "CSS": 5080,
-        "PLpgSQL": 4188,
         "JavaScript": 577
       },
       "dependencies": [],
@@ -239,8 +239,8 @@
           "path": "src/lib/rag/retrieval.ts",
           "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/rag/retrieval.ts",
           "language": "TypeScript",
-          "linesCount": 297,
-          "excerpt": "import { createClient } from \"@supabase/supabase-js\";\nimport {\n  generateEmbedding,\n  getAiConfigurationStatus,\n  getSupabaseServerKey,\n  getSupabaseUrl,\n} from \"../ai/providers\";\nimport { chunkDocumentText } from \"./chunker\";\nimport { buildApprovedKnowledgeDocuments } from \"./documents\";\nimport type {\n  KnowledgeDocumentInput,\n  RagRetrievalResult,\n  RetrievedChunk,\n  SourceCitation,\n} from \"./types\";\n\nconst STOP_WORDS = new Set([\n  \"the\",\n  \"is\",\n  \"are\",\n  \"was\",\n  \"were\",\n  \"in\",\n  \"on\",\n  \"at\",\n  \"to\",\n  \"for\",\n  \"of\",\n  \"and\",\n  \"or\",\n  \"a\",\n  \"an\",\n  \"what\",\n  \"which\",\n  \"who\",\n  \"how\",\n  \"does\",\n  \"did\",\n  \"has\",\n  \"have\",\n  \"with\",\n  \"about\","
+          "linesCount": 480,
+          "excerpt": "import { createClient } from \"@supabase/supabase-js\";\nimport type { ProjectConfig } from \"../../config/projects-allowlist\";\nimport {\n  generateEmbedding,\n  getAiConfigurationStatus,\n  getSupabaseServerKey,\n  getSupabaseUrl,\n} from \"../ai/providers\";\nimport { getAllApprovedProjects } from \"../github/catalog\";\nimport { chunkDocumentText } from \"./chunker\";\nimport { buildApprovedKnowledgeDocuments } from \"./documents\";\nimport type {\n  KnowledgeDocumentInput,\n  RagRetrievalResult,\n  RetrievedChunk,\n  SourceCitation,\n} from \"./types\";\n\nconst STOP_WORDS = new Set([\n  \"the\",\n  \"is\",\n  \"are\",\n  \"was\",\n  \"were\",\n  \"in\",\n  \"on\",\n  \"at\",\n  \"to\",\n  \"for\",\n  \"of\",\n  \"and\",\n  \"or\",\n  \"a\",\n  \"an\",\n  \"what\",\n  \"which\",\n  \"who\",\n  \"how\",\n  \"does\",\n  \"did\",\n  \"has\",\n  \"have\","
         },
         {
           "path": "src/lib/github/discovery.ts",
