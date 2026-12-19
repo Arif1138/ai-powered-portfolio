@@ -55,6 +55,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
 
   const navItems = [
     { href: localePath(locale, "/projects"), label: dict.nav.projects, match: "/projects" },
+    { href: localePath(locale, "/lab"), label: dict.nav.lab, match: "/lab" },
     { href: localePath(locale, "/about"), label: dict.nav.about, match: "/about" },
     { href: localePath(locale, "/assistant"), label: dict.nav.assistant, match: "/assistant" },
     { href: localePath(locale, "/recruiter"), label: dict.nav.recruiter, match: "/recruiter" },

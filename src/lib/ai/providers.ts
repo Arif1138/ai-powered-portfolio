@@ -29,14 +29,30 @@ export interface StreamChatMetadata {
 export const DEFAULT_MAX_OUTPUT_TOKENS = 600;
 export const EXTENDED_MAX_OUTPUT_TOKENS = 1200;
 
+// Unicode-aware word boundaries so Turkish characters (ı, İ, ş, ğ, ö, ü, ç)
+// match cleanly on both ends of a phrase.
+const U_START = "(?<![\\p{L}\\p{N}])";
+const U_END = "(?![\\p{L}\\p{N}])";
+
 const EXTENDED_QUERY_PATTERNS = [
-  /\b(compare|comparison|karşılaştır\w*|farklar\w*|difference|differences|all\s+(?:of\s+)?(?:arif'?s\s+)?(?:four|4|java|c|python|restored)?\s*projects?|tüm\s+projeler\w*|bütün\s+projeler\w*|list\s+all|listele\w*|summarize|özetle\w*|recruiter|overview|genel\s+bakış|comprehensive|detaylı|kapsamlı|architecture|mimari\w*|design\s+patterns?|oop\s+principles?|oop\s+prensip\w*|nesne\s+tabanlı|object[- ]oriented)\b/i,
-  /\b(java|c|python|restored|github)\s+(projects?|repos?|repositories|projeleri\w*|depoları\w*)\b/i,
-  /\b(projeleri\w*|projects?)\s+(nelerdir|neler|list|compare|karşılaştır\w*)\b/i,
+  new RegExp(
+    `${U_START}(compare|comparison|karşılaştır\\p{L}*|farklar\\p{L}*|difference|differences|all\\s+(?:of\\s+)?(?:arif'?s\\s+)?(?:four|4|java|c|python|restored)?\\s*projects?|tüm\\s+projeler\\p{L}*|bütün\\s+projeler\\p{L}*|list\\s+all|listele\\p{L}*|summarize|özetle\\p{L}*|recruiter|overview|genel\\s+bakış|comprehensive|detaylı|kapsamlı|architecture|mimari\\p{L}*|design\\s+patterns?|oop\\s+principles?|oop\\s+prensip\\p{L}*|nesne\\s+tabanlı|nesne\\s+yönelimli|object[- ]oriented)${U_END}`,
+    "iu"
+  ),
+  new RegExp(
+    `${U_START}(java|c|python|restored|github)\\s+(projects?|repos?|repositories|projeleri\\p{L}*|depoları\\p{L}*)${U_END}`,
+    "iu"
+  ),
+  new RegExp(
+    `${U_START}(projeleri\\p{L}*|projects?)\\s+(nelerdir|neler|list|compare|karşılaştır\\p{L}*)${U_END}`,
+    "iu"
+  ),
 ];
 
-const MULTI_ITEM_CUE_PATTERN =
-  /\b(and|ve|or|veya|which|hangi|neler|projects?|projeler\w*)\b|,/i;
+const MULTI_ITEM_CUE_PATTERN = new RegExp(
+  `${U_START}(and|ve|or|veya|which|hangi|neler|projects?|projeler\\p{L}*)${U_END}|,`,
+  "iu"
+);
 
 /**
  * Selects a bounded output token budget:

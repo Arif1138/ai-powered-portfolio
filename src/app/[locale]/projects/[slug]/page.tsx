@@ -3,8 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { EmbeddedProjectLab } from "@/components/projects/EmbeddedProjectLab";
+import { ProjectContextualAssistant } from "@/components/projects/ProjectContextualAssistant";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
+import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import {
   getAllApprovedProjects,
   getApprovedProjectBySlug,
@@ -15,6 +18,7 @@ import {
   getVerifiedGitHubSnapshot,
 } from "@/lib/github/snapshot";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
@@ -74,6 +78,8 @@ export default async function ProjectCaseStudyPage({
     ? computeLanguageBreakdown(snapshot.languages)
     : [];
   const syncedDate = snapshotBundle.syncedAt.slice(0, 10);
+  const labDemo = getLabDemoByProjectSlug(project.slug);
+  const aiConfigured = getAiConfigurationStatus().configured;
 
   return (
     <article className="bg-obsidian text-paper">
@@ -158,41 +164,49 @@ export default async function ProjectCaseStudyPage({
           </dl>
         </div>
 
-        {/* Verified Interactive Visualizer, Evidence Artwork, or Labeled Diagram */}
-        <figure className="space-y-3 border border-[var(--hairline-dark)] bg-graphite/40 p-4 sm:p-6">
-          <div className="w-full overflow-hidden border border-[var(--hairline-dark)] bg-obsidian">
-            {project.tier === "featured" ? (
-              <ProjectVisualShowcase
-                slug={project.slug}
-                locale={typedLocale}
-                dict={dict}
-                mode="full"
-                fallbackAlt={project.evidenceMedia.alt[typedLocale]}
-              />
-            ) : project.evidenceMedia.kind === "image" &&
-              project.evidenceMedia.src ? (
-              <div className="flex aspect-[16/7] items-center justify-center p-6">
-                <Image
-                  src={project.evidenceMedia.src}
-                  alt={project.evidenceMedia.alt[typedLocale]}
-                  width={360}
-                  height={240}
-                  className="max-h-full w-auto object-contain"
-                />
-              </div>
-            ) : (
-              <div className="aspect-[16/7]">
-                <ProjectAbstractDiagram
+        {/* Verified Interactive Lab Adaptation (for the 6 eligible repositories) OR Case Study Visual */}
+        {labDemo ? (
+          <EmbeddedProjectLab
+            slug={project.slug}
+            locale={typedLocale}
+            dict={dict}
+          />
+        ) : (
+          <figure className="space-y-3 border border-[var(--hairline-dark)] bg-graphite/40 p-4 sm:p-6">
+            <div className="w-full overflow-hidden border border-[var(--hairline-dark)] bg-obsidian">
+              {project.tier === "featured" ? (
+                <ProjectVisualShowcase
                   slug={project.slug}
-                  alt={project.evidenceMedia.alt[typedLocale]}
+                  locale={typedLocale}
+                  dict={dict}
+                  mode="full"
+                  fallbackAlt={project.evidenceMedia.alt[typedLocale]}
                 />
-              </div>
-            )}
-          </div>
-          <figcaption className="text-xs text-silver">
-            {project.evidenceMedia.caption[typedLocale]}
-          </figcaption>
-        </figure>
+              ) : project.evidenceMedia.kind === "image" &&
+                project.evidenceMedia.src ? (
+                <div className="flex aspect-[16/7] items-center justify-center p-6">
+                  <Image
+                    src={project.evidenceMedia.src}
+                    alt={project.evidenceMedia.alt[typedLocale]}
+                    width={360}
+                    height={240}
+                    className="max-h-full w-auto object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="aspect-[16/7]">
+                  <ProjectAbstractDiagram
+                    slug={project.slug}
+                    alt={project.evidenceMedia.alt[typedLocale]}
+                  />
+                </div>
+              )}
+            </div>
+            <figcaption className="text-xs text-silver">
+              {project.evidenceMedia.caption[typedLocale]}
+            </figcaption>
+          </figure>
+        )}
 
         {/* Narrative & Architecture Grid */}
         <div className="grid gap-12 lg:grid-cols-12">
@@ -420,6 +434,16 @@ export default async function ProjectCaseStudyPage({
             </section>
           </aside>
         </div>
+
+        {/* Contextual Ask Arif AI grounded to this project */}
+        <ProjectContextualAssistant
+          locale={typedLocale}
+          dict={dict}
+          aiConfigured={aiConfigured}
+          projectSlug={project.slug}
+          projectTitle={project.title[typedLocale]}
+          hasLabDemo={Boolean(labDemo)}
+        />
       </div>
     </article>
   );

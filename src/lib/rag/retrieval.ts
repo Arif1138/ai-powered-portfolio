@@ -100,6 +100,13 @@ const CURATED_PROJECT_MATCHERS: { slug: string; pattern: RegExp }[] = [
   { slug: "conway-s-game-of-life", pattern: /\bconway\b|\bgame\s*of\s*life\b|\bcellular\s*automat/i },
 ];
 
+const RESTORED_JAVA_PRIORITY_SLUGS = [
+  "smart-shopping-system",
+  "java-rent-a-car-simulation",
+  "course-registration-system",
+  "conway-s-game-of-life",
+] as const;
+
 const OOP_PRIORITY_SLUGS = [
   "smart-shopping-system",
   "course-registration-system",
@@ -157,11 +164,23 @@ export function detectMentionedProjectSlugs(
   }
 
   if (matched.length === 0) {
+    const asksRestoredJava =
+      /restored|restore|geri\s*yüklen|dört|four/iu.test(query) &&
+      /java/iu.test(query);
+
+    if (asksRestoredJava) {
+      return RESTORED_JAVA_PRIORITY_SLUGS.filter((slug) =>
+        projects.some((p) => p.slug === slug)
+      );
+    }
+
     const asksJavaProjects =
-      /\bjava\b.*(proj|repo|compare|karşılaştır|four|dört|restored|neler|list|uygulama)/i.test(
+      /(?<![\p{L}\p{N}])java(?![\p{L}\p{N}]).*(proj|repo|compare|karşılaştır|four|dört|restored|neler|list|uygulama)/iu.test(
         query
       ) ||
-      /(proj|repo|compare|karşılaştır|four|dört|restored).*\bjava\b/i.test(query);
+      /(proj|repo|compare|karşılaştır|four|dört|restored).*(?<![\p{L}\p{N}])java(?![\p{L}\p{N}])/iu.test(
+        query
+      );
 
     if (asksJavaProjects) {
       return projects
@@ -170,7 +189,10 @@ export function detectMentionedProjectSlugs(
         .slice(0, 6);
     }
 
-    const asksOop = /\boop\b|nesne\s*tabanlı|object[- ]oriented/i.test(query);
+    const asksOop =
+      /(?<![\p{L}\p{N}])oop(?![\p{L}\p{N}])|nesne\s*tabanlı|nesne\s*yönelimli|object[- ]oriented/iu.test(
+        query
+      );
     if (asksOop) {
       const oopProjects = projects.filter(
         (p) =>
@@ -468,11 +490,17 @@ function formatContextBlock(chunks: RetrievedChunk[]): string {
 
 export async function retrieveGroundedContext(
   query: string,
-  limit = 6
+  limit = 6,
+  options?: { activeProjectSlug?: string }
 ): Promise<RagRetrievalResult> {
   const status = getAiConfigurationStatus();
   const allDocs = buildApprovedKnowledgeDocuments();
-  const mentionedSlugs = detectMentionedProjectSlugs(query);
+  const detectedSlugs = detectMentionedProjectSlugs(query);
+  const activeSlug = options?.activeProjectSlug?.trim();
+  const mentionedSlugs =
+    activeSlug && !detectedSlugs.includes(activeSlug)
+      ? [activeSlug, ...detectedSlugs].slice(0, 6)
+      : detectedSlugs;
 
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {

@@ -22,6 +22,7 @@ import type {
 } from "@/components/visuals/KnowledgeNetworkSvg";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
 import type { SourceCitation } from "@/lib/rag/types";
 
 interface ChatMessageItem {
@@ -37,6 +38,11 @@ interface AskArifChatProps {
   dict: Dictionary;
   aiConfigured: boolean;
   compact?: boolean;
+  projectContext?: {
+    slug: string;
+    title: string;
+    suggestedQuestions: string[];
+  };
   onStageChange?: (stage: AssistantStage) => void;
   onSourcesChange?: (sources: SourceCitation[]) => void;
   onRetrievalMetaChange?: (meta: RetrievalMeta | null) => void;
@@ -171,6 +177,7 @@ export function AskArifChat({
   dict,
   aiConfigured,
   compact = false,
+  projectContext,
   onStageChange,
   onSourcesChange,
   onRetrievalMetaChange,
@@ -238,6 +245,7 @@ export function AskArifChat({
         signal: controller.signal,
         body: JSON.stringify({
           locale,
+          ...(projectContext?.slug ? { projectSlug: projectContext.slug } : {}),
           messages: nextHistory.slice(-10).map((m) => ({
             role: m.role,
             content: m.content,
@@ -430,8 +438,32 @@ export function AskArifChat({
       </>
     );
 
+    const matchProjectSlug = source.publicUrl.match(/\/projects\/([a-z0-9-]+)$/i)?.[1];
+    const matchingLabDemo = matchProjectSlug
+      ? getLabDemoByProjectSlug(matchProjectSlug)
+      : undefined;
+
+    const cardWithLab = (cardNode: React.ReactNode) =>
+      matchingLabDemo ? (
+        <div
+          key={`${source.publicUrl}-${source.sourceTitle}`}
+          className="flex flex-col gap-1"
+        >
+          {cardNode}
+          <Link
+            href={`${localePath(locale, "/lab")}?demo=${matchingLabDemo.id}`}
+            className="inline-flex w-fit items-center gap-1 border border-periwinkle/35 bg-obsidian px-2 py-0.5 text-[10.5px] font-medium text-periwinkle hover:border-periwinkle hover:bg-periwinkle/15"
+          >
+            <span>{dict.labPage.openInLabLabel}</span>
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        cardNode
+      );
+
     if (isExternal) {
-      return (
+      return cardWithLab(
         <a
           key={`${source.publicUrl}-${source.sourceTitle}`}
           href={href}
@@ -448,7 +480,7 @@ export function AskArifChat({
       );
     }
 
-    return (
+    return cardWithLab(
       <Link
         key={`${source.publicUrl}-${source.sourceTitle}`}
         href={href}
@@ -462,6 +494,10 @@ export function AskArifChat({
       </Link>
     );
   };
+
+  const suggestedQuestions =
+    projectContext?.suggestedQuestions ??
+    dict.home.assistantSection.suggestedQuestions;
 
   const hasMessages = messages.length > 0;
 
@@ -501,7 +537,7 @@ export function AskArifChat({
               {dict.assistantPage.emptyPromptHint}
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
-              {dict.home.assistantSection.suggestedQuestions.map((question) => (
+              {suggestedQuestions.map((question) => (
                 <button
                   key={question}
                   type="button"
@@ -520,7 +556,7 @@ export function AskArifChat({
           </div>
         ) : (
           <div className="ai-chat-scroll flex w-full min-w-0 gap-2 overflow-x-auto pb-1.5">
-            {dict.home.assistantSection.suggestedQuestions.map((question) => (
+            {suggestedQuestions.map((question) => (
               <button
                 key={question}
                 type="button"

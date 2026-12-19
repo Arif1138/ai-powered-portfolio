@@ -578,4 +578,54 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     expect(robotsTxt).toMatch(/Disallow:\s*\/api\//i);
     expect(robotsTxt).toMatch(/Sitemap:\s*.*\/sitemap\.xml/i);
   });
+
+  test("serves bilingual Engineering Lab (/lab and /tr/lab), switches all 6 demos, and embeds demo + contextual AI on project pages", async ({
+    page,
+  }) => {
+    await page.goto("/lab");
+    await expect(
+      page.getByRole("heading", { name: /Interactive Engineering Lab/i })
+    ).toBeVisible();
+    await expect(page.locator("[data-lab-demo='snake']")).toBeVisible();
+
+    // Switch through BST, Conway, N-Queens, Lotka-Volterra, and Hanoi tabs
+    for (const tabRegex of [
+      /Binary Search Tree/i,
+      /Conway/i,
+      /N-Queens/i,
+      /Lotka-Volterra/i,
+      /Tower of Hanoi/i,
+    ]) {
+      const tab = page.getByRole("tab", { name: tabRegex });
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+    }
+
+    // Verify Turkish /tr/lab route and honest Titanic deferral note
+    await page.goto("/tr/lab");
+    await expect(
+      page.getByRole("heading", { name: /Etkileşimli Mühendislik Laboratuvarı/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Titanic_Model/i })
+    ).toBeVisible();
+
+    // Verify embedded playable demo & contextual Ask Arif AI on /projects/snake-game-c
+    await page.goto("/projects/snake-game-c");
+    await expect(page.locator("[data-lab-demo='snake']")).toBeVisible();
+    await expect(page.getByTestId("project-contextual-ai")).toBeVisible();
+  });
+
+  test("renders Recruiter Mode 2.0 actions and safe reduced-motion 3D Hero fallback", async ({
+    page,
+  }) => {
+    await page.goto("/recruiter");
+    await expect(page.getByTestId("recruiter-download-cv")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Interactive Engineering Demos/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Contact Form/i })).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("[data-hero-3d-mode='fallback']")).toBeVisible();
+  });
 });

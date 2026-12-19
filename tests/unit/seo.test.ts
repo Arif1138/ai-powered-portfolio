@@ -118,13 +118,11 @@ describe("Technical SEO, Verification, Sitemap, Alternates & Structured Data", (
     }
 
     for (const project of approvedProjects) {
-      expect(urls.some((u) => u.endsWith(`/projects/${project.slug}`))).toBe(
-        true
-      );
-      expect(
-        urls.some((u) => u.endsWith(`/tr/projects/${project.slug}`))
-      ).toBe(true);
+      expect(urls.some((u) => u.endsWith(`/projects/${project.slug}`))).toBe(true);
+      expect(urls.some((u) => u.endsWith(`/tr/projects/${project.slug}`))).toBe(true);
     }
+    expect(urls.some((u) => u.endsWith("/lab"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/tr/lab"))).toBe(true);
 
     const robotsCfg = robots();
     expect(robotsCfg.rules).toEqual([

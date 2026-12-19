@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Download, Mail } from "lucide-react";
+import { ArrowUpRight, Download, FlaskConical, Mail } from "lucide-react";
 import { PrintButton } from "@/components/recruiter/PrintButton";
 import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
 import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
+import { PROJECT_SLUG_TO_LAB_DEMO } from "@/config/technical-dna-graph";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { LAB_DEMOS } from "@/lib/lab/registry";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildProfileStructuredDataGraph } from "@/lib/seo/structured-data";
 
@@ -34,8 +36,14 @@ export default async function RecruiterPage({
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
   const pdfUrl = getResumePdfUrl(typedLocale);
+  const altLocale: Locale = typedLocale === "tr" ? "en" : "tr";
+  const altPdfUrl = getResumePdfUrl(altLocale);
   const downloadFilename =
     typedLocale === "tr"
+      ? "arif-erdem-tasgin-cv-tr.pdf"
+      : "arif-erdem-tasgin-cv-en.pdf";
+  const altDownloadFilename =
+    altLocale === "tr"
       ? "arif-erdem-tasgin-cv-tr.pdf"
       : "arif-erdem-tasgin-cv-en.pdf";
 
@@ -177,7 +185,7 @@ export default async function RecruiterPage({
                     {project.individualContributions[typedLocale][0]}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-3 lg:col-span-2 lg:justify-end">
+                <div className="flex flex-wrap gap-3 lg:col-span-2 lg:flex-col lg:items-end lg:gap-1.5">
                   <Link
                     href={localePath(typedLocale, `/projects/${project.slug}`)}
                     className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline-offset-4 hover:underline"
@@ -185,8 +193,68 @@ export default async function RecruiterPage({
                     <span>{dict.home.projects.viewCaseStudy}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-light hover:text-ink hover:underline"
+                  >
+                    <span>{dict.recruiterPage.openGithubButton}</span>
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  {PROJECT_SLUG_TO_LAB_DEMO[project.slug] ? (
+                    <Link
+                      href={`${localePath(typedLocale, "/lab")}?demo=${PROJECT_SLUG_TO_LAB_DEMO[project.slug]}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink"
+                    >
+                      <FlaskConical className="h-3 w-3" aria-hidden="true" />
+                      <span>{dict.labPage.openInLabLabel}</span>
+                    </Link>
+                  ) : null}
                 </div>
               </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Interactive Engineering Demos Fast Index (Zero Heavy JS) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-display text-2xl font-bold text-ink">
+                {dict.recruiterPage.labDemosHeading}
+              </h2>
+              <p className="max-w-2xl text-sm text-slate-light">
+                {dict.recruiterPage.labDemosLead}
+              </p>
+            </div>
+            <Link
+              href={localePath(typedLocale, "/lab")}
+              className="inline-flex min-h-[38px] items-center gap-1.5 border border-ink px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
+            >
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{dict.recruiterPage.openLabButton}</span>
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {LAB_DEMOS.map((demo) => (
+              <Link
+                key={demo.id}
+                href={`${localePath(typedLocale, "/lab")}?demo=${demo.id}`}
+                className="flex flex-col justify-between gap-2 border border-[var(--hairline-light)] p-4 transition-colors hover:border-ink"
+              >
+                <div className="space-y-1">
+                  <span className="font-mono text-[11px] text-slate-light">
+                    {demo.language} · {demo.sourceFile}
+                  </span>
+                  <h3 className="font-display text-base font-semibold text-ink">
+                    {demo.title[typedLocale]}
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-light">
+                  {demo.tagline[typedLocale]}
+                </p>
+              </Link>
             ))}
           </div>
         </section>
@@ -240,6 +308,27 @@ export default async function RecruiterPage({
               <span>LinkedIn</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
+            <a
+              href={altPdfUrl}
+              download={altDownloadFilename}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{dict.recruiterPage.downloadAltCvButton}</span>
+            </a>
+            <Link
+              href={localePath(typedLocale, "/contact")}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              <span>{dict.recruiterPage.contactFormButton}</span>
+            </Link>
+            <Link
+              href={localePath(typedLocale, "/lab")}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              <FlaskConical className="h-4 w-4" aria-hidden="true" />
+              <span>{dict.recruiterPage.openLabButton}</span>
+            </Link>
             <Link
               href={localePath(typedLocale, "/assistant")}
               className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline-light)] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"

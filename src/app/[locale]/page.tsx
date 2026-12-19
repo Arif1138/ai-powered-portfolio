@@ -5,9 +5,12 @@ import { AskArifExperience } from "@/components/assistant/AskArifExperience";
 import { HomeMotionStage } from "@/components/home/HomeMotionStage";
 import { TechnicalDnaExplorer } from "@/components/home/TechnicalDnaExplorer";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
-import { getResumePdfUrl, PUBLIC_PROFILE, TECHNICAL_DNA } from "@/config/profile";
-import { FEATURED_PROJECTS, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
+import { PhaseHero3D } from "@/components/visuals/PhaseHero3D";
+import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
+import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
+import { TECHNICAL_DNA_CLUSTERS } from "@/config/technical-dna-graph";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
+import { getAllApprovedProjects } from "@/lib/github/catalog";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildHomeStructuredDataGraph } from "@/lib/seo/structured-data";
@@ -48,6 +51,7 @@ export default async function HomePage({
     slug: project.slug,
     title: project.title[typedLocale],
   }));
+  const allApprovedProjects = getAllApprovedProjects();
 
   return (
     <HomeMotionStage locale={typedLocale} projectSlugs={featuredMeta}>
@@ -104,6 +108,13 @@ export default async function HomePage({
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
+                  href={localePath(typedLocale, "/lab")}
+                  className="inline-flex items-center gap-2 border border-periwinkle/65 bg-periwinkle/15 px-5 py-3.5 text-sm font-semibold text-paper transition-colors hover:bg-periwinkle hover:text-obsidian"
+                >
+                  <span>{dict.home.hero.ctaLab}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
                   href={localePath(typedLocale, "/resume")}
                   className="inline-flex items-center gap-2 border border-[var(--hairline-dark)] bg-graphite/90 px-5 py-3.5 text-sm font-medium text-paper transition-colors hover:border-periwinkle hover:text-periwinkle"
                 >
@@ -111,7 +122,7 @@ export default async function HomePage({
                 </Link>
                 <Link
                   href={localePath(typedLocale, "/assistant")}
-                  className="inline-flex items-center gap-2 border border-periwinkle/55 bg-obsidian/80 px-5 py-3.5 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle hover:text-obsidian"
+                  className="inline-flex items-center gap-2 border border-periwinkle/45 bg-obsidian/80 px-5 py-3.5 text-sm font-medium text-periwinkle transition-colors hover:bg-periwinkle hover:text-obsidian"
                 >
                   <span>{dict.home.hero.ctaAssistant}</span>
                 </Link>
@@ -124,38 +135,14 @@ export default async function HomePage({
               </div>
             </div>
 
-            {/* Unboxed Vector Phase Anchor integrating cleanly with the full-viewport canvas */}
-            <div className="flex flex-col items-start justify-center gap-4 lg:col-span-4 lg:items-end">
-              <svg
-                viewBox="0 0 320 320"
-                role="img"
-                aria-label={dict.home.hero.phaseLabel}
-                className="h-auto w-full max-w-[300px] sm:max-w-[340px]"
-                fill="none"
-              >
-                <line x1="20" y1="160" x2="300" y2="160" stroke="rgba(240,240,232,0.14)" />
-                <line x1="160" y1="20" x2="160" y2="300" stroke="rgba(240,240,232,0.14)" />
-                <path
-                  data-hero-phase-path="outer"
-                  d="M 52 172 C 44 92, 118 42, 198 54 C 270 64, 286 144, 258 208 C 228 274, 134 286, 82 240 C 60 220, 56 196, 52 172 Z"
-                  stroke="rgba(240,240,232,0.7)"
-                  strokeWidth="1.35"
-                />
-                <path
-                  data-hero-phase-path="inner"
-                  d="M 96 164 C 92 114, 136 82, 186 90 C 232 98, 242 144, 222 186 C 202 228, 140 236, 110 206 C 98 194, 96 178, 96 164 Z"
-                  stroke="#9299FF"
-                  strokeWidth="1.65"
-                />
-                <circle cx="160" cy="160" r="5" fill="#9299FF" />
-                <circle cx="160" cy="160" r="14" stroke="#9299FF" strokeOpacity="0.45" />
-                <circle cx="198" cy="54" r="4" fill="#F0F0E8" />
-                <circle cx="258" cy="208" r="4" fill="#F0F0E8" />
-                <circle cx="96" cy="164" r="4" fill="#9299FF" />
-              </svg>
-              <p className="font-mono text-xs text-silver">
-                {dict.home.hero.phaseCaption}
-              </p>
+            {/* Lazy-Loaded Interactive 3D Three.js Dynamical System with Safe SVG Fallback */}
+            <div className="flex flex-col items-center justify-center lg:col-span-4">
+              <PhaseHero3D
+                label={dict.home.hero.phaseLabel}
+                caption={dict.home.hero.phaseCaption}
+                statusWebgl={dict.home.hero.hero3dStatusWebgl}
+                statusFallback={dict.home.hero.hero3dStatusFallback}
+              />
             </div>
           </div>
         </section>
@@ -287,8 +274,8 @@ export default async function HomePage({
             <TechnicalDnaExplorer
               locale={typedLocale}
               dict={dict}
-              nodes={TECHNICAL_DNA}
-              projects={PROJECTS_ALLOWLIST}
+              nodes={TECHNICAL_DNA_CLUSTERS}
+              projects={allApprovedProjects}
             />
           </div>
         </section>

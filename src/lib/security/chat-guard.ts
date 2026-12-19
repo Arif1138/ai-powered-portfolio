@@ -2,6 +2,10 @@ import { z } from "zod";
 
 export const ChatRequestSchema = z.object({
   locale: z.enum(["en", "tr"]).default("en"),
+  projectSlug: z
+    .string()
+    .regex(/^[a-z0-9-]{1,80}$/)
+    .optional(),
   messages: z
     .array(
       z.object({
