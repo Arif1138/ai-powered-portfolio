@@ -411,7 +411,7 @@ export function TechnicalDnaExplorer({
 
           <svg
             viewBox="0 0 520 400"
-            role="img"
+            role="group"
             aria-label={dict.home.dna.title}
             className="h-auto w-full select-none"
             fill="none"
@@ -552,7 +552,7 @@ export function TechnicalDnaExplorer({
                     fontFamily="var(--font-body)"
                   >
                     {node.shortLabel[locale]}
-                  </text>
+                  </text>{" "}
                   <text
                     x={x}
                     y={y + 13}

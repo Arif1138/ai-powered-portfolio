@@ -127,10 +127,11 @@ export async function POST(request: NextRequest) {
   const activeDemo = activeProject
     ? getLabDemoByProjectSlug(activeProject.slug)
     : undefined;
+  const labBase = locale === "tr" ? "/tr/lab" : "/lab";
   const contextBlock = activeProject
     ? `${retrieval.contextBlock}\n\n[Active Page Context]\nVisitor is currently viewing project "${activeProject.title.en}" (${activeProject.owner}/${activeProject.repo}, ${activeProject.repoUrl}).${
         activeDemo
-          ? ` An interactive browser adaptation exists at /lab?demo=${activeDemo.id}. Clearly distinguish original repository code features from browser-demo extensions.`
+          ? ` An interactive browser adaptation exists at ${labBase}?demo=${activeDemo.id}. Clearly distinguish original repository code features from browser-demo extensions.`
           : ""
       }`
     : retrieval.contextBlock;
