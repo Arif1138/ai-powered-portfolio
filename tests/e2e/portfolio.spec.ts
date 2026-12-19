@@ -628,4 +628,67 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await page.goto("/");
     await expect(page.locator("[data-hero-3d-mode='fallback']")).toBeVisible();
   });
+
+  test("supports Ask Arif AI 3.0 Recruiter prompt tab, sessionStorage reset, and Retry on failure", async ({
+    page,
+  }) => {
+    await page.goto("/assistant");
+
+    // Recruiter mode tab shows exact recruiter-oriented prompts
+    const recruiterTab = page.getByRole("tab", { name: /^Recruiter$/i });
+    await recruiterTab.click();
+    await expect(recruiterTab).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("button", { name: /Which projects have interactive demonstrations/i })
+    ).toBeVisible();
+
+    // Force a mock 500 error to verify Retry button appears cleanly
+    await page.route("**/api/chat", async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "TEST_ERR", message: "Simulated failure" }),
+      });
+    });
+
+    await page
+      .getByRole("button", { name: /Which projects have interactive demonstrations/i })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Simulated failure" })
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Retry/i })).toBeVisible();
+
+    // Switch mock to SSE response to test Copy Answer + New Conversation clear
+    await page.unroute("**/api/chat");
+    await page.route("**/api/chat", async (route) => {
+      const sse = [
+        'event: sources\ndata: [{"sourceTitle":"Interactive Engineering Lab","sourceType":"readme","repository":"Arif1138/ai-powered-portfolio","filePath":"src/lib/lab/registry.ts","publicUrl":"/lab"}]\n\n',
+        'event: delta\ndata: {"text":"Six projects have interactive browser demos in the Engineering Lab."}\n\n',
+        'event: done\ndata: {"provider":"gemini","model":"gemini-3.5-flash-lite","retrievalMode":"local-lexical","resolvedProjects":["snake-game-c"],"followUpSuggestions":["Tell me more about Snake Game."]}\n\n',
+      ].join("");
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream; charset=utf-8",
+        body: sse,
+      });
+    });
+
+    await page.getByRole("button", { name: /Retry/i }).click();
+    await expect(
+      page.getByText(/Six projects have interactive browser demos/i)
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Copy answer/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Tell me more about Snake Game/i })
+    ).toBeVisible();
+
+    // Verify New Conversation clears history and sessionStorage
+    await page.getByTestId("new-conversation-button").click();
+    await expect(
+      page.getByText(/Six projects have interactive browser demos/i)
+    ).toHaveCount(0);
+    const storedLen = await page.evaluate(() => window.sessionStorage.length);
+    expect(storedLen).toBe(0);
+  });
 });

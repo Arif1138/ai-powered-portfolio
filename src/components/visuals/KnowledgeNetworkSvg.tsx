@@ -112,25 +112,51 @@ export function mapCitationToNodeId(source: SourceCitation): string {
   if (haystack.includes("ghost-hunter") || haystack.includes("ghosthunter")) {
     return "ghost-hunter";
   }
-  if (haystack.includes("snake-game") || haystack.includes("snakegame")) {
+  if (
+    haystack.includes("snake-game") ||
+    haystack.includes("snakegame") ||
+    haystack.includes("demo=snake")
+  ) {
     return "snake-game-c";
   }
   if (haystack.includes("weather")) {
     return "weather-conditions-ww2";
   }
-  if (haystack.includes("lotka") || haystack.includes("differential")) {
+  if (
+    haystack.includes("lotka") ||
+    haystack.includes("differential") ||
+    haystack.includes("demo=lotka-volterra")
+  ) {
     return "lotka-volterra-ode";
   }
   if (
     haystack.includes("binary-search-tree") ||
+    haystack.includes("demo=bst") ||
+    haystack.includes("demo=game-of-life") ||
+    haystack.includes("demo=n-queens") ||
+    haystack.includes("demo=hanoi") ||
     haystack.includes("titanic") ||
     haystack.includes("warrior-battle-arena") ||
+    haystack.includes("smart-shopping") ||
+    haystack.includes("rent-a-car") ||
+    haystack.includes("course-registration") ||
+    haystack.includes("conway") ||
+    haystack.includes("n-queens") ||
+    haystack.includes("hanoi") ||
     haystack.includes("ai-powered-portfolio") ||
     haystack.includes("beyond the code")
   ) {
     return "additional";
   }
   return "profile";
+}
+
+function mapSlugToNodeId(slug: string): string {
+  if (slug === "ghost-hunter") return "ghost-hunter";
+  if (slug === "snake-game-c") return "snake-game-c";
+  if (slug === "weather-conditions-ww2") return "weather-conditions-ww2";
+  if (slug === "lotka-volterra-ode") return "lotka-volterra-ode";
+  return "additional";
 }
 
 function getStageText(stage: AssistantStage, dict: Dictionary): string {
@@ -155,6 +181,7 @@ function getStageText(stage: AssistantStage, dict: Dictionary): string {
 interface KnowledgeNetworkSvgProps {
   stage: AssistantStage;
   activeSources: SourceCitation[];
+  contextProjectSlugs?: string[];
   hoveredSourceUrl: string | null;
   retrievalMeta: RetrievalMeta | null;
   locale: Locale;
@@ -165,13 +192,17 @@ interface KnowledgeNetworkSvgProps {
 export function KnowledgeNetworkSvg({
   stage,
   activeSources,
+  contextProjectSlugs = [],
   hoveredSourceUrl,
   retrievalMeta,
   locale,
   dict,
   compact = false,
 }: KnowledgeNetworkSvgProps) {
-  const activeNodeIds = new Set(activeSources.map(mapCitationToNodeId));
+  const activeNodeIds = new Set([
+    ...activeSources.map(mapCitationToNodeId),
+    ...contextProjectSlugs.map(mapSlugToNodeId),
+  ]);
   const hoveredSource = hoveredSourceUrl
     ? activeSources.find((s) => s.publicUrl === hoveredSourceUrl)
     : undefined;

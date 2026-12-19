@@ -61,15 +61,15 @@ export function PhasePortraitField({ stateRef }: PhasePortraitFieldProps) {
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
+      const isCompact = width < 1024;
 
-      if (!reduced && !document.hidden) {
+      if (!reduced && !document.hidden && !isCompact) {
         timePhase += dt * 0.32;
       }
 
       const st = stateRef.current;
       const p = clamp(st.chapterProgress, 0, 6);
       const paper = clamp(st.paperMix, 0, 1);
-      const isCompact = width < 1024;
       const px = st.pointerX * (isCompact ? 8 : 22);
       const py = st.pointerY * (isCompact ? 6 : 16);
 
@@ -213,7 +213,7 @@ export function PhasePortraitField({ stateRef }: PhasePortraitFieldProps) {
       ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      if (!reduced) {
+      if (!reduced && !isCompact) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
@@ -221,7 +221,8 @@ export function PhasePortraitField({ stateRef }: PhasePortraitFieldProps) {
     const startOrRenderOnce = () => {
       window.cancelAnimationFrame(rafId);
       lastTs = 0;
-      if (reduced) {
+      const isCompact = width < 1024;
+      if (reduced || isCompact) {
         drawFrame(performance.now());
       } else if (!document.hidden) {
         rafId = window.requestAnimationFrame(drawFrame);

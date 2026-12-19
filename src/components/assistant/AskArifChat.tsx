@@ -6,9 +6,12 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Check,
+  Copy,
   FileCode2,
   FileText,
   FolderGit2,
+  RefreshCw,
   RotateCcw,
   Send,
   Square,
@@ -45,6 +48,7 @@ interface AskArifChatProps {
   };
   onStageChange?: (stage: AssistantStage) => void;
   onSourcesChange?: (sources: SourceCitation[]) => void;
+  onContextProjectsChange?: (slugs: string[]) => void;
   onRetrievalMetaChange?: (meta: RetrievalMeta | null) => void;
   onHoverSourceChange?: (publicUrl: string | null) => void;
 }
@@ -180,15 +184,22 @@ export function AskArifChat({
   projectContext,
   onStageChange,
   onSourcesChange,
+  onContextProjectsChange,
   onRetrievalMetaChange,
   onHoverSourceChange,
 }: AskArifChatProps) {
+  const storageKey = `ask-arif-v3:${locale}:${projectContext?.slug ?? "global"}`;
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
+  const [promptMode, setPromptMode] = useState<"general" | "recruiter">("general");
+  const [followUpSuggestions, setFollowUpSuggestions] = useState<string[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<AssistantStage>("idle");
   const [activeAssistantId, setActiveAssistantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const lastFailedQueryRef = useRef<string | null>(null);
+  const hydratedRef = useRef(false);
   const inputId = useId();
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -197,6 +208,54 @@ export function AskArifChat({
     () => createMarkdownComponents(locale),
     [locale]
   );
+
+  // Restore active-tab session memory (never persisted beyond tab session)
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          messages?: ChatMessageItem[];
+          followUps?: string[];
+          contextProjects?: string[];
+        };
+        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+          setMessages(parsed.messages.slice(-16));
+        }
+        if (Array.isArray(parsed.followUps)) {
+          setFollowUpSuggestions(parsed.followUps.slice(0, 3));
+        }
+        if (Array.isArray(parsed.contextProjects)) {
+          onContextProjectsChange?.(parsed.contextProjects);
+        }
+      }
+    } catch {
+      // sessionStorage may be unavailable in restricted contexts
+    } finally {
+      hydratedRef.current = true;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
+  // Persist active-tab conversation state (cleared immediately on New Conversation)
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      if (messages.length === 0) {
+        window.sessionStorage.removeItem(storageKey);
+      } else {
+        window.sessionStorage.setItem(
+          storageKey,
+          JSON.stringify({
+            messages: messages.slice(-16),
+            followUps: followUpSuggestions.slice(0, 3),
+          })
+        );
+      }
+    } catch {
+      // Ignore quota / privacy mode errors
+    }
+  }, [messages, followUpSuggestions, storageKey]);
 
   const updateStage = (next: AssistantStage) => {
     setStage(next);
@@ -214,6 +273,8 @@ export function AskArifChat({
     if (!trimmed || isLoading) return;
 
     setErrorMsg(null);
+    lastFailedQueryRef.current = null;
+    setFollowUpSuggestions([]);
     onRetrievalMetaChange?.(null);
     onSourcesChange?.([]);
     stickToBottomRef.current = true;
@@ -280,6 +341,7 @@ export function AskArifChat({
         }
 
         setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        lastFailedQueryRef.current = trimmed;
         updateStage("error");
         setErrorMsg(
           data.message ??
@@ -346,7 +408,17 @@ export function AskArifChat({
                   )
                 );
               } else if (currentEvent === "done" && payload && typeof payload === "object") {
-                const meta = payload as RetrievalMeta & { blocked?: boolean };
+                const meta = payload as RetrievalMeta & {
+                  blocked?: boolean;
+                  resolvedProjects?: string[];
+                  followUpSuggestions?: string[];
+                };
+                if (Array.isArray(meta.resolvedProjects)) {
+                  onContextProjectsChange?.(meta.resolvedProjects);
+                }
+                if (Array.isArray(meta.followUpSuggestions)) {
+                  setFollowUpSuggestions(meta.followUpSuggestions.slice(0, 3));
+                }
                 if (meta.blocked) {
                   didCompleteAsBlocked = true;
                   updateStage("blocked");
@@ -362,6 +434,7 @@ export function AskArifChat({
                 typeof payload?.message === "string"
               ) {
                 hadErrorEvent = true;
+                lastFailedQueryRef.current = trimmed;
                 updateStage("error");
                 setErrorMsg(payload.message);
               }
@@ -380,6 +453,7 @@ export function AskArifChat({
         updateStage("complete");
       } else {
         setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        lastFailedQueryRef.current = trimmed;
         updateStage("error");
         setErrorMsg(
           locale === "tr"
@@ -495,9 +569,41 @@ export function AskArifChat({
     );
   };
 
-  const suggestedQuestions =
-    projectContext?.suggestedQuestions ??
-    dict.home.assistantSection.suggestedQuestions;
+  const handleNewConversation = () => {
+    abortRef.current?.abort();
+    setMessages([]);
+    setInput("");
+    setErrorMsg(null);
+    setFollowUpSuggestions([]);
+    lastFailedQueryRef.current = null;
+    try {
+      window.sessionStorage.removeItem(storageKey);
+    } catch {
+      // Ignore
+    }
+    onSourcesChange?.([]);
+    onContextProjectsChange?.([]);
+    onRetrievalMetaChange?.(null);
+    updateStage("idle");
+  };
+
+  const handleCopyAnswer = async (id: string, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 1800);
+    } catch {
+      // Ignore clipboard denial in restricted browsers
+    }
+  };
+
+  const suggestedQuestions = projectContext?.suggestedQuestions
+    ? projectContext.suggestedQuestions
+    : promptMode === "recruiter"
+      ? dict.assistantPage.recruiterQuestions
+      : dict.home.assistantSection.suggestedQuestions;
 
   const hasMessages = messages.length > 0;
 
@@ -518,17 +624,63 @@ export function AskArifChat({
         </div>
       ) : null}
 
-      {/* Suggested questions (rich 2-column grid before conversation starts; compact horizontal rail after) */}
+      {/* Suggested questions (General vs Recruiter mode tabs + rich 2-column grid before conversation starts) */}
       <div className="mb-5 border-b border-[var(--hairline-dark)] pb-5">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <p className="text-xs font-medium text-periwinkle">
-            {dict.home.assistantSection.suggestedHeading}
-          </p>
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-medium text-periwinkle">
+              {dict.home.assistantSection.suggestedHeading}
+            </p>
+            {!projectContext ? (
+              <div
+                role="tablist"
+                aria-label="Prompt category"
+                className="inline-flex border border-[var(--hairline-dark)] bg-graphite/60 p-0.5 text-[11px]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={promptMode === "general"}
+                  onClick={() => setPromptMode("general")}
+                  className={`px-2 py-0.5 transition-colors ${
+                    promptMode === "general"
+                      ? "bg-paper font-semibold text-ink"
+                      : "text-silver hover:text-paper"
+                  }`}
+                >
+                  {dict.assistantPage.generalModeTab}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={promptMode === "recruiter"}
+                  onClick={() => setPromptMode("recruiter")}
+                  className={`px-2 py-0.5 transition-colors ${
+                    promptMode === "recruiter"
+                      ? "bg-paper font-semibold text-ink"
+                      : "text-silver hover:text-paper"
+                  }`}
+                >
+                  {dict.assistantPage.recruiterModeTab}
+                </button>
+              </div>
+            ) : null}
+          </div>
           {!hasMessages ? (
             <span className="hidden font-mono text-[11px] text-silver/70 sm:inline">
               RAG · {locale.toUpperCase()}
             </span>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              data-testid="new-conversation-button"
+              onClick={handleNewConversation}
+              className="inline-flex items-center gap-1.5 border border-[var(--hairline-dark)] px-2.5 py-1 text-[11px] font-medium text-silver transition-colors hover:border-periwinkle hover:text-periwinkle"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>{dict.assistantPage.newConversationButton}</span>
+            </button>
+          )}
         </div>
 
         {!hasMessages ? (
@@ -605,13 +757,41 @@ export function AskArifChat({
                       ? dict.assistantPage.visitorLabel
                       : "Ask Arif AI"}
                   </span>
-                  {isStreamingThisMessage ? (
-                    <span className="font-mono text-[11px] text-silver/80">
-                      {msg.content
-                        ? dict.assistantPage.stageStreaming
-                        : dict.assistantPage.stageRetrieving}
-                    </span>
-                  ) : null}
+                  <div className="flex items-center gap-2">
+                    {isStreamingThisMessage ? (
+                      <span className="font-mono text-[11px] text-silver/80">
+                        {msg.content
+                          ? dict.assistantPage.stageStreaming
+                          : dict.assistantPage.stageRetrieving}
+                      </span>
+                    ) : null}
+                    {msg.role === "assistant" &&
+                    msg.content &&
+                    !isStreamingThisMessage ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyAnswer(msg.id, msg.content)}
+                        aria-label={
+                          copiedId === msg.id
+                            ? dict.assistantPage.copiedLabel
+                            : dict.assistantPage.copyAnswerLabel
+                        }
+                        className="inline-flex items-center gap-1 border border-[var(--hairline-dark)] px-2 py-0.5 text-[11px] text-silver transition-colors hover:border-periwinkle hover:text-periwinkle"
+                      >
+                        {copiedId === msg.id ? (
+                          <>
+                            <Check className="h-3 w-3 text-periwinkle" aria-hidden="true" />
+                            <span className="text-periwinkle">{dict.assistantPage.copiedLabel}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            <span>{dict.assistantPage.copyAnswerLabel}</span>
+                          </>
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
 
                 {msg.content ? (
@@ -662,12 +842,45 @@ export function AskArifChat({
         </div>
       ) : null}
 
+      {!isLoading && followUpSuggestions.length > 0 && hasMessages ? (
+        <div className="mb-4 space-y-2 border-t border-[var(--hairline-dark)] pt-3">
+          <p className="text-[11px] font-medium text-periwinkle">
+            {dict.assistantPage.followUpHeading}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {followUpSuggestions.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => void sendQuestion(q)}
+                className="border border-periwinkle/35 bg-graphite/45 px-3 py-1.5 text-left text-xs text-silver transition-colors hover:border-periwinkle hover:text-paper"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       {errorMsg ? (
         <div
           role="alert"
-          className="mb-4 border border-red-400/50 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-red-400/50 bg-red-950/30 p-3 text-xs leading-relaxed text-red-200"
         >
-          {errorMsg}
+          <span>{errorMsg}</span>
+          {lastFailedQueryRef.current ? (
+            <button
+              type="button"
+              onClick={() => {
+                const retryText = lastFailedQueryRef.current;
+                if (retryText) void sendQuestion(retryText);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 border border-red-300/60 px-2.5 py-1 font-medium text-red-100 hover:bg-red-900/50"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <span>{dict.assistantPage.retryButton}</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -718,14 +931,9 @@ export function AskArifChat({
             {hasMessages && !isLoading ? (
               <button
                 type="button"
-                onClick={() => {
-                  setMessages([]);
-                  setErrorMsg(null);
-                  onSourcesChange?.([]);
-                  onRetrievalMetaChange?.(null);
-                  updateStage("idle");
-                }}
-                aria-label={dict.assistantPage.clearButton}
+                onClick={handleNewConversation}
+                aria-label={dict.assistantPage.newConversationButton}
+                title={dict.assistantPage.newConversationButton}
                 className="inline-flex items-center justify-center border border-[var(--hairline-dark)] px-3 py-3 text-silver transition-colors hover:border-paper hover:text-paper"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -733,6 +941,9 @@ export function AskArifChat({
             ) : null}
           </div>
         </div>
+        <p className="text-[11px] text-silver/70">
+          {dict.assistantPage.sessionOnlyHint}
+        </p>
       </form>
     </div>
   );

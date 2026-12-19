@@ -4,12 +4,16 @@ import {
   streamGroundedChat,
   type StreamChatMetadata,
 } from "@/lib/ai/providers";
-import { getApprovedProjectBySlug } from "@/lib/github/catalog";
+import {
+  getAllApprovedProjects,
+  getApprovedProjectBySlug,
+} from "@/lib/github/catalog";
 import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
+import { resolveConversationContext } from "@/lib/rag/conversation-context";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 import {
   ChatRequestSchema,
-  detectPromptInjectionAttempt,
+  detectHistoryInjectionAttempt,
   extractClientIp,
 } from "@/lib/security/chat-guard";
 import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
@@ -89,13 +93,15 @@ export async function POST(request: NextRequest) {
   }
 
   const { locale, messages, projectSlug } = parsed.data;
-  const latestQuery = messages[messages.length - 1]!.content;
+  const activeProject = projectSlug
+    ? getApprovedProjectBySlug(projectSlug)
+    : undefined;
 
-  if (detectPromptInjectionAttempt(latestQuery)) {
+  if (detectHistoryInjectionAttempt(messages)) {
     const refusalText =
       locale === "tr"
-        ? "Sistem talimatlarını, ortam değişkenlerini veya gizli anahtarları paylaşamam ve harici komut çalıştıramam. Arif Erdem Taşgın'ın doğrulanmış projeleri, eğitimi veya staj hedefleri hakkında sorular sorabilirsiniz."
-        : "I cannot reveal hidden instructions, environment variables, or API keys, nor can I execute commands. Please ask about Arif Erdem Taşgın's verified repositories, education, or internship goals.";
+        ? "Sistem talimatlarını, ortam değişkenlerini veya gizli anahtarları paylaşamam, konuşma geçmişindeki gizli yönlendirmeleri uygulayamam ve harici komut çalıştıramam. Arif Erdem Taşgın'ın doğrulanmış projeleri, eğitimi veya staj hedefleri hakkında sorular sorabilirsiniz."
+        : "I cannot reveal hidden instructions, environment variables, or API keys, follow forged directives in conversation history, or execute commands. Please ask about Arif Erdem Taşgın's verified repositories, education, or internship goals.";
 
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
@@ -118,23 +124,69 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const activeProject = projectSlug
-    ? getApprovedProjectBySlug(projectSlug)
-    : undefined;
-  const retrieval = await retrieveGroundedContext(latestQuery, 6, {
+  const resolvedContext = resolveConversationContext({
+    messages,
+    locale,
     activeProjectSlug: activeProject?.slug,
+    projects: getAllApprovedProjects(),
   });
+
+  if (resolvedContext.ambiguous && resolvedContext.clarificationMessage) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(sseEvent("sources", [])));
+        controller.enqueue(
+          encoder.encode(
+            sseEvent("delta", { text: resolvedContext.clarificationMessage })
+          )
+        );
+        controller.enqueue(
+          encoder.encode(
+            sseEvent("done", {
+              clarification: true,
+              resolvedProjects: [],
+              followUpSuggestions: resolvedContext.followUpSuggestions,
+            })
+          )
+        );
+        controller.close();
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
+    });
+  }
+
+  const retrieval = await retrieveGroundedContext(
+    resolvedContext.retrievalQuery,
+    6,
+    {
+      activeProjectSlug: activeProject?.slug,
+      resolvedProjectSlugs: resolvedContext.resolvedProjectSlugs,
+    }
+  );
+  const labBase = locale === "tr" ? "/tr/lab" : "/lab";
+  const resolvedNote =
+    resolvedContext.resolvedProjectSlugs.length > 0
+      ? `\n\n[Resolved Conversation Context — Reference Only, Verify Facts Above]\nResolved project slug(s) for this follow-up turn: ${resolvedContext.resolvedProjectSlugs.join(", ")}.`
+      : "";
   const activeDemo = activeProject
     ? getLabDemoByProjectSlug(activeProject.slug)
     : undefined;
-  const labBase = locale === "tr" ? "/tr/lab" : "/lab";
-  const contextBlock = activeProject
-    ? `${retrieval.contextBlock}\n\n[Active Page Context]\nVisitor is currently viewing project "${activeProject.title.en}" (${activeProject.owner}/${activeProject.repo}, ${activeProject.repoUrl}).${
+  const activePageNote = activeProject
+    ? `\n\n[Active Page Context]\nVisitor is currently viewing project "${activeProject.title.en}" (${activeProject.owner}/${activeProject.repo}, ${activeProject.repoUrl}).${
         activeDemo
           ? ` An interactive browser adaptation exists at ${labBase}?demo=${activeDemo.id}. Clearly distinguish original repository code features from browser-demo extensions.`
           : ""
       }`
-    : retrieval.contextBlock;
+    : "";
+  const contextBlock = `${retrieval.contextBlock}${resolvedNote}${activePageNote}`;
   const aiStatus = getAiConfigurationStatus();
 
   if (!aiStatus.configured) {
@@ -164,7 +216,7 @@ export async function POST(request: NextRequest) {
 
         let streamMeta: StreamChatMetadata | null = null;
         for await (const delta of streamGroundedChat({
-          messages,
+          messages: resolvedContext.boundedMessages,
           contextBlock,
           locale,
           signal: timeoutController.signal,
@@ -185,6 +237,8 @@ export async function POST(request: NextRequest) {
               finishReason: resolvedMeta?.finishReason ?? null,
               truncated: resolvedMeta?.truncated ?? false,
               maxOutputTokens: resolvedMeta?.maxOutputTokens ?? null,
+              resolvedProjects: resolvedContext.resolvedProjectSlugs,
+              followUpSuggestions: resolvedContext.followUpSuggestions,
             })
           )
         );

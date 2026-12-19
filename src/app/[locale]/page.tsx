@@ -51,7 +51,11 @@ export default async function HomePage({
     slug: project.slug,
     title: project.title[typedLocale],
   }));
-  const allApprovedProjects = getAllApprovedProjects();
+  const dnaProjectSummaries = getAllApprovedProjects().map((project) => ({
+    slug: project.slug,
+    title: project.title,
+    verifiedLanguages: project.verifiedLanguages,
+  }));
 
   return (
     <HomeMotionStage locale={typedLocale} projectSlugs={featuredMeta}>
@@ -256,7 +260,7 @@ export default async function HomePage({
         <section
           id="chapter-dna"
           aria-labelledby="dna-heading"
-          className="relative border-b border-[var(--hairline-dark)] bg-obsidian py-20 lg:py-28"
+          className="cv-auto relative border-b border-[var(--hairline-dark)] bg-obsidian py-20 lg:py-28"
         >
           <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 px-5 sm:px-8 lg:px-12">
             <div className="max-w-3xl space-y-4">
@@ -275,7 +279,7 @@ export default async function HomePage({
               locale={typedLocale}
               dict={dict}
               nodes={TECHNICAL_DNA_CLUSTERS}
-              projects={allApprovedProjects}
+              projects={dnaProjectSummaries}
             />
           </div>
         </section>
@@ -284,7 +288,7 @@ export default async function HomePage({
         <section
           id="chapter-projects"
           aria-labelledby="projects-heading"
-          className="relative border-b border-[var(--hairline-dark)] bg-obsidian"
+          className="cv-auto relative border-b border-[var(--hairline-dark)] bg-obsidian"
         >
           <div
             id="projects-pin-stage"
@@ -461,7 +465,7 @@ export default async function HomePage({
         <section
           id="chapter-assistant"
           aria-labelledby="assistant-heading"
-          className="relative border-b border-[var(--hairline-dark)] bg-graphite py-20 lg:py-28"
+          className="cv-auto relative border-b border-[var(--hairline-dark)] bg-graphite py-20 lg:py-28"
         >
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
             <AskArifExperience
@@ -477,7 +481,7 @@ export default async function HomePage({
         <section
           id="chapter-recruiter"
           aria-labelledby="recruiter-heading"
-          className="relative border-b border-[var(--hairline-light)] bg-paper py-16 text-ink lg:py-24"
+          className="cv-auto relative border-b border-[var(--hairline-light)] bg-paper py-16 text-ink lg:py-24"
         >
           <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 px-5 sm:px-8 lg:px-12">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -544,7 +548,7 @@ export default async function HomePage({
         <section
           id="chapter-contact"
           aria-labelledby="contact-heading"
-          className="relative bg-obsidian py-20 lg:py-28"
+          className="cv-auto relative bg-obsidian py-20 lg:py-28"
         >
           <div className="relative z-10 mx-auto grid max-w-[1440px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12 xl:pr-36">
             <div className="space-y-6 lg:col-span-7">

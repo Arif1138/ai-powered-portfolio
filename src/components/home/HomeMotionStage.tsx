@@ -154,8 +154,8 @@ export function HomeMotionStage({
           });
 
           if (!reduceMotion) {
-            // Scene 1: Hero entrance (SplitText + SVG equilibrium motif)
-            if (headline) {
+            // Scene 1: Hero entrance (SplitText on desktop only — avoids mobile LCP forced reflow)
+            if (isDesktop && headline) {
               splitInstance = SplitText.create(headline, {
                 type: "lines",
                 mask: "lines",

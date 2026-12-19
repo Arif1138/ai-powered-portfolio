@@ -417,6 +417,23 @@ export const trDictionary: Dictionary = {
     stageComplete: "Kaynaklı sentez tamamlandı",
     stageBlocked: "İstek güvenlik sınırı tarafından engellendi",
     stageError: "İstek kesildi veya limit aşıldı",
+    newConversationButton: "Yeni Sohbet",
+    copyAnswerLabel: "Yanıtı kopyala",
+    copiedLabel: "Kopyalandı",
+    retryButton: "Tekrar dene",
+    followUpHeading: "Önerilen devam soruları",
+    generalModeTab: "Genel",
+    recruiterModeTab: "İşe Alım",
+    sessionOnlyHint: "Sohbet belleği yalnızca aktif tarayıcı sekmesinde tutulur ve Yeni Sohbet ile tamamen temizlenir.",
+    recruiterQuestions: [
+      "Arif'in teknik becerilerini özetle.",
+      "Java deneyimini gösteren projeleri hangileri?",
+      "Yapay zekâ ve makine öğrenmesi alanında ne tür deneyimleri var?",
+      "GhostHunter projesindeki bireysel katkısı neydi?",
+      "Doğrulanmış becerileri hangi staj pozisyonlarıyla uyuşuyor?",
+      "Özgeçmişini (CV) nereden indirebilirim?",
+      "Hangi projelerin interaktif tarayıcı demosu bulunuyor?",
+    ],
     sourceTypes: {
       profile: "Profil",
       cv: "Özgeçmiş",
@@ -520,8 +537,8 @@ export const trDictionary: Dictionary = {
     subtitle: "Ziyaretçi verilerinin, GitHub senkronizasyonunun ve Ask Arif AI'ın çalışma ilkeleri.",
     sections: [
       {
-        heading: "1. Varsayılan Olarak Kalıcı Sohbet Kaydı Tutulmaz",
-        body: "Ask Arif AI konuşmaları yalnızca aktif tarayıcı oturumunuzda tutulur ve veritabanına kalıcı olarak kaydedilmez.",
+        heading: "1. Aktif Sekme Sohbet Belleği ve Kalıcı Kayıt Tutulmaması",
+        body: "Ask Arif AI konuşmaları devam sorularını anlayabilmek için yalnızca tarayıcınızın aktif sekme sessionStorage alanında tutulur; veritabanına kalıcı olarak kaydedilmez ve ziyaretçiler arasında paylaşılmaz. Yeni Sohbet düğmesiyle oturum geçmişini dilediğiniz an temizleyebilirsiniz.",
       },
       {
         heading: "2. Yalnızca Sunucu Taraflı Anahtarlar ve Açık Kaynaklar",

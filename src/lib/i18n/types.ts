@@ -329,6 +329,15 @@ export interface Dictionary {
     stageComplete: string;
     stageBlocked: string;
     stageError: string;
+    newConversationButton: string;
+    copyAnswerLabel: string;
+    copiedLabel: string;
+    retryButton: string;
+    followUpHeading: string;
+    generalModeTab: string;
+    recruiterModeTab: string;
+    sessionOnlyHint: string;
+    recruiterQuestions: string[];
     sourceTypes: {
       profile: string;
       cv: string;

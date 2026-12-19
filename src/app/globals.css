@@ -214,6 +214,13 @@ select {
   animation: ai-stream-fade-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@media (max-width: 1023px) {
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 760px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ai-cursor,
   .ai-rag-sweep,
