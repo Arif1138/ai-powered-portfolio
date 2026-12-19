@@ -1,97 +1,43 @@
-# BEYOND THE CODE — Arif Erdem Taşgın
+# Beyond the Code
 
-Interactive, AI-powered personal engineering portfolio of **Arif Erdem Taşgın** (Second-year Computer Engineering student at Marmara University, GitHub: [`Arif1138`](https://github.com/Arif1138)).
+[Open the portfolio](https://ai-powered-portfolio-xi.vercel.app/) · [Recruiter view](https://ai-powered-portfolio-xi.vercel.app/recruiter) · [Ask Arif AI](https://ai-powered-portfolio-xi.vercel.app/assistant) · [Türkçe](https://ai-powered-portfolio-xi.vercel.app/tr)
 
-It pairs an editorial scroll-driven showcase (**PHASE PORTRAIT**) with a source-grounded Retrieval-Augmented Generation assistant (**Ask Arif AI**) and a fast, zero-animation **Recruiter View**.
+A bilingual Next.js portfolio that lets visitors ask questions about my projects and follow the evidence back to GitHub. I directed the project and reviewed the implementation and tests with AI coding assistance.
 
----
+## Try a question
 
-## Core Capabilities
+Ask **“How do N-Queens, HanoiTower and Queues differ?”** A similarity search can return several passages about one project and leave the others out. The [retrieval layer](src/lib/rag/retrieval.ts) detects project names and includes their summaries alongside the highest-ranked matches.
 
-- **PHASE PORTRAIT Scroll Storytelling:** 7-chapter GSAP (`ScrollTrigger`, `SplitText`, `DrawSVGPlugin`, `ScrollToPlugin`) narrative driven by *The Phase Construct* SVG, transitioning cleanly across dark Obsidian (`#08090C`) and light Paper (`#F0F0E8`) bands with full `prefers-reduced-motion` and mobile responsiveness.
-- **Automated GitHub Discovery & Daily RAG Sync:** `.github/workflows/sync-github.yml` runs daily (and manually via `workflow_dispatch`) to discover eligible new public repositories under `Arif1138` plus manual external collaborations (`PROJECT_DISCOVERY_CONFIG`), filter out private/fork/empty/compiled-only repos, detect renames and deletions by stable numeric `repoId`, update `All Projects` & `src/data/snapshots/github-snapshot.json` only on real changes, and incrementally sync `Supabase pgvector` via `npm run ingest:knowledge`.
-- **Ask Arif AI (Grounded RAG):** Hybrid semantic (`Supabase pgvector` HNSW) + full-text (`tsvector` RRF) + structured metadata retrieval with Google Gemini (`gemini-3.5-flash-lite` / `gemini-embedding-001`) primary and OpenAI (`gpt-4o-mini` / `text-embedding-3-small`) fallback, strict system instructions, prompt-injection defense, rate limiting, and clickable source citations.
-- **Recruiter Fast-Track & Bilingual i18n (EN / TR):** Prefix-free default English (`/`) and Turkish (`/tr/...`) routes with compile-time dictionary key parity, dedicated `/recruiter` summary, `/resume`, `/projects/[slug]` case studies, and SEO/Open Graph/JSON-LD schemas.
-- **Honest Fallbacks:** Missing API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`), unuploaded PDF CV, and unverified public email never produce fake AI responses or fake contact submissions.
+## Follow the data
 
----
+1. A [daily GitHub Actions workflow](.github/workflows/sync-github.yml) updates the public project catalog. The [discovery rules](src/lib/github/discovery.ts) filter the candidate repositories.
+2. The [indexer](scripts/ingest-knowledge.ts) compares content hashes and embeds changed documents. Supabase stores text and vectors for hybrid search.
+3. The [chat route](src/app/api/chat/route.ts) validates input, checks the shared quota and streams the answer with source links. The [provider module](src/lib/ai/providers.ts) supports Gemini and OpenAI.
+4. Visitors can switch between English and Turkish or use the recruiter view to skip scroll animations.
 
-## Quickstart
+## Local development
 
-### Prerequisites
-- **Node.js `22.20+`** and **npm `10+`** (on this Windows workstation, Node lives at `C:\Users\arife\AppData\Local\aurelia-tools\node` and PowerShell scripts use `npm.cmd` / `npx.cmd`).
+Use Node.js 22.20+ and npm 10+. From the project root, run the following commands.
 
-### Installation & Local Development
 ```bash
-npm install
-cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
-On Windows PowerShell 5.1:
-```powershell
-$env:Path = "C:\Users\arife\AppData\Local\aurelia-tools\node;" + $env:Path
-npm.cmd install
-Copy-Item .env.example .env.local
-npm.cmd run dev
-```
+Open [localhost:3000](http://localhost:3000). The public portfolio uses the checked-in snapshot. To enable optional services, copy `.env.example` to `.env.local` and follow the [deployment guide](docs/DEPLOYMENT.md). Keep server credentials out of Git.
 
-### Key Scripts
-| Script | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production Next.js bundle |
-| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |
-| `npm run lint` | Run ESLint (`next/core-web-vitals`, `next/typescript`) |
-| `npm run test` | Run Vitest unit & integration tests |
-| `npm run test:e2e` | Run Playwright end-to-end tests |
-| `npm run sync:github` | Sync allowlisted solo + team GitHub repos into verified snapshot |
-| `npm run ingest:knowledge` | Index approved corpus into Supabase `pgvector` (supports `--dry-run`) |
-| `npm run eval:rag` | Run 32-question RAG retrieval & prompt-injection evaluation |
+Production chat requires the Supabase quota service. If quota checks are unavailable, chat returns HTTP 503. See the [database migrations](supabase/migrations) for the retrieval and rate-limit functions. Contact delivery uses Resend and a separate quota.
 
----
+## Verification
 
-## Repository Structure
+| Command | What it checks |
+| --- | --- |
+| `npm run typecheck` and `npm run lint` | Types and lint rules |
+| `npm test` | Unit and integration behavior |
+| `npm run eval:rag` | Retrieval and injection checks in the [evaluation set](tests/eval/rag-eval-dataset.json) |
+| `npm run build` | Production build |
+| `npm run test:e2e` | Browser flows in desktop and mobile layouts |
 
-```text
-src/
-├── app/
-│   ├── [locale]/                 # 'en' (prefix-free '/') and 'tr' ('/tr/...') routes
-│   ├── api/                      # /api/chat, /api/contact, /api/health
-│   ├── icon.svg                  # SVG favicon
-│   ├── opengraph-image.tsx       # Dynamic 1200x630 PNG social card
-│   ├── robots.ts & sitemap.ts    # Search engine discovery
-│   └── not-found.tsx             # Custom 404
-├── config/
-│   ├── profile.ts                # Owner-editable public profile & review checklist
-│   └── projects-allowlist.ts     # Featured (4) + Additional (3) allowlisted repos
-├── components/                   # Header, Footer, MotionStage, DNA graph, AskArifChat, ContactForm
-├── data/snapshots/               # Verified GitHub snapshot JSON
-└── lib/
-    ├── ai/                       # System prompt & Gemini/OpenAI provider abstraction
-    ├── github/                   # REST + raw fallback client, sanitizer, snapshot loader
-    ├── i18n/                     # EN & TR dictionaries with type parity
-    ├── motion/                   # GSAP plugin registration & matchMedia helpers
-    ├── rag/                      # Corpus builder, chunker, hybrid retrieval
-    ├── security/                 # Zod request guard, injection detector, rate limiter
-    └── seo/                      # JSON-LD Person & SoftwareSourceCode builders
-supabase/migrations/              # 001_rag_schema.sql (pgvector + HNSW + RRF RPC)
-scripts/                          # sync-github.ts, ingest-knowledge.ts, eval-rag.ts
-docs/                             # Educational architecture & interview preparation guides
-```
+The [Playwright configuration](playwright.config.ts) uses Chrome and a Windows startup command. Build first. The source-card test needs a working quota backend or a local test double when running the production server.
 
----
-
-## Pending Owner & External Configuration
-
-1. **AI Assistant (`Ask Arif AI`):** Add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) to `.env.local` / Vercel env vars. Optionally configure `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, apply [`supabase/migrations/001_rag_schema.sql`](supabase/migrations/001_rag_schema.sql), and run `npm run ingest:knowledge`.
-2. **Contact Form Delivery:** Add `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL`.
-3. **Owner Profile Items (in [`src/config/profile.ts`](src/config/profile.ts)):** Supply `publicEmail` and upload an approved PDF CV (`public/resume/...`) and set `resumePdfUrl`.
-
----
-
-## Attribution & Engineering Transparency
-
-- **Portfolio Web Platform & RAG Engineering:** Built collaboratively with AI agent assistance using Next.js App Router, GSAP, Supabase `pgvector`, and Vitest/Playwright.
-- **Verified Software & ML Projects:** All technical evidence, algorithms, and code excerpts belong to Arif Erdem Taşgın's public repositories (and the 3-developer JavaFX `GhostHunter` collaboration at `yakup-efe-akca/ghost-hunter-game`, where individual vs. teammate roles are explicitly documented).
-- **Further Reading:** See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md), [`docs/MOTION-SYSTEM.md`](docs/MOTION-SYSTEM.md), [`docs/RAG-PIPELINE.md`](docs/RAG-PIPELINE.md), [`docs/SECURITY.md`](docs/SECURITY.md), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`docs/TESTING.md`](docs/TESTING.md), and [`docs/INTERVIEW-PREPARATION.md`](docs/INTERVIEW-PREPARATION.md).
+[Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN-SYSTEM.md) · [Motion](docs/MOTION-SYSTEM.md) · [RAG pipeline](docs/RAG-PIPELINE.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md)
