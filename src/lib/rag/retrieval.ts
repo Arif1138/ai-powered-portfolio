@@ -265,7 +265,7 @@ const LAB_QUERY_PATTERN =
   /(?<![\p{L}\p{N}])(demo\p{L}*|lab|laboratuvar\p{L}*|tarayıcı\p{L}*|uyarlama\p{L}*|browser|visualizer|görselleştir\p{L}*|interactive|etkileşimli|interaktif|simulation|simülasyon\p{L}*|fark\p{L}*|differ\p{L}*|orijinal\s+(?:[\p{L}\p{N}]+\s+)?kod\p{L}*|original\s+(?:[\p{L}\p{N}]+\s+)?code|deneyebilirim|try\s+(?:it|this|the)\s+demo)(?![\p{L}\p{N}])/iu;
 
 const ACTIVITY_QUERY_PATTERN =
-  /(?<![\p{L}\p{N}])(how\s+many\s+projects|kaç\s+proje|toplam\s+proje|github\s+activity|github\s+aktivite\p{L}*|aktivite\s+panosu|activity\s+dashboard|contribution\p{L}*|katkı\s+(?:takvim|sayı|ısı|harita)\p{L}*|heatmap|recently\s+updated|son\s+güncellen\p{L}*|yakın\s+zamanda\s+güncellen\p{L}*|language\s+distribution|dil\s+dağılım\p{L}*|which\s+(?:programming\s+)?languages\s+appear|hangi\s+(?:programlama\s+)?diller|team\s+projects|ekip\s+proje\p{L}*|ortak\s+proje\p{L}*)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(how\s+many\s+(?:projects|of\s+them)|kaç\s+proje|kaç\s+(?:tanesi\s+)?kişisel|toplam\s+proje|github\s+activity|github\s+aktivite\p{L}*|github\s+(?:katkı|contribution)\p{L}*|aktivite\s+panosu|activity\s+dashboard|contribution\p{L}*|katkı\s+(?:takvim|sayı|ısı|harita|istatistik)\p{L}*|heatmap|recently\s+updated|most\s+recently\s+updated|en\s+son\s+güncellen\p{L}*|son\s+güncellen\p{L}*|yakın\s+zamanda\s+güncellen\p{L}*|language\s+distribution|dil\s+dağılım\p{L}*|which\s+(?:programming\s+)?languages\s+(?:appear|are\s+used)|languages?\s+(?:are\s+used|appear)|hangi\s+(?:programlama\s+)?diller|personal\s+and\s+how\s+many\s+are\s+team|kişisel.*ekip|team\s+projects|ekip\s+proje\p{L}*|ortak\s+proje\p{L}*)(?![\p{L}\p{N}])/iu;
 
 function matchesLabQuery(query: string): boolean {
   return (

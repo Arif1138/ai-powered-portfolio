@@ -418,7 +418,7 @@ export function buildApprovedKnowledgeDocuments(
     `Programming Languages Across Verified Public Repositories (NOT personal proficiency scores): ${languageLines}.`,
     `Most Recently Updated/Pushed Repositories (note: push timestamps reflect repository pushes, NOT necessarily personal commit timestamps): ${recentlyUpdated}.`,
     `Team Attribution Rule: Activity on team repositories such as yakup-efe-akca/ghost-hunter-game is tracked separately as team repository activity and is never counted as Arif's personal contribution total.`,
-    `Snapshot Synced At (UTC): ${activityModel.syncStatus.syncedAt} (source: ${activityModel.syncStatus.source}, stale: ${activityModel.syncStatus.isStale}).`,
+    `Synchronized via daily GitHub snapshot (public data only).`,
   ].join("\n");
 
   docs.push(

@@ -329,6 +329,11 @@ const CONTRIBUTION_GRAPHQL_QUERY = `
         totalPullRequestContributions
         totalIssueContributions
         restrictedContributionsCount
+        commitContributionsByRepository(maxRepositories: 100) {
+          repository {
+            isPrivate
+          }
+        }
         contributionCalendar {
           totalContributions
           weeks {
@@ -354,6 +359,9 @@ interface RawContributionGraphQLResponse {
         totalPullRequestContributions?: unknown;
         totalIssueContributions?: unknown;
         restrictedContributionsCount?: unknown;
+        commitContributionsByRepository?: Array<{
+          repository?: { isPrivate?: unknown } | null;
+        }>;
         contributionCalendar?: {
           totalContributions?: unknown;
           weeks?: Array<{
@@ -462,7 +470,17 @@ export async function fetchPublicContributionCalendar(
         : null;
 
     // Hard privacy rule: never publish private/restricted contribution counts
-    if (restrictedCount !== null && restrictedCount > 0) {
+    // Also inspect commitContributionsByRepository so private repos are never leaked
+    // even when restrictedContributionsCount is 0 under an authenticated token.
+    const hasPrivateRepoContribution = Array.isArray(
+      collection.commitContributionsByRepository
+    )
+      ? collection.commitContributionsByRepository.some(
+          (entry) => entry?.repository?.isPrivate === true
+        )
+      : false;
+
+    if ((restrictedCount !== null && restrictedCount > 0) || hasPrivateRepoContribution) {
       return emptyUnavailableCalendar("restricted-contributions-detected");
     }
 

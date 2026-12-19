@@ -184,6 +184,49 @@ describe("PHASE PORTRAIT 3.1 — Engineering Activity Pipeline, Dashboard Logic 
     expect(restricted.unavailableReason).toBe("restricted-contributions-detected");
     expect(restricted.totalContributions).toBeNull();
 
+    // Even when restrictedContributionsCount === 0, private repos inside commitContributionsByRepository MUST be blocked
+    vi.restoreAllMocks();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            user: {
+              contributionsCollection: {
+                totalCommitContributions: 5,
+                totalRepositoryContributions: 1,
+                totalPullRequestContributions: 0,
+                totalIssueContributions: 0,
+                restrictedContributionsCount: 0,
+                commitContributionsByRepository: [
+                  { repository: { isPrivate: true } },
+                ],
+                contributionCalendar: {
+                  totalContributions: 6,
+                  weeks: [
+                    {
+                      firstDay: "2026-12-13",
+                      contributionDays: [
+                        {
+                          date: "2026-12-14",
+                          contributionCount: 6,
+                          contributionLevel: "SECOND_QUARTILE",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+        { status: 200 }
+      )
+    );
+    const privateRepoLeak = await fetchPublicContributionCalendar("Arif1138");
+    expect(privateRepoLeak.status).toBe("unavailable");
+    expect(privateRepoLeak.unavailableReason).toBe("restricted-contributions-detected");
+    expect(privateRepoLeak.totalContributions).toBeNull();
+
     // Valid response -> available
     vi.restoreAllMocks();
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
@@ -453,21 +496,39 @@ describe("PHASE PORTRAIT 3.1 — Engineering Activity Pipeline, Dashboard Logic 
     expect(plan.docsToUpsert).toHaveLength(0);
     expect(plan.staleKeys).toHaveLength(0);
 
-    // Local lexical RAG surfaces activity:github-summary for EN & TR queries
+    // Changing ONLY syncedAt timestamp must NOT change activity:github-summary contentHash
+    const { getVerifiedGitHubSnapshot } = await import("@/lib/github/snapshot");
+    const baseBundle = getVerifiedGitHubSnapshot();
+    const driftedDocs = buildApprovedKnowledgeDocuments({
+      ...baseBundle,
+      syncedAt: "2099-01-01T00:00:00.000Z",
+    });
+    const driftedActivityDoc = driftedDocs.find((d) => d.sourceKey === "activity:github-summary");
+    expect(driftedActivityDoc?.contentHash).toBe(activityDoc?.contentHash);
+
+    // Local lexical RAG surfaces activity:github-summary for all 5 requested EN & TR queries
     const prevUrl = process.env.SUPABASE_URL;
     delete process.env.SUPABASE_URL;
     try {
-      const enRes = await retrieveGroundedContext(
-        "Where can I see Arif's GitHub activity and how many projects has he developed?",
-        6
-      );
-      expect(enRes.chunks.some((c) => c.sourceKey === "activity:github-summary")).toBe(true);
-
-      const trRes = await retrieveGroundedContext(
-        "Arif'in GitHub aktivite panosunu nerede görebilirim ve kaç projesi var?",
-        6
-      );
-      expect(trRes.chunks.some((c) => c.sourceKey === "activity:github-summary")).toBe(true);
+      const queries = [
+        "Arif'in portföyünde kaç proje var?",
+        "Bunlardan kaçı kişisel, kaçı ekip projesi?",
+        "GitHub depolarında hangi programlama dilleri kullanılıyor?",
+        "En son güncellenen projeleri hangileri?",
+        "GitHub katkı istatistiklerini nerede görebilirim?",
+        "How many projects are in Arif's portfolio?",
+        "How many of them are personal and how many are team projects?",
+        "Which programming languages are used in his GitHub repositories?",
+        "Which projects were most recently updated?",
+        "Where can I see his GitHub contribution statistics?",
+      ];
+      for (const q of queries) {
+        const res = await retrieveGroundedContext(q, 6);
+        expect(
+          res.chunks.some((c) => c.sourceKey === "activity:github-summary"),
+          `Expected activity:github-summary for query: ${q}`
+        ).toBe(true);
+      }
     } finally {
       if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
     }
