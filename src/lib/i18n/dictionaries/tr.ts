@@ -23,7 +23,7 @@ export const trDictionary: Dictionary = {
       lab:
         "Arif Erdem Taşgın'ın doğrulanmış C, Java ve Python projelerinin etkileşimli tarayıcı uyarlamaları: Snake dairesel kuyruk, BST, Conway's Game of Life, N-Queens, Lotka-Volterra RK4 ve Hanoi Kuleleri.",
       assistant:
-        "Ask Arif AI — onaylı profil bilgileri ve açık GitHub depolarından kaynaklı yanıt üreten RAG tabanlı portföy asistanı.",
+        "Ask Arif AI — Arif Erdem Taşgın'ın onaylı profil bilgileri, Mühendislik Laboratuvarı ve açık GitHub depolarından kaynaklı yanıt üreten RAG asistanı.",
       recruiter:
         "Arif Erdem Taşgın (Arif Erdem Tasgin) için hızlı işe alım özeti: eğitim, beceriler, öne çıkan projeler, CV indirme, GitHub ve LinkedIn.",
       resume:

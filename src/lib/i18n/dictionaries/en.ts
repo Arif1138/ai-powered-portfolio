@@ -23,7 +23,7 @@ export const enDictionary: Dictionary = {
       lab:
         "Interactive browser adaptations of Arif Erdem Taşgın's verified C, Java, and Python projects: Snake circular queue, BST, Conway's Game of Life, N-Queens, Lotka-Volterra RK4, and Tower of Hanoi.",
       assistant:
-        "Ask Arif AI — a source-grounded RAG portfolio assistant answering questions from approved profile facts and public GitHub repositories.",
+        "Ask Arif AI — source-grounded RAG portfolio assistant for Arif Erdem Taşgın using approved profile facts, Engineering Lab demos, and public GitHub.",
       recruiter:
         "Fast recruiter overview for Arif Erdem Taşgın (Arif Erdem Tasgin): education, skills, featured projects, CV downloads, GitHub, and LinkedIn.",
       resume:

@@ -26,15 +26,13 @@ import type {
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
+import {
+  sanitizeStoredSession,
+  type StoredChatMessage,
+} from "@/lib/rag/session-storage";
 import type { SourceCitation } from "@/lib/rag/types";
 
-interface ChatMessageItem {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  sources?: SourceCitation[];
-  isStatusNotice?: boolean;
-}
+type ChatMessageItem = StoredChatMessage;
 
 interface AskArifChatProps {
   locale: Locale;
@@ -193,12 +191,15 @@ export function AskArifChat({
   const [input, setInput] = useState("");
   const [promptMode, setPromptMode] = useState<"general" | "recruiter">("general");
   const [followUpSuggestions, setFollowUpSuggestions] = useState<string[]>([]);
+  const [contextProjects, setContextProjects] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<AssistantStage>("idle");
   const [activeAssistantId, setActiveAssistantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const lastFailedQueryRef = useRef<string | null>(null);
+  const sessionIdRef = useRef(0);
+  const requestIdRef = useRef(0);
   const hydratedRef = useRef(false);
   const inputId = useId();
   const abortRef = useRef<AbortController | null>(null);
@@ -211,29 +212,52 @@ export function AskArifChat({
 
   // Restore active-tab session memory (never persisted beyond tab session)
   useEffect(() => {
+    sessionIdRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    hydratedRef.current = false;
+
+    setMessages([]);
+    setFollowUpSuggestions([]);
+    setContextProjects([]);
+    setErrorMsg(null);
+    setIsLoading(false);
+    setActiveAssistantId(null);
+    lastFailedQueryRef.current = null;
+
     try {
       const raw = window.sessionStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          messages?: ChatMessageItem[];
-          followUps?: string[];
-          contextProjects?: string[];
-        };
-        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
-          setMessages(parsed.messages.slice(-16));
+      if (raw !== null) {
+        const sanitized = sanitizeStoredSession(raw);
+        if (sanitized.valid) {
+          setMessages(sanitized.messages);
+          setFollowUpSuggestions(sanitized.followUps);
+          setContextProjects(sanitized.contextProjects);
+          onContextProjectsChange?.(sanitized.contextProjects);
+          const lastWithSources = [...sanitized.messages]
+            .reverse()
+            .find((m) => m.role === "assistant" && m.sources && m.sources.length > 0);
+          onSourcesChange?.(lastWithSources?.sources ?? []);
+        } else {
+          window.sessionStorage.removeItem(storageKey);
+          onContextProjectsChange?.([]);
+          onSourcesChange?.([]);
         }
-        if (Array.isArray(parsed.followUps)) {
-          setFollowUpSuggestions(parsed.followUps.slice(0, 3));
-        }
-        if (Array.isArray(parsed.contextProjects)) {
-          onContextProjectsChange?.(parsed.contextProjects);
-        }
+      } else {
+        onContextProjectsChange?.([]);
+        onSourcesChange?.([]);
       }
     } catch {
       // sessionStorage may be unavailable in restricted contexts
     } finally {
       hydratedRef.current = true;
     }
+
+    return () => {
+      sessionIdRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
 
@@ -241,21 +265,26 @@ export function AskArifChat({
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      if (messages.length === 0) {
+      const nonEmptyMessages = messages
+        .filter((m) => m.content.trim().length > 0)
+        .slice(-16);
+      if (nonEmptyMessages.length === 0) {
         window.sessionStorage.removeItem(storageKey);
       } else {
         window.sessionStorage.setItem(
           storageKey,
           JSON.stringify({
-            messages: messages.slice(-16),
+            version: 1,
+            messages: nonEmptyMessages,
             followUps: followUpSuggestions.slice(0, 3),
+            contextProjects: contextProjects.slice(0, 6),
           })
         );
       }
     } catch {
       // Ignore quota / privacy mode errors
     }
-  }, [messages, followUpSuggestions, storageKey]);
+  }, [messages, followUpSuggestions, contextProjects, storageKey]);
 
   const updateStage = (next: AssistantStage) => {
     setStage(next);
@@ -298,6 +327,9 @@ export function AskArifChat({
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const reqSession = sessionIdRef.current;
+    const reqId = ++requestIdRef.current;
+    const isStaleRequest = () => sessionIdRef.current !== reqSession;
 
     try {
       const response = await fetch("/api/chat", {
@@ -307,12 +339,17 @@ export function AskArifChat({
         body: JSON.stringify({
           locale,
           ...(projectContext?.slug ? { projectSlug: projectContext.slug } : {}),
-          messages: nextHistory.slice(-10).map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
+          messages: nextHistory
+            .filter((m) => m.content.trim().length > 0)
+            .slice(-10)
+            .map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
         }),
       });
+
+      if (isStaleRequest()) return;
 
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as {
@@ -320,6 +357,8 @@ export function AskArifChat({
           message?: string;
           retrievedSources?: SourceCitation[];
         };
+
+        if (isStaleRequest()) return;
 
         if (response.status === 503 && data.code === "AI_NOT_CONFIGURED") {
           const sources = data.retrievedSources ?? [];
@@ -340,7 +379,10 @@ export function AskArifChat({
           return;
         }
 
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        // Remove both the empty assistant slot and the paired failed user prompt so Retry won't duplicate it
+        setMessages((prev) =>
+          prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
+        );
         lastFailedQueryRef.current = trimmed;
         updateStage("error");
         setErrorMsg(
@@ -366,6 +408,10 @@ export function AskArifChat({
 
       while (true) {
         const { done, value } = await reader.read();
+        if (isStaleRequest()) {
+          void reader.cancel().catch(() => undefined);
+          return;
+        }
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
@@ -373,6 +419,7 @@ export function AskArifChat({
         buffer = lines.pop() ?? "";
 
         for (const rawLine of lines) {
+          if (isStaleRequest()) return;
           const line = rawLine.trimEnd();
           if (line.startsWith("event:")) {
             currentEvent = line.slice(6).trim();
@@ -414,7 +461,9 @@ export function AskArifChat({
                   followUpSuggestions?: string[];
                 };
                 if (Array.isArray(meta.resolvedProjects)) {
-                  onContextProjectsChange?.(meta.resolvedProjects);
+                  const nextProjects = meta.resolvedProjects.slice(0, 6);
+                  setContextProjects(nextProjects);
+                  onContextProjectsChange?.(nextProjects);
                 }
                 if (Array.isArray(meta.followUpSuggestions)) {
                   setFollowUpSuggestions(meta.followUpSuggestions.slice(0, 3));
@@ -435,6 +484,11 @@ export function AskArifChat({
               ) {
                 hadErrorEvent = true;
                 lastFailedQueryRef.current = trimmed;
+                if (!sawFirstToken) {
+                  setMessages((prev) =>
+                    prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
+                  );
+                }
                 updateStage("error");
                 setErrorMsg(payload.message);
               }
@@ -445,14 +499,23 @@ export function AskArifChat({
         }
       }
 
+      if (isStaleRequest()) return;
+
       if (!didCompleteAsBlocked && !hadErrorEvent) {
         updateStage("complete");
       }
     } catch (err) {
+      if (isStaleRequest()) return;
+
       if ((err as Error).name === "AbortError") {
+        setMessages((prev) =>
+          prev.filter((m) => !(m.id === assistantId && !m.content.trim()))
+        );
         updateStage("complete");
       } else {
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        setMessages((prev) =>
+          prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
+        );
         lastFailedQueryRef.current = trimmed;
         updateStage("error");
         setErrorMsg(
@@ -462,9 +525,11 @@ export function AskArifChat({
         );
       }
     } finally {
-      abortRef.current = null;
-      setActiveAssistantId(null);
-      setIsLoading(false);
+      if (requestIdRef.current === reqId) {
+        abortRef.current = null;
+        setActiveAssistantId(null);
+        setIsLoading(false);
+      }
     }
   };
 
@@ -570,11 +635,16 @@ export function AskArifChat({
   };
 
   const handleNewConversation = () => {
+    sessionIdRef.current += 1;
     abortRef.current?.abort();
+    abortRef.current = null;
+    setIsLoading(false);
+    setActiveAssistantId(null);
     setMessages([]);
     setInput("");
     setErrorMsg(null);
     setFollowUpSuggestions([]);
+    setContextProjects([]);
     lastFailedQueryRef.current = null;
     try {
       window.sessionStorage.removeItem(storageKey);

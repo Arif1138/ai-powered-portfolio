@@ -137,32 +137,32 @@ const ORDINAL_RULES: { index: number | "last"; pattern: RegExp }[] = [
   {
     index: 0,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+first|first\s+(?:one|project|repo)|1st|ilk\s*(?:proje|depo|olan)?|birinci\s*(?:proje|depo|olan)?|1\.\s*proje)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+first|first\s+(?:one|project|repo)|1st|ilk\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|birinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|1\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: 1,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+second|second\s+(?:one|project|repo)|2nd|ikinci\s*(?:proje|depo|olan)?|2\.\s*proje)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+second|second\s+(?:one|project|repo)|2nd|ikinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|2\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: 2,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+third|third\s+(?:one|project|repo)|3rd|üçüncü\s*(?:proje|depo|olan)?|3\.\s*proje)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+third|third\s+(?:one|project|repo)|3rd|üçüncü\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|3\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: 3,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+fourth|fourth\s+(?:one|project|repo)|4th|dördüncü\s*(?:proje|depo|olan)?|4\.\s*proje)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+fourth|fourth\s+(?:one|project|repo)|4th|dördüncü\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|4\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: 4,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+fifth|fifth\s+(?:one|project|repo)|5th|beşinci\s*(?:proje|depo|olan)?|5\.\s*proje)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+fifth|fifth\s+(?:one|project|repo)|5th|beşinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|5\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: "last",
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+last|last\s+(?:one|project|repo)|sonuncu\s*(?:proje)?|son\s+(?:proje|depo))(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+last|last\s+(?:one|project|repo)|sonuncu\s*(?:proje\p{L}*)?|son\s+(?:proje\p{L}*|depo\p{L}*))(?![\p{L}\p{N}])/iu,
   },
 ];
 
@@ -170,7 +170,7 @@ const COMPARISON_FOLLOWUP_PATTERN =
   /(?<![\p{L}\p{N}])(compare\s+(?:them|both|these|those)|both\s+projects?|these\s+two|ikisini\s+karşılaştır\p{L}*|bunları\s+karşılaştır\p{L}*|her\s+ikisini|aralarındaki\s+fark\p{L}*)(?![\p{L}\p{N}])/iu;
 
 const SINGULAR_FOLLOWUP_PATTERN =
-  /(?<![\p{L}\p{N}])(it|its|that\s+(?:project|one|repo)|this\s+(?:project|one|repo)|his\s+contribution|my\s+contribution|source\s+code|tell\s+me\s+more|more\s+about|more\s+details|how\s+does\s+it\s+work|where\s+can\s+i\s+see|interactive\s+demo|o\s+proje\p{L}*|bu\s+proje\p{L}*|onun|bunun|bireysel\s+katkı\p{L}*|katkısı|kaynak\s+kod\p{L}*|daha\s+fazla|detay\p{L}*|nasıl\s+çalışır|nerede\s+görebilirim|canlı\s+demo|tarayıcı\s+demo)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(it|its|that\s+(?:project|one|repo|demo)|this\s+(?:project|one|repo|demo)|the\s+demo|his\s+contribution|my\s+contribution|source\s+code|tell\s+me\s+more|more\s+about|more\s+details|how\s+does\s+it\s+work|where\s+can\s+i\s+see|where\s+can\s+i\s+find|where\s+can\s+i\s+try|where\s+to\s+try|original\s+(?:[\p{L}\p{N}]+\s+)?code|differ\p{L}*|interactive\s+demo|o\s+proje\p{L}*|bu\s+proje\p{L}*|bu\s+demo\p{L}*|o\s+demo\p{L}*|onun|bunun|bireysel\s+katkı\p{L}*|katkısı|kaynak\s+kod\p{L}*|orijinal\s+(?:[\p{L}\p{N}]+\s+)?kod\p{L}*|fark\p{L}*|daha\s+fazla|detay\p{L}*|nasıl\s+çalışır|nerede\s+görebilirim|nerede\s+deneyebilirim|nereden\s+ulaşabilirim|nerede\s+ulaşabilirim|canlı\s+demo|tarayıcı\s+demo)(?![\p{L}\p{N}])/iu;
 
 export function buildFollowUpSuggestions(params: {
   locale: "en" | "tr";
@@ -399,7 +399,7 @@ export function resolveConversationContext(params: {
       }
     }
 
-    // Check most recent user turn for a single unambiguous focus project first
+    // Check prior user turns backward to preserve 3- and 4-turn single-project focus chains
     for (let i = priorMessages.length - 1; i >= 0; i -= 1) {
       const msg = priorMessages[i]!;
       if (msg.role !== "user") continue;
@@ -421,36 +421,47 @@ export function resolveConversationContext(params: {
           }),
         };
       }
-      // If user explicitly listed a specific ordinal/project, stop checking older turns
+      // If user explicitly asked about multiple projects without picking one, stop scanning
+      if (userExplicit.length > 1) {
+        break;
+      }
+      // If user selected a specific ordinal, resolve it against the assistant message immediately before it
       const msgLowerTr = msg.content.toLocaleLowerCase("tr-TR");
       const msgLowerEn = msg.content.toLocaleLowerCase("en-US");
       const userOrd = ORDINAL_RULES.find(
         (r) => r.pattern.test(msgLowerTr) || r.pattern.test(msgLowerEn)
       );
-      if (userOrd && lastListedProjects.length > 0) {
-        const idx =
-          userOrd.index === "last"
-            ? lastListedProjects.length - 1
-            : userOrd.index;
-        const slug = lastListedProjects[idx];
-        if (slug) {
-          const proj = projects.find((p) => p.slug === slug);
-          return {
-            boundedMessages,
-            resolvedProjectSlugs: [slug],
-            retrievalQuery: `${latestQuery} ${proj?.title.en ?? ""} ${proj?.repo ?? ""}`.trim(),
-            ambiguous: false,
-            ambiguousCandidates: [],
-            clarificationMessage: null,
-            followUpSuggestions: buildFollowUpSuggestions({
-              locale,
-              resolvedSlugs: [slug],
-              projects,
-            }),
-          };
+      if (userOrd) {
+        const prevAssistant =
+          i > 0 && priorMessages[i - 1]?.role === "assistant"
+            ? extractOrderedProjectsFromText(priorMessages[i - 1]!.content, projects)
+            : [];
+        const ordinalPool =
+          prevAssistant.length > 0 ? prevAssistant : lastListedProjects;
+        if (ordinalPool.length > 0) {
+          const idx =
+            userOrd.index === "last"
+              ? ordinalPool.length - 1
+              : userOrd.index;
+          const slug = ordinalPool[idx];
+          if (slug) {
+            const proj = projects.find((p) => p.slug === slug);
+            return {
+              boundedMessages,
+              resolvedProjectSlugs: [slug],
+              retrievalQuery: `${latestQuery} ${proj?.title.en ?? ""} ${proj?.repo ?? ""}`.trim(),
+              ambiguous: false,
+              ambiguousCandidates: [],
+              clarificationMessage: null,
+              followUpSuggestions: buildFollowUpSuggestions({
+                locale,
+                resolvedSlugs: [slug],
+                projects,
+              }),
+            };
+          }
         }
       }
-      break;
     }
 
     if (lastListedProjects.length === 1) {

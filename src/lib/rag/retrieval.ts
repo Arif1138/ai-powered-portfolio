@@ -262,7 +262,14 @@ function getQueryAliases(normalizedQuery: string, mentionedSlugs: readonly strin
 }
 
 const LAB_QUERY_PATTERN =
-  /(?<![\p{L}\p{N}])(demo\p{L}*|lab|laboratuvar\p{L}*|tarayıcı\p{L}*|uyarlama\p{L}*|browser|visualizer|görselleştir\p{L}*|interactive|etkileşimli|simulation|simülasyon\p{L}*)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(demo\p{L}*|lab|laboratuvar\p{L}*|tarayıcı\p{L}*|uyarlama\p{L}*|browser|visualizer|görselleştir\p{L}*|interactive|etkileşimli|interaktif|simulation|simülasyon\p{L}*|fark\p{L}*|differ\p{L}*|orijinal\s+(?:[\p{L}\p{N}]+\s+)?kod\p{L}*|original\s+(?:[\p{L}\p{N}]+\s+)?code|deneyebilirim|try\s+(?:it|this|the)\s+demo)(?![\p{L}\p{N}])/iu;
+
+function matchesLabQuery(query: string): boolean {
+  return (
+    LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("tr-TR")) ||
+    LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("en-US"))
+  );
+}
 
 function extractProjectSlugFromSourceKey(sourceKey: string): string | null {
   if (!sourceKey.startsWith("project:")) return null;
@@ -553,7 +560,7 @@ export async function retrieveGroundedContext(
     combined.add(slug);
   }
   const mentionedSlugs = [...combined].slice(0, 6);
-  const wantsLabDocs = LAB_QUERY_PATTERN.test(query);
+  const wantsLabDocs = matchesLabQuery(query);
 
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {
@@ -618,10 +625,19 @@ export async function retrieveGroundedContext(
   }
 
   const localChunks = retrieveLocalLexical(query, limit, allDocs, mentionedSlugs);
+  const localFinal = matchesLabQuery(query)
+    ? applyMultiProjectDiversityAndCoverage({
+        candidates: localChunks,
+        mentionedSlugs,
+        allDocs,
+        limit,
+        wantsLabDocs: true,
+      })
+    : localChunks;
   return {
     mode: "local-lexical",
-    chunks: localChunks,
-    citations: deduplicateCitations(localChunks),
-    contextBlock: formatContextBlock(localChunks),
+    chunks: localFinal,
+    citations: deduplicateCitations(localFinal),
+    contextBlock: formatContextBlock(localFinal),
   };
 }
