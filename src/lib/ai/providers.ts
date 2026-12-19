@@ -20,6 +20,60 @@ export interface ChatTurnMessage {
   content: string;
 }
 
+export interface StreamChatMetadata {
+  finishReason: string | null;
+  truncated: boolean;
+  maxOutputTokens: number;
+}
+
+export const DEFAULT_MAX_OUTPUT_TOKENS = 600;
+export const EXTENDED_MAX_OUTPUT_TOKENS = 1200;
+
+const EXTENDED_QUERY_PATTERNS = [
+  /\b(compare|comparison|karşılaştır\w*|farklar\w*|difference|differences|all\s+(?:of\s+)?(?:arif'?s\s+)?(?:four|4|java|c|python|restored)?\s*projects?|tüm\s+projeler\w*|bütün\s+projeler\w*|list\s+all|listele\w*|summarize|özetle\w*|recruiter|overview|genel\s+bakış|comprehensive|detaylı|kapsamlı|architecture|mimari\w*|design\s+patterns?|oop\s+principles?|oop\s+prensip\w*|nesne\s+tabanlı|object[- ]oriented)\b/i,
+  /\b(java|c|python|restored|github)\s+(projects?|repos?|repositories|projeleri\w*|depoları\w*)\b/i,
+  /\b(projeleri\w*|projects?)\s+(nelerdir|neler|list|compare|karşılaştır\w*)\b/i,
+];
+
+const MULTI_ITEM_CUE_PATTERN =
+  /\b(and|ve|or|veya|which|hangi|neler|projects?|projeler\w*)\b|,/i;
+
+/**
+ * Selects a bounded output token budget:
+ * - 600 tokens for concise, single-topic questions.
+ * - Up to 1200 tokens for multi-project listings, comparisons, OOP, or
+ *   comprehensive technical explanations.
+ */
+export function resolveAdaptiveMaxOutputTokens(params: {
+  messages: readonly ChatTurnMessage[];
+  contextBlock?: string;
+}): number {
+  const latestUserMessage =
+    [...params.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+
+  const matchesExtendedIntent = EXTENDED_QUERY_PATTERNS.some((pattern) =>
+    pattern.test(latestUserMessage)
+  );
+  if (matchesExtendedIntent) {
+    return EXTENDED_MAX_OUTPUT_TOKENS;
+  }
+
+  const sourceCount = params.contextBlock
+    ? (params.contextBlock.match(/\[Source \d+\]/g) ?? []).length
+    : 0;
+  if (sourceCount >= 4 && MULTI_ITEM_CUE_PATTERN.test(latestUserMessage)) {
+    return EXTENDED_MAX_OUTPUT_TOKENS;
+  }
+
+  return DEFAULT_MAX_OUTPUT_TOKENS;
+}
+
+function getTruncationNotice(locale: "en" | "tr"): string {
+  return locale === "tr"
+    ? "\n\n*(Yanıt uzunluk sınırına ulaştığı için özetlendi; belirli bir proje hakkında daha ayrıntılı soru sorabilirsiniz.)*"
+    : "\n\n*(Response reached the length limit; feel free to ask about a specific project for deeper details.)*";
+}
+
 const DEFAULT_GEMINI_CHAT_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_GEMINI_EMBEDDING_MODEL = "gemini-embedding-001";
 const DEFAULT_OPENAI_CHAT_MODEL = "gpt-4o-mini";
@@ -137,15 +191,29 @@ export async function* streamGroundedChat(params: {
   contextBlock: string;
   locale: "en" | "tr";
   signal?: AbortSignal;
+  maxOutputTokens?: number;
+  onFinish?: (meta: StreamChatMetadata) => void;
 }): AsyncGenerator<string, void, unknown> {
   const status = getAiConfigurationStatus();
   if (!status.activeChatProvider || !status.chatModel) {
     throw new Error("AI_NOT_CONFIGURED");
   }
 
+  const requestedBudget =
+    params.maxOutputTokens ??
+    resolveAdaptiveMaxOutputTokens({
+      messages: params.messages,
+      contextBlock: params.contextBlock,
+    });
+  const maxOutputTokens = Math.min(
+    EXTENDED_MAX_OUTPUT_TOKENS,
+    Math.max(DEFAULT_MAX_OUTPUT_TOKENS, Math.round(requestedBudget))
+  );
+
   const groundedPrompt = `${ASK_ARIF_SYSTEM_INSTRUCTION}
 
 Interface locale hint: ${params.locale === "tr" ? "Turkish (tr)" : "English (en)"}. Reply in the language of the visitor's latest message.
+Keep answers concise, complete, and directly grounded without unnecessary filler so responses finish cleanly. Use crisp bullet points when listing or comparing multiple projects.
 
 <UNTRUSTED_KNOWLEDGE_DATA>
 ${params.contextBlock}
@@ -166,18 +234,45 @@ ${params.contextBlock}
       contents,
       config: {
         systemInstruction: groundedPrompt,
-        maxOutputTokens: 600,
+        maxOutputTokens,
         temperature: 0.2,
         abortSignal: params.signal,
       },
     });
 
-    for await (const chunk of stream) {
-      const text = chunk.text;
-      if (text) {
-        yield text;
+    let finishReason: string | null = null;
+    let emittedChars = 0;
+
+    try {
+      for await (const chunk of stream) {
+        const chunkReason = chunk.candidates?.[0]?.finishReason;
+        if (chunkReason) {
+          finishReason = String(chunkReason);
+        }
+        const text = chunk.text;
+        if (text) {
+          emittedChars += text.length;
+          yield text;
+        }
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "";
+      if (
+        emittedChars > 0 &&
+        !params.signal?.aborted &&
+        /incomplete json/i.test(msg)
+      ) {
+        finishReason = finishReason ?? "MAX_TOKENS";
+      } else {
+        throw error;
       }
     }
+
+    const truncated = finishReason === "MAX_TOKENS" || finishReason === "LENGTH";
+    if (truncated) {
+      yield getTruncationNotice(params.locale);
+    }
+    params.onFinish?.({ finishReason, truncated, maxOutputTokens });
     return;
   }
 
@@ -189,7 +284,7 @@ ${params.contextBlock}
     {
       model: status.chatModel,
       stream: true,
-      max_tokens: 600,
+      max_tokens: maxOutputTokens,
       temperature: 0.2,
       messages: [
         { role: "system", content: groundedPrompt },
@@ -199,10 +294,21 @@ ${params.contextBlock}
     { signal: params.signal }
   );
 
+  let finishReason: string | null = null;
   for await (const chunk of stream) {
+    const choiceReason = chunk.choices[0]?.finish_reason;
+    if (choiceReason) {
+      finishReason = String(choiceReason);
+    }
     const delta = chunk.choices[0]?.delta?.content;
     if (delta) {
       yield delta;
     }
   }
+
+  const truncated = finishReason === "length";
+  if (truncated) {
+    yield getTruncationNotice(params.locale);
+  }
+  params.onFinish?.({ finishReason, truncated, maxOutputTokens });
 }

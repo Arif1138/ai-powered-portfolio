@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getAiConfigurationStatus,
   streamGroundedChat,
+  type StreamChatMetadata,
 } from "@/lib/ai/providers";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 import {
@@ -134,7 +135,7 @@ export async function POST(request: NextRequest) {
 
   const encoder = new TextEncoder();
   const timeoutController = new AbortController();
-  const timer = setTimeout(() => timeoutController.abort(), 15_000);
+  const timer = setTimeout(() => timeoutController.abort(), 20_000);
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -143,21 +144,29 @@ export async function POST(request: NextRequest) {
           encoder.encode(sseEvent("sources", retrieval.citations))
         );
 
+        let streamMeta: StreamChatMetadata | null = null;
         for await (const delta of streamGroundedChat({
           messages,
           contextBlock: retrieval.contextBlock,
           locale,
           signal: timeoutController.signal,
+          onFinish: (meta) => {
+            streamMeta = meta;
+          },
         })) {
           controller.enqueue(encoder.encode(sseEvent("delta", { text: delta })));
         }
 
+        const resolvedMeta = streamMeta as StreamChatMetadata | null;
         controller.enqueue(
           encoder.encode(
             sseEvent("done", {
               provider: aiStatus.activeChatProvider,
               model: aiStatus.chatModel,
               retrievalMode: retrieval.mode,
+              finishReason: resolvedMeta?.finishReason ?? null,
+              truncated: resolvedMeta?.truncated ?? false,
+              maxOutputTokens: resolvedMeta?.maxOutputTokens ?? null,
             })
           )
         );

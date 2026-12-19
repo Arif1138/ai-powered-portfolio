@@ -76,7 +76,11 @@ export function buildApprovedKnowledgeDocuments(
     `Public Email: ${PUBLIC_PROFILE.publicEmail ?? "Not publicly published"}`,
     `Phone Number: Not publicly published (private; never disclosed).`,
     `Downloadable PDF Resumes: English PDF at ${PUBLIC_PROFILE.resumePdfUrls.en} and Turkish PDF at ${PUBLIC_PROFILE.resumePdfUrls.tr} (also viewable on /resume and /tr/resume).`,
-    `Excluded Repositories (omitted from featured/public showcase): ${EXCLUDED_REPOS.join(", ")} — currently contain compiled .class files without published .java source code and are intentionally excluded per owner instruction.`,
+    ...(EXCLUDED_REPOS.length > 0
+      ? [
+          `Excluded Repositories (omitted from featured/public showcase): ${EXCLUDED_REPOS.join(", ")} — currently contain compiled .class files without published .java source code and are intentionally excluded per owner instruction.`,
+        ]
+      : []),
     ...(extraPublicExcluded.length > 0
       ? [
           `Automatically Filtered Public Repositories (omitted from showcase): ${extraPublicExcluded.join(", ")}.`,

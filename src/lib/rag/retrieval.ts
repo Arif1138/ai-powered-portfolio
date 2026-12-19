@@ -94,12 +94,25 @@ const CURATED_PROJECT_MATCHERS: { slug: string; pattern: RegExp }[] = [
   { slug: "titanic-survival-model", pattern: /\btitanic\b/i },
   { slug: "warrior-battle-arena-java", pattern: /\bwarrior\b|\bgelismisarena/i },
   { slug: "ai-powered-portfolio", pattern: /\bai-powered-portfolio|\bbeyond\s*the\s*code\b/i },
+  { slug: "smart-shopping-system", pattern: /\bshopping\s*mall\s*simulator\b|\bsmart\s*shopping/i },
+  { slug: "java-rent-a-car-simulation", pattern: /\brent[-_\s]*a[-_\s]*car\b|\brental\s*system\b/i },
+  { slug: "course-registration-system", pattern: /\bcourse\s*registration\b|\bassigninfo\b/i },
+  { slug: "conway-s-game-of-life", pattern: /\bconway\b|\bgame\s*of\s*life\b|\bcellular\s*automat/i },
 ];
+
+const OOP_PRIORITY_SLUGS = [
+  "smart-shopping-system",
+  "course-registration-system",
+  "java-rent-a-car-simulation",
+  "ghost-hunter",
+  "warrior-battle-arena-java",
+] as const;
 
 /**
  * Dynamically detects all approved curated or auto-discovered project slugs
  * referenced in a visitor query (including multi-project questions such as
- * "N-Queens, HanoiTower, or queues"). Capped at 5 to bound prompt size/cost.
+ * "N-Queens, HanoiTower, or queues", Java project comparisons, or OOP
+ * inquiries). Capped at 6 to bound prompt size/cost.
  */
 export function detectMentionedProjectSlugs(
   query: string,
@@ -138,8 +151,44 @@ export function detectMentionedProjectSlugs(
     if (hits && !matched.includes(project.slug)) {
       matched.push(project.slug);
     }
-    if (matched.length >= 5) {
+    if (matched.length >= 6) {
       break;
+    }
+  }
+
+  if (matched.length === 0) {
+    const asksJavaProjects =
+      /\bjava\b.*(proj|repo|compare|karşılaştır|four|dört|restored|neler|list|uygulama)/i.test(
+        query
+      ) ||
+      /(proj|repo|compare|karşılaştır|four|dört|restored).*\bjava\b/i.test(query);
+
+    if (asksJavaProjects) {
+      return projects
+        .filter((p) => p.verifiedLanguages.includes("Java"))
+        .map((p) => p.slug)
+        .slice(0, 6);
+    }
+
+    const asksOop = /\boop\b|nesne\s*tabanlı|object[- ]oriented/i.test(query);
+    if (asksOop) {
+      const oopProjects = projects.filter(
+        (p) =>
+          p.verifiedTools.some((tool) => tool.toLowerCase() === "oop") ||
+          p.verifiedLanguages.includes("Java")
+      );
+      oopProjects.sort((a, b) => {
+        const ai = OOP_PRIORITY_SLUGS.indexOf(
+          a.slug as (typeof OOP_PRIORITY_SLUGS)[number]
+        );
+        const bi = OOP_PRIORITY_SLUGS.indexOf(
+          b.slug as (typeof OOP_PRIORITY_SLUGS)[number]
+        );
+        const rankA = ai === -1 ? OOP_PRIORITY_SLUGS.length : ai;
+        const rankB = bi === -1 ? OOP_PRIORITY_SLUGS.length : bi;
+        return rankA - rankB;
+      });
+      return oopProjects.map((p) => p.slug).slice(0, 5);
     }
   }
 
@@ -239,7 +288,7 @@ function applyMultiProjectDiversityAndCoverage(params: {
     }
   };
 
-  // 1. Guarantee metadata coverage for every explicitly mentioned project (up to 5)
+  // 1. Guarantee metadata coverage for every explicitly mentioned project (up to 6)
   for (const slug of mentionedSlugs) {
     const metadataKey = `project:${slug}:metadata`;
     const fromCandidates =
@@ -254,6 +303,23 @@ function applyMultiProjectDiversityAndCoverage(params: {
     const fromCatalog = allDocs.find((d) => d.sourceKey === metadataKey);
     if (fromCatalog) {
       pushChunk(toChunkFromDoc(fromCatalog, 0.99));
+    }
+  }
+
+  // 1b. For single-project deep questions (e.g. ShoppingMallSimulator OOP), include README alongside metadata
+  if (mentionedSlugs.length === 1) {
+    const singleSlug = mentionedSlugs[0]!;
+    const readmeKey = `project:${singleSlug}:readme`;
+    if (!seenSourceKeys.has(readmeKey)) {
+      const readmeCandidate = candidates.find((c) => c.sourceKey === readmeKey);
+      if (readmeCandidate) {
+        pushChunk(readmeCandidate);
+      } else {
+        const readmeDoc = allDocs.find((d) => d.sourceKey === readmeKey);
+        if (readmeDoc) {
+          pushChunk(toChunkFromDoc(readmeDoc, 0.95));
+        }
+      }
     }
   }
 

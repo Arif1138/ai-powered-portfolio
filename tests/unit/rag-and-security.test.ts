@@ -2,7 +2,13 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { POST as chatPost } from "@/app/api/chat/route";
 import { PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
-import { getSupabaseServerKey, isSupabaseConfigured } from "@/lib/ai/providers";
+import {
+  DEFAULT_MAX_OUTPUT_TOKENS,
+  EXTENDED_MAX_OUTPUT_TOKENS,
+  getSupabaseServerKey,
+  isSupabaseConfigured,
+  resolveAdaptiveMaxOutputTokens,
+} from "@/lib/ai/providers";
 import { chunkDocumentText } from "@/lib/rag/chunker";
 import { buildApprovedKnowledgeDocuments } from "@/lib/rag/documents";
 import {
@@ -47,7 +53,72 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
     const identityDocsText = `${profileDoc?.content ?? ""}\n${cvDoc?.content ?? ""}`;
     expect(identityDocsText).not.toMatch(/\bB2\b/);
     expect(identityDocsText).not.toMatch(/(?:\+90|05\d{2})/);
+    expect(identityDocsText).not.toContain("Excluded Repositories");
     expect(JSON.stringify(docs)).not.toMatch(/\+90\s*5\d{2}/);
+  });
+
+  it("selects adaptive 600–1200 token budgets and maps Java/OOP queries accurately", () => {
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [{ role: "user", content: "What is Arif's GPA?" }],
+      })
+    ).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
+
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [{ role: "user", content: "Arif'in İngilizce seviyesi nedir?" }],
+      })
+    ).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
+
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [{ role: "user", content: "Arif'in Java projeleri nelerdir?" }],
+      })
+    ).toBe(EXTENDED_MAX_OUTPUT_TOKENS);
+
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [
+          {
+            role: "user",
+            content: "Compare all four of Arif's restored Java projects.",
+          },
+        ],
+      })
+    ).toBe(EXTENDED_MAX_OUTPUT_TOKENS);
+
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [
+          {
+            role: "user",
+            content:
+              "ShoppingMallSimulator projesinde hangi OOP prensipleri kullanılmıştır?",
+          },
+        ],
+      })
+    ).toBe(EXTENDED_MAX_OUTPUT_TOKENS);
+
+    const shoppingSlugs = detectMentionedProjectSlugs(
+      "ShoppingMallSimulator projesinde hangi OOP prensipleri kullanılmıştır?"
+    );
+    expect(shoppingSlugs).toContain("smart-shopping-system");
+
+    const trJavaSlugs = detectMentionedProjectSlugs(
+      "Arif'in Java projeleri nelerdir?"
+    );
+    expect(trJavaSlugs).toContain("conway-s-game-of-life");
+    expect(trJavaSlugs).toContain("course-registration-system");
+    expect(trJavaSlugs).toContain("java-rent-a-car-simulation");
+    expect(trJavaSlugs).toContain("smart-shopping-system");
+
+    const enCompareSlugs = detectMentionedProjectSlugs(
+      "Compare all four of Arif's restored Java projects."
+    );
+    expect(enCompareSlugs).toContain("conway-s-game-of-life");
+    expect(enCompareSlugs).toContain("course-registration-system");
+    expect(enCompareSlugs).toContain("java-rent-a-car-simulation");
+    expect(enCompareSlugs).toContain("smart-shopping-system");
   });
 
   it("chunks documents within bounded token limits", () => {
