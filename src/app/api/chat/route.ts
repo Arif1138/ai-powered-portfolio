@@ -4,6 +4,8 @@ import {
   streamGroundedChat,
   type StreamChatMetadata,
 } from "@/lib/ai/providers";
+import { getApprovedProjectBySlug } from "@/lib/github/catalog";
+import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 import {
   ChatRequestSchema,
@@ -86,7 +88,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { locale, messages } = parsed.data;
+  const { locale, messages, projectSlug } = parsed.data;
   const latestQuery = messages[messages.length - 1]!.content;
 
   if (detectPromptInjectionAttempt(latestQuery)) {
@@ -116,7 +118,22 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const retrieval = await retrieveGroundedContext(latestQuery, 6);
+  const activeProject = projectSlug
+    ? getApprovedProjectBySlug(projectSlug)
+    : undefined;
+  const retrieval = await retrieveGroundedContext(latestQuery, 6, {
+    activeProjectSlug: activeProject?.slug,
+  });
+  const activeDemo = activeProject
+    ? getLabDemoByProjectSlug(activeProject.slug)
+    : undefined;
+  const contextBlock = activeProject
+    ? `${retrieval.contextBlock}\n\n[Active Page Context]\nVisitor is currently viewing project "${activeProject.title.en}" (${activeProject.owner}/${activeProject.repo}, ${activeProject.repoUrl}).${
+        activeDemo
+          ? ` An interactive browser adaptation exists at /lab?demo=${activeDemo.id}. Clearly distinguish original repository code features from browser-demo extensions.`
+          : ""
+      }`
+    : retrieval.contextBlock;
   const aiStatus = getAiConfigurationStatus();
 
   if (!aiStatus.configured) {
@@ -147,7 +164,7 @@ export async function POST(request: NextRequest) {
         let streamMeta: StreamChatMetadata | null = null;
         for await (const delta of streamGroundedChat({
           messages,
-          contextBlock: retrieval.contextBlock,
+          contextBlock,
           locale,
           signal: timeoutController.signal,
           onFinish: (meta) => {

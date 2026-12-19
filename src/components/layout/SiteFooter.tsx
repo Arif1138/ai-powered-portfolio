@@ -26,6 +26,12 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
 
         <div className="flex flex-wrap items-start gap-x-8 gap-y-3 text-sm lg:col-span-6 lg:justify-end">
           <Link
+            href={localePath(locale, "/lab")}
+            className="text-paper transition-colors hover:text-periwinkle"
+          >
+            {dict.nav.lab}
+          </Link>
+          <Link
             href={localePath(locale, "/recruiter")}
             className="text-paper transition-colors hover:text-periwinkle"
           >

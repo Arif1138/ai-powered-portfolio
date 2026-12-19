@@ -15,7 +15,10 @@ import {
   detectMentionedProjectSlugs,
   retrieveGroundedContext,
 } from "@/lib/rag/retrieval";
-import { detectPromptInjectionAttempt } from "@/lib/security/chat-guard";
+import {
+  ChatRequestSchema,
+  detectPromptInjectionAttempt,
+} from "@/lib/security/chat-guard";
 import {
   checkChatRateLimit,
   checkDistributedRateLimit,
@@ -115,10 +118,37 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
     const enCompareSlugs = detectMentionedProjectSlugs(
       "Compare all four of Arif's restored Java projects."
     );
-    expect(enCompareSlugs).toContain("conway-s-game-of-life");
-    expect(enCompareSlugs).toContain("course-registration-system");
-    expect(enCompareSlugs).toContain("java-rent-a-car-simulation");
-    expect(enCompareSlugs).toContain("smart-shopping-system");
+    expect(enCompareSlugs).toEqual([
+      "smart-shopping-system",
+      "java-rent-a-car-simulation",
+      "course-registration-system",
+      "conway-s-game-of-life",
+    ]);
+
+    // Unicode-aware Turkish matching must return 1200 for "nesne tabanlı"
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [
+          { role: "user", content: "Arif nesne tabanlı programlama biliyor mu?" },
+        ],
+      })
+    ).toBe(EXTENDED_MAX_OUTPUT_TOKENS);
+
+    // Optional projectSlug validation on ChatRequestSchema
+    expect(
+      ChatRequestSchema.safeParse({
+        locale: "en",
+        projectSlug: "snake-game-c",
+        messages: [{ role: "user", content: "How does it work?" }],
+      }).success
+    ).toBe(true);
+    expect(
+      ChatRequestSchema.safeParse({
+        locale: "en",
+        projectSlug: "../etc/passwd",
+        messages: [{ role: "user", content: "How does it work?" }],
+      }).success
+    ).toBe(false);
   });
 
   it("chunks documents within bounded token limits", () => {
