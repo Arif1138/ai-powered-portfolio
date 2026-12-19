@@ -27,6 +27,7 @@ import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
 import {
+  buildOutgoingChatHistory,
   sanitizeStoredSession,
   type StoredChatMessage,
 } from "@/lib/rag/session-storage";
@@ -339,13 +340,7 @@ export function AskArifChat({
         body: JSON.stringify({
           locale,
           ...(projectContext?.slug ? { projectSlug: projectContext.slug } : {}),
-          messages: nextHistory
-            .filter((m) => m.content.trim().length > 0)
-            .slice(-10)
-            .map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
+          messages: buildOutgoingChatHistory(nextHistory),
         }),
       });
 

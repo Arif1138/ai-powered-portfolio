@@ -145,3 +145,71 @@ export function sanitizeStoredSession(raw: string | null): SanitizedSessionState
     contextProjects,
   };
 }
+
+const MAX_OUTGOING_PRIOR_TURNS = 6;
+const MAX_OUTGOING_PRIOR_TURN_CHARS = 1100;
+const MAX_OUTGOING_PRIOR_TOTAL_CHARS = 5200;
+const MAX_OUTGOING_LATEST_USER_CHARS = 500;
+const MAX_OUTGOING_LATEST_ASSISTANT_CHARS = 1150;
+
+function compactMarkdownForHistory(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function truncateHistoryTurn(text: string, maxChars: number): string {
+  const clean = text.trim();
+  if (clean.length <= maxChars) return clean;
+  return `${clean.slice(0, maxChars - 1).trimEnd()}…`;
+}
+
+/**
+ * Prepares client conversation history for POST /api/chat without weakening
+ * server-side ChatRequestSchema limits (<= 1200 chars/turn, <= 6000 total, <= 10 turns).
+ * Full Markdown answers remain untouched in browser UI and sessionStorage.
+ */
+export function buildOutgoingChatHistory(
+  messages: readonly StoredChatMessage[]
+): { role: "user" | "assistant"; content: string }[] {
+  const nonEmpty = messages.filter((m) => m.content.trim().length > 0);
+  if (nonEmpty.length === 0) return [];
+
+  const latestRaw = nonEmpty[nonEmpty.length - 1]!;
+  const latest = {
+    role: latestRaw.role,
+    content: truncateHistoryTurn(
+      latestRaw.content,
+      latestRaw.role === "user"
+        ? MAX_OUTGOING_LATEST_USER_CHARS
+        : MAX_OUTGOING_LATEST_ASSISTANT_CHARS
+    ),
+  };
+
+  const priorSlice = nonEmpty
+    .slice(Math.max(0, nonEmpty.length - (MAX_OUTGOING_PRIOR_TURNS + 1)), -1)
+    .map((m) => {
+      const prepared =
+        m.role === "assistant" ? compactMarkdownForHistory(m.content) : m.content;
+      return {
+        role: m.role,
+        content: truncateHistoryTurn(prepared, MAX_OUTGOING_PRIOR_TURN_CHARS),
+      };
+    });
+
+  const keptPrior: { role: "user" | "assistant"; content: string }[] = [];
+  let priorBudgetUsed = 0;
+
+  for (let i = priorSlice.length - 1; i >= 0; i -= 1) {
+    const turn = priorSlice[i]!;
+    if (priorBudgetUsed + turn.content.length > MAX_OUTGOING_PRIOR_TOTAL_CHARS) {
+      break;
+    }
+    priorBudgetUsed += turn.content.length;
+    keptPrior.unshift(turn);
+  }
+
+  return [...keptPrior, latest];
+}

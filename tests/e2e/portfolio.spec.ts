@@ -728,7 +728,7 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     const storedLen = await page.evaluate(() => window.sessionStorage.length);
     expect(storedLen).toBe(0);
 
-    // Corrupted sessionStorage is cleaned safely without crashing
+    // Verify New Conversation cleans corrupted sessionStorage without crashing
     await page.evaluate(() => {
       window.sessionStorage.setItem("ask-arif-v3:en:global", "{broken-json");
     });
@@ -738,6 +738,57 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
       window.sessionStorage.getItem("ask-arif-v3:en:global")
     );
     expect(cleaned).toBeNull();
+
+    // Regression: a >1800-char Turn 1 assistant reply must be compacted on Turn 2 so API schema <=1200/turn never 400s
+    const longReply =
+      "1. [GhostHunter](https://github.com/yakup-efe-akca/ghost-hunter-game) — JavaFX game. " +
+      "Additional verified engineering details. ".repeat(55);
+    expect(longReply.length).toBeGreaterThan(1800);
+
+    let turn2OutgoingLengths: number[] = [];
+    await page.unroute("**/api/chat");
+    await page.route("**/api/chat", async (route) => {
+      const body = route.request().postDataJSON() as {
+        messages: { role: string; content: string }[];
+      };
+      turn2OutgoingLengths = body.messages.map((m) => m.content.length);
+      const isSecondTurn = body.messages.length > 1;
+      if (isSecondTurn && turn2OutgoingLengths.some((len) => len > 1200)) {
+        await route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({
+            code: "VALIDATION_ERROR",
+            message: "Too big: expected string to have <=1200 characters",
+          }),
+        });
+        return;
+      }
+      const replyText = isSecondTurn
+        ? "GhostHunter follow-up succeeded cleanly without HTTP 400."
+        : longReply;
+      const sse = [
+        `event: delta\ndata: ${JSON.stringify({ text: replyText })}\n\n`,
+        'event: done\ndata: {"provider":"gemini","model":"gemini-3.5-flash-lite","retrievalMode":"local-lexical","resolvedProjects":["ghost-hunter"],"followUpSuggestions":[]}\n\n',
+      ].join("");
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream; charset=utf-8",
+        body: sse,
+      });
+    });
+
+    await page.getByPlaceholder(/Type a question/i).fill("List Arif's Java projects");
+    await page.getByTestId("ask-submit-button").click();
+    await expect(page.getByText(/JavaFX game\./i)).toBeVisible();
+
+    await page.getByPlaceholder(/Type a question/i).fill("Tell me more about the first project.");
+    await page.getByTestId("ask-submit-button").click();
+    await expect(
+      page.getByText(/GhostHunter follow-up succeeded cleanly without HTTP 400/i)
+    ).toBeVisible();
+    expect(turn2OutgoingLengths.length).toBe(3);
+    expect(turn2OutgoingLengths.every((len) => len <= 1200)).toBe(true);
   });
 
   test("exposes complete SSR <head> SEO metadata on /assistant and /tr/assistant", async ({

@@ -14,7 +14,10 @@ import {
   planIncrementalIngestion,
 } from "@/lib/rag/documents";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
-import { sanitizeStoredSession } from "@/lib/rag/session-storage";
+import {
+  buildOutgoingChatHistory,
+  sanitizeStoredSession,
+} from "@/lib/rag/session-storage";
 import {
   ChatRequestSchema,
   detectHistoryInjectionAttempt,
@@ -440,5 +443,62 @@ describe("Ask Arif AI 3.0 — Multi-Turn Memory, Context-Aware RAG & Lab Corpus"
     expect(sanitized.messages[1]?.sources).toHaveLength(1);
     expect(sanitized.followUps).toEqual(["What was Arif's contribution?"]);
     expect(sanitized.contextProjects).toEqual(["ghost-hunter"]);
+  });
+
+  it("compacts >2500-char Markdown assistant replies so Turn 2 passes ChatRequestSchema and keeps ordinal resolution intact", () => {
+    const longMarkdownReply = [
+      "Arif'in doğrulanmış **Java** projeleri şunlardır:",
+      "",
+      "1. [GhostHunter (GhostHunterINC)](https://github.com/yakup-efe-akca/ghost-hunter-game) — 3 kişilik JavaFX ekip oyunu, AnimationTimer delta-time ve varlık mimarisi.",
+      "2. [Warrior Battle Arena CLI Simulation](https://github.com/Arif1138/Warrior-Battle-Arena-CLI-Simulation-) — Konsol tabanlı OOP savaş simülasyonu.",
+      "3. [Smart Shopping System](https://github.com/Arif1138/Smart-Shopping-System) — ShoppingMallSimulator arayüz ve miras yapısı.",
+      "4. [Java Rent A Car Simulation](https://github.com/Arif1138/Java-Rent-A-Car-Simulation) — Araç kiralama sınıfları ve iş kuralları.",
+      "5. [Course Registration System](https://github.com/Arif1138/Course-Registration-System) — Ders kayıt ilişkileri ve nesne modellemesi.",
+      "6. [Conway's Game of Life](https://github.com/Arif1138/Conway-s-Game-of-Life) — Hücresel otomat simülasyonu ve ızgara güncellemesi.",
+      "",
+      "Ek teknik açıklamalar: ".repeat(120),
+    ].join("\n");
+
+    expect(longMarkdownReply.length).toBeGreaterThan(2500);
+
+    const outgoingFirst = buildOutgoingChatHistory([
+      { id: "u-1", role: "user", content: "Arif'in Java projeleri nelerdir?" },
+      { id: "a-1", role: "assistant", content: longMarkdownReply },
+      { id: "u-2", role: "user", content: "İlk projeyi daha detaylı anlat." },
+    ]);
+
+    const schemaCheck = ChatRequestSchema.safeParse({
+      locale: "tr",
+      messages: outgoingFirst,
+    });
+    expect(schemaCheck.success).toBe(true);
+    expect(outgoingFirst.every((m) => m.content.length <= 1200)).toBe(true);
+    expect(
+      outgoingFirst.reduce((sum, m) => sum + m.content.length, 0)
+    ).toBeLessThanOrEqual(6000);
+
+    const resolvedFirst = resolveConversationContext({
+      locale: "tr",
+      projects,
+      messages: outgoingFirst,
+    });
+    expect(resolvedFirst.ambiguous).toBe(false);
+    expect(resolvedFirst.resolvedProjectSlugs).toEqual(["ghost-hunter"]);
+
+    const outgoingLast = buildOutgoingChatHistory([
+      { id: "u-1", role: "user", content: "Arif'in Java projeleri nelerdir?" },
+      { id: "a-1", role: "assistant", content: longMarkdownReply },
+      { id: "u-2", role: "user", content: "Sonuncu projeyi anlat." },
+    ]);
+    expect(
+      ChatRequestSchema.safeParse({ locale: "tr", messages: outgoingLast }).success
+    ).toBe(true);
+    const resolvedLast = resolveConversationContext({
+      locale: "tr",
+      projects,
+      messages: outgoingLast,
+    });
+    expect(resolvedLast.ambiguous).toBe(false);
+    expect(resolvedLast.resolvedProjectSlugs).toEqual(["conway-s-game-of-life"]);
   });
 });
