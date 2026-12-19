@@ -1,6 +1,8 @@
 {
-  "syncedAt": "2026-12-19T09:46:39.947Z",
+  "syncedAt": "2026-12-19T13:49:19.904Z",
   "source": "github-api",
+  "isStale": false,
+  "lastAttemptFailed": false,
   "repos": {
     "ghost-hunter": {
       "repoId": 1408942643,
@@ -19,6 +21,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-07T14:40:36Z",
       "pushedAt": "2026-11-01T19:35:20Z",
       "updatedAt": "2026-11-01T19:35:23Z",
       "commitSha": "94398708eabb766c151895a17774922b5b470faa",
@@ -89,6 +92,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-31T11:49:50Z",
       "pushedAt": "2026-12-19T09:17:40Z",
       "updatedAt": "2026-12-19T09:29:58Z",
       "commitSha": "9b4e8f26aa5ef7d9fc5547a8e31a9831a7a76fb9",
@@ -134,6 +138,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-14T15:19:30Z",
       "pushedAt": "2026-12-19T09:17:49Z",
       "updatedAt": "2026-12-19T09:30:02Z",
       "commitSha": "19f513fdde6798e788da6e23ff14160a7e23e2af",
@@ -180,6 +185,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-14T14:12:22Z",
       "pushedAt": "2026-12-19T09:17:45Z",
       "updatedAt": "2026-12-19T09:30:05Z",
       "commitSha": "f00991f48adf8874e89e7da089a2206456d2b50f",
@@ -235,13 +241,14 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-12-19T09:17:55Z",
+      "createdAt": "2026-12-11T16:33:36Z",
+      "pushedAt": "2026-12-19T11:15:04Z",
       "updatedAt": "2026-12-19T09:29:54Z",
-      "commitSha": "71115879f3891c875970757df748d3726061a045",
+      "commitSha": "7638ee2fc6cbdd2f210e9b5b7f6e6d0393d76274",
       "languages": {
-        "TypeScript": 640876,
+        "TypeScript": 923432,
         "PLpgSQL": 7516,
-        "CSS": 5080,
+        "CSS": 5199,
         "JavaScript": 577
       },
       "dependencies": [],
@@ -263,7 +270,7 @@
           "path": "src/lib/rag/retrieval.ts",
           "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/rag/retrieval.ts",
           "language": "TypeScript",
-          "linesCount": 480,
+          "linesCount": 644,
           "excerpt": "import { createClient } from \"@supabase/supabase-js\";\nimport type { ProjectConfig } from \"../../config/projects-allowlist\";\nimport {\n  generateEmbedding,\n  getAiConfigurationStatus,\n  getSupabaseServerKey,\n  getSupabaseUrl,\n} from \"../ai/providers\";\nimport { getAllApprovedProjects } from \"../github/catalog\";\nimport { chunkDocumentText } from \"./chunker\";\nimport { buildApprovedKnowledgeDocuments } from \"./documents\";\nimport type {\n  KnowledgeDocumentInput,\n  RagRetrievalResult,\n  RetrievedChunk,\n  SourceCitation,\n} from \"./types\";\n\nconst STOP_WORDS = new Set([\n  \"the\",\n  \"is\",\n  \"are\",\n  \"was\",\n  \"were\",\n  \"in\",\n  \"on\",\n  \"at\",\n  \"to\",\n  \"for\",\n  \"of\",\n  \"and\",\n  \"or\",\n  \"a\",\n  \"an\",\n  \"what\",\n  \"which\",\n  \"who\",\n  \"how\",\n  \"does\",\n  \"did\",\n  \"has\",\n  \"have\","
         },
         {
@@ -297,6 +304,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-11-05T15:00:01Z",
       "pushedAt": "2026-11-05T15:00:10Z",
       "updatedAt": "2026-12-19T09:30:09Z",
       "commitSha": "24fdd3b5bd760953e3dad138e4957c0a789f1b3f",
@@ -342,6 +350,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-29T19:12:40Z",
       "pushedAt": "2026-10-29T19:13:06Z",
       "updatedAt": "2026-12-19T09:30:13Z",
       "commitSha": "8d9cc3dd95bb70eb922bcf504930106aa31d70c6",
@@ -386,6 +395,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2025-12-15T15:12:35Z",
       "pushedAt": "2026-12-19T09:17:52Z",
       "updatedAt": "2026-12-19T09:30:26Z",
       "commitSha": "3c65fe4e4a7a0ee0948a6a3ff59f5a6e638b11a7",
@@ -433,6 +443,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-01-03T13:47:09Z",
       "pushedAt": "2026-12-19T09:45:49Z",
       "updatedAt": "2026-12-19T09:45:52Z",
       "commitSha": "c08a1853cb969844813d70d9a2647644e4631e21",
@@ -500,6 +511,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-01-03T20:31:13Z",
       "pushedAt": "2026-12-19T09:45:45Z",
       "updatedAt": "2026-12-19T09:45:48Z",
       "commitSha": "60786c4df049a2e3a10c855a85b3a00956d6a291",
@@ -567,6 +579,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-01-03T18:37:53Z",
       "pushedAt": "2026-12-19T09:45:41Z",
       "updatedAt": "2026-12-19T09:45:45Z",
       "commitSha": "eedf025143c6f7b65fea4782ffa85bfd08266a0c",
@@ -634,6 +647,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-01-04T14:42:51Z",
       "pushedAt": "2026-12-19T09:45:38Z",
       "updatedAt": "2026-12-19T09:45:41Z",
       "commitSha": "0e52420b8b133421f165e5275da8c3e4f30c9154",
@@ -685,6 +699,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-17T11:56:25Z",
       "pushedAt": "2026-10-17T11:58:06Z",
       "updatedAt": "2026-12-19T09:30:43Z",
       "commitSha": "30bbf3dc7c9bebd6f58e9532c05c5648aa98536e",
@@ -736,6 +751,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-22T16:10:43Z",
       "pushedAt": "2026-10-22T16:14:50Z",
       "updatedAt": "2026-12-19T09:30:40Z",
       "commitSha": "3d098a95bf6322d6b3c3e72204c8200c33752ea5",
@@ -787,6 +803,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-08T17:48:48Z",
       "pushedAt": "2026-12-19T09:18:05Z",
       "updatedAt": "2026-12-19T09:30:36Z",
       "commitSha": "c486175f83ae653ac6026825e472ad4959c4efb2",
@@ -838,6 +855,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-07T15:30:59Z",
       "pushedAt": "2026-12-19T09:18:00Z",
       "updatedAt": "2026-12-19T09:30:33Z",
       "commitSha": "2833af18d4f777f0cf6743f989dc9ff121f12214",
@@ -889,6 +907,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-11T15:54:37Z",
       "pushedAt": "2026-12-19T09:18:11Z",
       "updatedAt": "2026-12-19T09:30:30Z",
       "commitSha": "4e6fbe2c109fb057dac2413ad42424dc27bcd40d",
@@ -948,6 +967,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-11T11:14:23Z",
       "pushedAt": "2026-12-19T09:18:20Z",
       "updatedAt": "2026-12-19T09:30:23Z",
       "commitSha": "efdb7ef39698f4e6d953611a459304474b1ae77e",
@@ -1000,6 +1020,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-16T11:22:57Z",
       "pushedAt": "2026-12-19T09:18:24Z",
       "updatedAt": "2026-12-19T09:30:19Z",
       "commitSha": "b5c27a87c584dff583233f677952d2cf85f3fec2",
@@ -1052,6 +1073,7 @@
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
+      "createdAt": "2026-10-13T19:22:16Z",
       "pushedAt": "2026-12-19T09:18:15Z",
       "updatedAt": "2026-12-19T09:30:16Z",
       "commitSha": "df234efce009463b773622b1e2ead7deb89768d6",
@@ -2217,35 +2239,2320 @@
       {
         "fullName": "Arif1138/Arif1138",
         "repoId": 1503055742,
-        "reason": "empty"
+        "reason": "no-source-files"
       }
     ],
     "changes": {
-      "added": [
-        "Arif1138/Conway-s-Game-of-Life",
-        "Arif1138/Course-Registration-System",
-        "Arif1138/Java-Rent-A-Car-Simulation",
-        "Arif1138/Smart-Shopping-System"
-      ],
+      "added": [],
       "updated": [
         "Arif1138/Binary-Search-Tree-C",
         "Arif1138/C_LinkedLists",
         "Arif1138/C_Stacks",
+        "Arif1138/Conway-s-Game-of-Life",
+        "Arif1138/Course-Registration-System",
         "Arif1138/DataStructures_AsymptoticNotations",
         "Arif1138/Differential_Equations_Homework_1",
         "Arif1138/HanoiTower",
+        "Arif1138/Java-Rent-A-Car-Simulation",
         "Arif1138/N-Queens",
         "Arif1138/PythonSQLExamples",
         "Arif1138/Queues",
+        "Arif1138/Smart-Shopping-System",
         "Arif1138/SnakeGameOnC",
         "Arif1138/StacksUsingQueues",
         "Arif1138/Titanic_Model",
         "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
         "Arif1138/WeatherConditionsInWW2",
-        "Arif1138/ai-powered-portfolio"
+        "Arif1138/ai-powered-portfolio",
+        "yakup-efe-akca/ghost-hunter-game"
       ],
       "renamed": [],
       "deleted": []
+    }
+  },
+  "activity": {
+    "profile": {
+      "login": "Arif1138",
+      "htmlUrl": "https://github.com/Arif1138",
+      "publicRepos": 20,
+      "accountCreatedAt": "2023-06-03T04:42:37Z",
+      "status": "available",
+      "isStale": false,
+      "fetchedAt": "2026-12-19T13:49:19.744Z"
+    },
+    "contributionCalendar": {
+      "status": "available",
+      "unavailableReason": null,
+      "isStale": false,
+      "syncedAt": "2026-12-19T13:49:19.902Z",
+      "from": "2025-12-14",
+      "to": "2026-12-19",
+      "totalContributions": 124,
+      "totalCommitContributions": 104,
+      "totalRepositoryContributions": 20,
+      "totalPullRequestContributions": 0,
+      "totalIssueContributions": 0,
+      "restrictedContributionsCount": 0,
+      "weeks": [
+        {
+          "firstDay": "2025-12-14",
+          "days": [
+            {
+              "date": "2025-12-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-15",
+              "count": 4,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2025-12-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-20",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2025-12-21",
+          "days": [
+            {
+              "date": "2025-12-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-27",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2025-12-28",
+          "days": [
+            {
+              "date": "2025-12-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2025-12-31",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-03",
+              "count": 14,
+              "level": "SECOND_QUARTILE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-01-04",
+          "days": [
+            {
+              "date": "2026-01-04",
+              "count": 6,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-01-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-10",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-01-11",
+          "days": [
+            {
+              "date": "2026-01-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-17",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-01-18",
+          "days": [
+            {
+              "date": "2026-01-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-24",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-01-25",
+          "days": [
+            {
+              "date": "2026-01-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-01-31",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-02-01",
+          "days": [
+            {
+              "date": "2026-02-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-07",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-02-08",
+          "days": [
+            {
+              "date": "2026-02-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-14",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-02-15",
+          "days": [
+            {
+              "date": "2026-02-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-21",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-02-22",
+          "days": [
+            {
+              "date": "2026-02-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-02-28",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-03-01",
+          "days": [
+            {
+              "date": "2026-03-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-07",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-03-08",
+          "days": [
+            {
+              "date": "2026-03-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-14",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-03-15",
+          "days": [
+            {
+              "date": "2026-03-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-21",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-03-22",
+          "days": [
+            {
+              "date": "2026-03-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-28",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-03-29",
+          "days": [
+            {
+              "date": "2026-03-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-03-31",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-04",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-04-05",
+          "days": [
+            {
+              "date": "2026-04-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-11",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-04-12",
+          "days": [
+            {
+              "date": "2026-04-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-18",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-04-19",
+          "days": [
+            {
+              "date": "2026-04-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-25",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-04-26",
+          "days": [
+            {
+              "date": "2026-04-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-04-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-02",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-05-03",
+          "days": [
+            {
+              "date": "2026-05-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-09",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-05-10",
+          "days": [
+            {
+              "date": "2026-05-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-16",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-05-17",
+          "days": [
+            {
+              "date": "2026-05-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-23",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-05-24",
+          "days": [
+            {
+              "date": "2026-05-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-05-30",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-05-31",
+          "days": [
+            {
+              "date": "2026-05-31",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-06",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-06-07",
+          "days": [
+            {
+              "date": "2026-06-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-13",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-06-14",
+          "days": [
+            {
+              "date": "2026-06-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-20",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-06-21",
+          "days": [
+            {
+              "date": "2026-06-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-27",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-06-28",
+          "days": [
+            {
+              "date": "2026-06-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-06-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-04",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-07-05",
+          "days": [
+            {
+              "date": "2026-07-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-11",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-07-12",
+          "days": [
+            {
+              "date": "2026-07-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-18",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-07-19",
+          "days": [
+            {
+              "date": "2026-07-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-25",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-07-26",
+          "days": [
+            {
+              "date": "2026-07-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-07-31",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-01",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-08-02",
+          "days": [
+            {
+              "date": "2026-08-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-08",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-08-09",
+          "days": [
+            {
+              "date": "2026-08-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-15",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-08-16",
+          "days": [
+            {
+              "date": "2026-08-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-22",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-08-23",
+          "days": [
+            {
+              "date": "2026-08-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-29",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-08-30",
+          "days": [
+            {
+              "date": "2026-08-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-08-31",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-05",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-09-06",
+          "days": [
+            {
+              "date": "2026-09-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-12",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-09-13",
+          "days": [
+            {
+              "date": "2026-09-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-19",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-09-20",
+          "days": [
+            {
+              "date": "2026-09-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-26",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-09-27",
+          "days": [
+            {
+              "date": "2026-09-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-09-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-03",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-10-04",
+          "days": [
+            {
+              "date": "2026-10-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-05",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-07",
+              "count": 4,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-08",
+              "count": 5,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-10",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-10-11",
+          "days": [
+            {
+              "date": "2026-10-11",
+              "count": 7,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-13",
+              "count": 2,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-14",
+              "count": 5,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-16",
+              "count": 3,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-17",
+              "count": 3,
+              "level": "FIRST_QUARTILE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-10-18",
+          "days": [
+            {
+              "date": "2026-10-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-21",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-22",
+              "count": 3,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-24",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-10-25",
+          "days": [
+            {
+              "date": "2026-10-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-28",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-29",
+              "count": 2,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-10-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-10-31",
+              "count": 4,
+              "level": "FIRST_QUARTILE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-11-01",
+          "days": [
+            {
+              "date": "2026-11-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-05",
+              "count": 2,
+              "level": "FIRST_QUARTILE"
+            },
+            {
+              "date": "2026-11-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-07",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-11-08",
+          "days": [
+            {
+              "date": "2026-11-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-11",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-12",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-13",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-14",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-11-15",
+          "days": [
+            {
+              "date": "2026-11-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-19",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-20",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-21",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-11-22",
+          "days": [
+            {
+              "date": "2026-11-22",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-23",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-24",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-25",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-26",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-27",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-28",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-11-29",
+          "days": [
+            {
+              "date": "2026-11-29",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-11-30",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-01",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-02",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-03",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-04",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-05",
+              "count": 0,
+              "level": "NONE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-12-06",
+          "days": [
+            {
+              "date": "2026-12-06",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-07",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-08",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-09",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-10",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-11",
+              "count": 13,
+              "level": "SECOND_QUARTILE"
+            },
+            {
+              "date": "2026-12-12",
+              "count": 5,
+              "level": "FIRST_QUARTILE"
+            }
+          ]
+        },
+        {
+          "firstDay": "2026-12-13",
+          "days": [
+            {
+              "date": "2026-12-13",
+              "count": 9,
+              "level": "SECOND_QUARTILE"
+            },
+            {
+              "date": "2026-12-14",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-15",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-16",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-17",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-18",
+              "count": 0,
+              "level": "NONE"
+            },
+            {
+              "date": "2026-12-19",
+              "count": 33,
+              "level": "FOURTH_QUARTILE"
+            }
+          ]
+        }
+      ]
+    },
+    "recentPublicEvents": {
+      "status": "available",
+      "unavailableReason": null,
+      "isStale": false,
+      "syncedAt": "2026-12-19T13:49:19.787Z",
+      "items": [
+        {
+          "id": "30097109221",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-13T11:51:31Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "30086079936",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-13T11:36:17Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "30075279362",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-13T09:25:08Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "30108632287",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-13T08:57:48Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "29962398138",
+          "type": "CreateEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-12T10:53:52Z",
+          "ref": "creative-design-v2",
+          "refType": "branch",
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "30019872854",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-12T10:06:55Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "29978124642",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-12T09:25:03Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "29873578508",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-11T18:49:41Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "29890196994",
+          "type": "PushEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-11T18:38:25Z",
+          "ref": "refs/heads/main",
+          "refType": null,
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        },
+        {
+          "id": "29866842242",
+          "type": "CreateEvent",
+          "actorLogin": "Arif1138",
+          "repoFullName": "Arif1138/ai-powered-portfolio",
+          "repoUrl": "https://github.com/Arif1138/ai-powered-portfolio",
+          "createdAt": "2026-12-11T17:55:22Z",
+          "ref": "main",
+          "refType": "branch",
+          "commitCount": null,
+          "action": null,
+          "isPublicVerified": true
+        }
+      ]
     }
   }
 }

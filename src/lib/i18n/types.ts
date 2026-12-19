@@ -6,6 +6,7 @@ export interface Dictionary {
       about: string;
       projects: string;
       lab: string;
+      activity: string;
       assistant: string;
       recruiter: string;
       resume: string;
@@ -16,6 +17,7 @@ export interface Dictionary {
       about: string;
       projects: string;
       lab: string;
+      activity: string;
       assistant: string;
       recruiter: string;
       resume: string;
@@ -28,6 +30,7 @@ export interface Dictionary {
     brandLabel: string;
     projects: string;
     lab: string;
+    activity: string;
     about: string;
     assistant: string;
     recruiter: string;
@@ -149,6 +152,18 @@ export interface Dictionary {
         label: string;
         value: string;
       }[];
+    };
+    activityPreview: {
+      title: string;
+      lead: string;
+      openDashboard: string;
+      portfolioProjectsLabel: string;
+      ownershipSplitLabel: string;
+      languagesLabel: string;
+      contributionsLabel: string;
+      demosFallbackLabel: string;
+      publicScopeNote: string;
+      miniHeatmapLabel: string;
     };
     contact: {
       headline: string;
@@ -372,6 +387,163 @@ export interface Dictionary {
     contactFormButton: string;
     downloadAltCvButton: string;
     openGithubButton: string;
+    activitySummary: {
+      heading: string;
+      lead: string;
+      openDashboard: string;
+      portfolioLabel: string;
+      publicReposLabel: string;
+      languagesLabel: string;
+      recentActivityLabel: string;
+      scopeNote: string;
+    };
+  };
+  activityPage: {
+    title: string;
+    subtitle: string;
+    scopeNoticeTitle: string;
+    scopeNoticeBody: string;
+    overview: {
+      heading: string;
+      portfolioProjects: { label: string; scope: string };
+      publicGitHubRepos: { label: string; scope: string; unavailable: string };
+      ownedProjects: { label: string; scope: string };
+      teamProjects: { label: string; scope: string };
+      languages: { label: string; scope: string };
+      interactiveDemos: { label: string; scope: string };
+      publicContributions: {
+        label: string;
+        scope: string;
+        unavailable: string;
+        breakdownPrefix: string;
+        commitsLabel: string;
+        reposLabel: string;
+      };
+      metricNote: string;
+    };
+    heatmap: {
+      heading: string;
+      lead: string;
+      legendLess: string;
+      legendMore: string;
+      activeDaysLabel: string;
+      peakDayLabel: string;
+      totalLabel: string;
+      dateRangeLabel: string;
+      selectPrompt: string;
+      contributionsWord: string;
+      noContributionsWord: string;
+      summaryToggle: string;
+      summaryTemplate: string;
+      disclaimer: string;
+      unavailableTitle: string;
+      unavailableReasons: {
+        "missing-token": string;
+        "api-error": string;
+        "rate-limited": string;
+        "restricted-contributions-detected": string;
+      };
+      staleBanner: string;
+    };
+    languages: {
+      heading: string;
+      lead: string;
+      bytesTab: string;
+      projectsTab: string;
+      bytesUnit: string;
+      projectsUnit: string;
+      selectedLabel: string;
+      shareLabel: string;
+      disclaimer: string;
+      emptyState: string;
+    };
+    timeline: {
+      heading: string;
+      lead: string;
+      allFilter: string;
+      personalEventsFilter: string;
+      ownedUpdatesFilter: string;
+      teamActivityFilter: string;
+      repoFilterLabel: string;
+      allReposOption: string;
+      attributionLabels: {
+        "personal-public-event": string;
+        "owned-repo-update": string;
+        "team-repo-activity": string;
+      };
+      pushTimestampNote: string;
+      emptyState: string;
+      openGithub: string;
+      openProject: string;
+      commitsWord: string;
+      showMore: string;
+      showLess: string;
+    };
+    evolution: {
+      heading: string;
+      lead: string;
+      allYears: string;
+      allLanguages: string;
+      createdLabel: string;
+      updatedLabel: string;
+      unverifiedCreationNote: string;
+      disclaimer: string;
+      emptyState: string;
+      openLabDemo: string;
+    };
+    explorer: {
+      heading: string;
+      lead: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      ownershipLabel: string;
+      ownershipAll: string;
+      ownershipOwned: string;
+      ownershipTeam: string;
+      languagesLabel: string;
+      demoOnlyLabel: string;
+      sortLabel: string;
+      sortOptions: {
+        updated: string;
+        "created-desc": string;
+        "created-asc": string;
+        stars: string;
+        forks: string;
+      };
+      clearFilters: string;
+      resultsCountLabel: string;
+      starsLabel: string;
+      forksLabel: string;
+      createdLabel: string;
+      updatedLabel: string;
+      autoDiscoveredBadge: string;
+      teamBadge: string;
+      ownedBadge: string;
+      caseStudyLink: string;
+      labDemoLink: string;
+      githubLink: string;
+      emptyState: string;
+      shareHint: string;
+    };
+    sync: {
+      heading: string;
+      lastSyncLabel: string;
+      sourceLabel: string;
+      sourceApiValue: string;
+      sourceFallbackValue: string;
+      freshnessLabel: string;
+      freshValue: string;
+      staleValue: string;
+      curatedLabel: string;
+      discoveredLabel: string;
+      excludedLabel: string;
+      accountCreatedLabel: string;
+      calendarSyncLabel: string;
+      eventsSyncLabel: string;
+      attributionTitle: string;
+      attributionBody: string;
+      staleWarning: string;
+    };
   };
   resumePage: {
     title: string;
@@ -440,6 +612,7 @@ export interface Dictionary {
     tagline: string;
     verifiedNote: string;
     privacyLink: string;
+    activityLink: string;
     recruiterLink: string;
     assistantLink: string;
     copyright: string;
