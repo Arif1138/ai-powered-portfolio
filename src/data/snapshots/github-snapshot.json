@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-19T13:49:19.904Z",
+  "syncedAt": "2026-12-19T14:17:30.871Z",
   "source": "github-api",
   "isStale": false,
   "lastAttemptFailed": false,
@@ -242,9 +242,9 @@
       "isFork": false,
       "isArchived": false,
       "createdAt": "2026-12-11T16:33:36Z",
-      "pushedAt": "2026-12-19T11:15:04Z",
+      "pushedAt": "2026-12-19T14:15:08Z",
       "updatedAt": "2026-12-19T09:29:54Z",
-      "commitSha": "7638ee2fc6cbdd2f210e9b5b7f6e6d0393d76274",
+      "commitSha": "dc1531baf00e8b51a79cdb8374586f5eedf79b06",
       "languages": {
         "TypeScript": 923432,
         "PLpgSQL": 7516,
@@ -270,15 +270,15 @@
           "path": "src/lib/rag/retrieval.ts",
           "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/rag/retrieval.ts",
           "language": "TypeScript",
-          "linesCount": 644,
+          "linesCount": 689,
           "excerpt": "import { createClient } from \"@supabase/supabase-js\";\nimport type { ProjectConfig } from \"../../config/projects-allowlist\";\nimport {\n  generateEmbedding,\n  getAiConfigurationStatus,\n  getSupabaseServerKey,\n  getSupabaseUrl,\n} from \"../ai/providers\";\nimport { getAllApprovedProjects } from \"../github/catalog\";\nimport { chunkDocumentText } from \"./chunker\";\nimport { buildApprovedKnowledgeDocuments } from \"./documents\";\nimport type {\n  KnowledgeDocumentInput,\n  RagRetrievalResult,\n  RetrievedChunk,\n  SourceCitation,\n} from \"./types\";\n\nconst STOP_WORDS = new Set([\n  \"the\",\n  \"is\",\n  \"are\",\n  \"was\",\n  \"were\",\n  \"in\",\n  \"on\",\n  \"at\",\n  \"to\",\n  \"for\",\n  \"of\",\n  \"and\",\n  \"or\",\n  \"a\",\n  \"an\",\n  \"what\",\n  \"which\",\n  \"who\",\n  \"how\",\n  \"does\",\n  \"did\",\n  \"has\",\n  \"have\","
         },
         {
           "path": "src/lib/github/discovery.ts",
           "url": "https://github.com/Arif1138/ai-powered-portfolio/blob/main/src/lib/github/discovery.ts",
           "language": "TypeScript",
-          "linesCount": 874,
-          "excerpt": "import { createHash } from \"node:crypto\";\nimport path from \"node:path\";\nimport type {\n  ExternalRepoOverride,\n  ProjectConfig,\n} from \"../../config/projects-allowlist\";\nimport { sanitizeRepoText } from \"./sanitize\";\nimport type {\n  ExcludedRepoRecord,\n  ExclusionReason,\n  GitHubRepoSnapshot,\n  GitHubSnapshotBundle,\n  SyncChangeSummary,\n} from \"./types\";\n\nexport interface GitHubApiRepoMeta {\n  id?: number;\n  name: string;\n  full_name: string;\n  owner?: {\n    login?: string;\n  };\n  html_url: string;\n  description: string | null;\n  homepage: string | null;\n  default_branch: string;\n  topics?: string[];\n  license: { spdx_id?: string | null } | null;\n  stargazers_count: number;\n  forks_count: number;\n  pushed_at: string;\n  updated_at: string;\n  private?: boolean;\n  fork?: boolean;\n  archived?: boolean;\n  size?: number;\n  language?: string | null;\n}\n\nexport interface GitHubTreeEntry {\n  path: string;\n  type: \"blob\" | \"tree\" | \"commit\";"
+          "linesCount": 908,
+          "excerpt": "import { createHash } from \"node:crypto\";\nimport path from \"node:path\";\nimport type {\n  ExternalRepoOverride,\n  ProjectConfig,\n} from \"../../config/projects-allowlist\";\nimport { sanitizeRepoText } from \"./sanitize\";\nimport type {\n  ExcludedRepoRecord,\n  ExclusionReason,\n  GitHubRepoSnapshot,\n  GitHubSnapshotBundle,\n  SyncChangeSummary,\n} from \"./types\";\n\nexport interface GitHubApiRepoMeta {\n  id?: number;\n  name: string;\n  full_name: string;\n  owner?: {\n    login?: string;\n  };\n  html_url: string;\n  description: string | null;\n  homepage: string | null;\n  default_branch: string;\n  topics?: string[];\n  license: { spdx_id?: string | null } | null;\n  stargazers_count: number;\n  forks_count: number;\n  created_at?: string;\n  pushed_at: string;\n  updated_at: string;\n  private?: boolean;\n  fork?: boolean;\n  archived?: boolean;\n  size?: number;\n  language?: string | null;\n}\n\nexport interface GitHubTreeEntry {\n  path: string;"
         }
       ]
     },
@@ -2245,26 +2245,7 @@
     "changes": {
       "added": [],
       "updated": [
-        "Arif1138/Binary-Search-Tree-C",
-        "Arif1138/C_LinkedLists",
-        "Arif1138/C_Stacks",
-        "Arif1138/Conway-s-Game-of-Life",
-        "Arif1138/Course-Registration-System",
-        "Arif1138/DataStructures_AsymptoticNotations",
-        "Arif1138/Differential_Equations_Homework_1",
-        "Arif1138/HanoiTower",
-        "Arif1138/Java-Rent-A-Car-Simulation",
-        "Arif1138/N-Queens",
-        "Arif1138/PythonSQLExamples",
-        "Arif1138/Queues",
-        "Arif1138/Smart-Shopping-System",
-        "Arif1138/SnakeGameOnC",
-        "Arif1138/StacksUsingQueues",
-        "Arif1138/Titanic_Model",
-        "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
-        "Arif1138/WeatherConditionsInWW2",
-        "Arif1138/ai-powered-portfolio",
-        "yakup-efe-akca/ghost-hunter-game"
+        "Arif1138/ai-powered-portfolio"
       ],
       "renamed": [],
       "deleted": []
@@ -2278,17 +2259,17 @@
       "accountCreatedAt": "2023-06-03T04:42:37Z",
       "status": "available",
       "isStale": false,
-      "fetchedAt": "2026-12-19T13:49:19.744Z"
+      "fetchedAt": "2026-12-19T14:17:30.406Z"
     },
     "contributionCalendar": {
       "status": "available",
       "unavailableReason": null,
       "isStale": false,
-      "syncedAt": "2026-12-19T13:49:19.902Z",
+      "syncedAt": "2026-12-19T14:17:30.869Z",
       "from": "2025-12-14",
       "to": "2026-12-19",
-      "totalContributions": 124,
-      "totalCommitContributions": 104,
+      "totalContributions": 127,
+      "totalCommitContributions": 107,
       "totalRepositoryContributions": 20,
       "totalPullRequestContributions": 0,
       "totalIssueContributions": 0,
@@ -2305,7 +2286,7 @@
             {
               "date": "2025-12-15",
               "count": 4,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             },
             {
               "date": "2025-12-16",
@@ -2410,7 +2391,7 @@
             {
               "date": "2026-01-03",
               "count": 14,
-              "level": "SECOND_QUARTILE"
+              "level": "FOURTH_QUARTILE"
             }
           ]
         },
@@ -2420,7 +2401,7 @@
             {
               "date": "2026-01-04",
               "count": 6,
-              "level": "FIRST_QUARTILE"
+              "level": "THIRD_QUARTILE"
             },
             {
               "date": "2026-01-05",
@@ -3995,12 +3976,12 @@
             {
               "date": "2026-10-07",
               "count": 4,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             },
             {
               "date": "2026-10-08",
               "count": 5,
-              "level": "FIRST_QUARTILE"
+              "level": "THIRD_QUARTILE"
             },
             {
               "date": "2026-10-09",
@@ -4020,7 +4001,7 @@
             {
               "date": "2026-10-11",
               "count": 7,
-              "level": "FIRST_QUARTILE"
+              "level": "FOURTH_QUARTILE"
             },
             {
               "date": "2026-10-12",
@@ -4035,7 +4016,7 @@
             {
               "date": "2026-10-14",
               "count": 5,
-              "level": "FIRST_QUARTILE"
+              "level": "THIRD_QUARTILE"
             },
             {
               "date": "2026-10-15",
@@ -4045,12 +4026,12 @@
             {
               "date": "2026-10-16",
               "count": 3,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             },
             {
               "date": "2026-10-17",
               "count": 3,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             }
           ]
         },
@@ -4080,7 +4061,7 @@
             {
               "date": "2026-10-22",
               "count": 3,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             },
             {
               "date": "2026-10-23",
@@ -4130,7 +4111,7 @@
             {
               "date": "2026-10-31",
               "count": 4,
-              "level": "FIRST_QUARTILE"
+              "level": "SECOND_QUARTILE"
             }
           ]
         },
@@ -4365,12 +4346,12 @@
             {
               "date": "2026-12-11",
               "count": 13,
-              "level": "SECOND_QUARTILE"
+              "level": "FOURTH_QUARTILE"
             },
             {
               "date": "2026-12-12",
               "count": 5,
-              "level": "FIRST_QUARTILE"
+              "level": "THIRD_QUARTILE"
             }
           ]
         },
@@ -4380,7 +4361,7 @@
             {
               "date": "2026-12-13",
               "count": 9,
-              "level": "SECOND_QUARTILE"
+              "level": "FOURTH_QUARTILE"
             },
             {
               "date": "2026-12-14",
@@ -4409,7 +4390,7 @@
             },
             {
               "date": "2026-12-19",
-              "count": 33,
+              "count": 36,
               "level": "FOURTH_QUARTILE"
             }
           ]
@@ -4420,7 +4401,7 @@
       "status": "available",
       "unavailableReason": null,
       "isStale": false,
-      "syncedAt": "2026-12-19T13:49:19.787Z",
+      "syncedAt": "2026-12-19T14:17:30.470Z",
       "items": [
         {
           "id": "30097109221",
