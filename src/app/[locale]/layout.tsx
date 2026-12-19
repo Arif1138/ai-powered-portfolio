@@ -21,17 +21,31 @@ export async function generateMetadata({
   return {
     title: dict.meta.siteTitle,
     description: dict.meta.siteDescription,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
       title: dict.meta.siteTitle,
       description: dict.meta.siteDescription,
       type: "website",
+      siteName: "BEYOND THE CODE",
       locale: locale === "tr" ? "tr_TR" : "en_US",
+      alternateLocale: [locale === "tr" ? "en_US" : "tr_TR"],
       images: [
         {
           url: "/opengraph-image",
           width: 1200,
           height: 630,
           alt: dict.meta.siteTitle,
+          type: "image/png",
         },
       ],
     },
@@ -39,14 +53,12 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: dict.meta.siteTitle,
       description: dict.meta.siteDescription,
-      images: ["/opengraph-image"],
-    },
-    alternates: {
-      canonical: locale === "tr" ? "/tr" : "/",
-      languages: {
-        en: "/",
-        tr: "/tr",
-      },
+      images: [
+        {
+          url: "/opengraph-image",
+          alt: dict.meta.siteTitle,
+        },
+      ],
     },
   };
 }

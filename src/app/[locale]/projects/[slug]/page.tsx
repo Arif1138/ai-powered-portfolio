@@ -15,6 +15,7 @@ import {
   getVerifiedGitHubSnapshot,
 } from "@/lib/github/snapshot";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
 export function generateStaticParams() {
@@ -37,12 +38,20 @@ export async function generateMetadata({
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const project = getApprovedProjectBySlug(slug);
   if (!project) {
-    return { title: "Project Not Found — BEYOND THE CODE" };
+    return {
+      title: "Project Not Found — BEYOND THE CODE",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
-    title: `${project.title[typedLocale]} — BEYOND THE CODE`,
-    description: project.summary[typedLocale],
-  };
+  const title = `${project.title[typedLocale]} — BEYOND THE CODE`;
+  const description = project.summary[typedLocale];
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: `/projects/${project.slug}`,
+    title,
+    description,
+    type: "article",
+  });
 }
 
 export default async function ProjectCaseStudyPage({

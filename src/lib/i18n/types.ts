@@ -11,6 +11,15 @@ export interface Dictionary {
       contact: string;
       privacy: string;
     };
+    pageDescriptions: {
+      about: string;
+      projects: string;
+      assistant: string;
+      recruiter: string;
+      resume: string;
+      contact: string;
+      privacy: string;
+    };
   };
   nav: {
     skipToContent: string;

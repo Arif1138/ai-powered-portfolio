@@ -4,6 +4,7 @@ import { ArrowUpRight, Download, ExternalLink, FileText } from "lucide-react";
 import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
 import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
   params,
@@ -11,8 +12,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.resume };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/resume",
+    title: dict.meta.pageTitles.resume,
+    description: dict.meta.pageDescriptions.resume,
+    type: "profile",
+  });
 }
 
 export default async function ResumePage({

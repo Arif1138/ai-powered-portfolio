@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { AskArifExperience } from "@/components/assistant/AskArifExperience";
@@ -8,7 +9,25 @@ import { getResumePdfUrl, PUBLIC_PROFILE, TECHNICAL_DNA } from "@/config/profile
 import { FEATURED_PROJECTS, PROJECTS_ALLOWLIST } from "@/config/projects-allowlist";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
-import { buildPersonJsonLd } from "@/lib/seo/structured-data";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildHomeStructuredDataGraph } from "@/lib/seo/structured-data";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "",
+    title: dict.meta.siteTitle,
+    description: dict.meta.siteDescription,
+    type: "profile",
+  });
+}
 
 export default async function HomePage({
   params,
@@ -35,7 +54,7 @@ export default async function HomePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildPersonJsonLd(typedLocale)),
+          __html: JSON.stringify(buildHomeStructuredDataGraph(typedLocale)),
         }}
       />
       <div className="w-full">

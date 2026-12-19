@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { PortfolioAnalytics } from "@/components/analytics/PortfolioAnalytics";
+import { getSiteUrl, GOOGLE_SITE_VERIFICATION } from "@/lib/seo/metadata";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -25,12 +26,37 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: "BEYOND THE CODE",
   title: "BEYOND THE CODE — Arif Erdem Taşgın",
   description:
-    "Interactive AI-powered portfolio of Arif Erdem Taşgın, Computer Engineering student at Marmara University.",
+    "Interactive AI-powered portfolio of Arif Erdem Taşgın (Arif Erdem Tasgin), Computer Engineering student at Marmara University.",
+  authors: [{ name: "Arif Erdem Taşgın" }],
+  creator: "Arif Erdem Taşgın",
+  publisher: "Arif Erdem Taşgın",
+  keywords: [
+    "Arif Erdem Taşgın",
+    "Arif Erdem Tasgin",
+    "BEYOND THE CODE",
+    "Marmara University",
+    "Computer Engineering",
+    "Software Engineering Portfolio",
+    "Ask Arif AI",
+  ],
+  verification: {
+    google: GOOGLE_SITE_VERIFICATION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({

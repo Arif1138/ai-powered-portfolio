@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PUBLIC_PROFILE } from "@/config/profile";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
-import { buildPersonJsonLd } from "@/lib/seo/structured-data";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildProfileStructuredDataGraph } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({
   params,
@@ -11,8 +12,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.about };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/about",
+    title: dict.meta.pageTitles.about,
+    description: dict.meta.pageDescriptions.about,
+    type: "profile",
+  });
 }
 
 export default async function AboutPage({
@@ -29,7 +37,9 @@ export default async function AboutPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(buildPersonJsonLd(typedLocale)),
+          __html: JSON.stringify(
+            buildProfileStructuredDataGraph(typedLocale, "/about")
+          ),
         }}
       />
       <div className="mx-auto max-w-[1440px] space-y-16 px-5 py-16 sm:px-8 lg:px-12 lg:py-24">

@@ -427,4 +427,155 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     });
     expect(botRes.status()).toBe(200);
   });
+
+  test("exposes Google verification tag, self-canonicals, hreflang x-default, OG/Twitter tags, and JSON-LD across EN/TR routes", async ({
+    page,
+    request,
+  }) => {
+    const routesToCheck = [
+      { path: "/", expectedCanonicalSuffix: "/", expectedEn: "/", expectedTr: "/tr" },
+      { path: "/tr", expectedCanonicalSuffix: "/tr", expectedEn: "/", expectedTr: "/tr" },
+      {
+        path: "/projects",
+        expectedCanonicalSuffix: "/projects",
+        expectedEn: "/projects",
+        expectedTr: "/tr/projects",
+      },
+      {
+        path: "/tr/projects",
+        expectedCanonicalSuffix: "/tr/projects",
+        expectedEn: "/projects",
+        expectedTr: "/tr/projects",
+      },
+      {
+        path: "/projects/ghost-hunter",
+        expectedCanonicalSuffix: "/projects/ghost-hunter",
+        expectedEn: "/projects/ghost-hunter",
+        expectedTr: "/tr/projects/ghost-hunter",
+      },
+      {
+        path: "/tr/projects/ghost-hunter",
+        expectedCanonicalSuffix: "/tr/projects/ghost-hunter",
+        expectedEn: "/projects/ghost-hunter",
+        expectedTr: "/tr/projects/ghost-hunter",
+      },
+      {
+        path: "/resume",
+        expectedCanonicalSuffix: "/resume",
+        expectedEn: "/resume",
+        expectedTr: "/tr/resume",
+      },
+      {
+        path: "/tr/resume",
+        expectedCanonicalSuffix: "/tr/resume",
+        expectedEn: "/resume",
+        expectedTr: "/tr/resume",
+      },
+      {
+        path: "/recruiter",
+        expectedCanonicalSuffix: "/recruiter",
+        expectedEn: "/recruiter",
+        expectedTr: "/tr/recruiter",
+      },
+      {
+        path: "/tr/recruiter",
+        expectedCanonicalSuffix: "/tr/recruiter",
+        expectedEn: "/recruiter",
+        expectedTr: "/tr/recruiter",
+      },
+    ];
+
+    for (const item of routesToCheck) {
+      await page.goto(item.path);
+
+      // Google Search Console verification tag in <head>
+      await expect(
+        page.locator('head meta[name="google-site-verification"]')
+      ).toHaveAttribute(
+        "content",
+        "Y3K1eN0qn_YtdLBv8jvZ6Ir8cIBc5ePadb_VEtbdErc"
+      );
+
+      // Must NOT emit accidental noindex on public pages
+      const robotsContent = await page
+        .locator('head meta[name="robots"]')
+        .first()
+        .getAttribute("content");
+      expect(robotsContent ?? "", `robots meta on ${item.path}`).not.toContain(
+        "noindex"
+      );
+
+      // Self-referencing canonical + EN/TR/x-default hreflang alternates
+      const canonical = await page
+        .locator('head link[rel="canonical"]')
+        .getAttribute("href");
+      expect(
+        canonical ? new URL(canonical).pathname : "",
+        `canonical on ${item.path}: ${canonical}`
+      ).toBe(item.expectedCanonicalSuffix);
+
+      const enAlt = await page
+        .locator('head link[rel="alternate"][hreflang="en"]')
+        .getAttribute("href");
+      const trAlt = await page
+        .locator('head link[rel="alternate"][hreflang="tr"]')
+        .getAttribute("href");
+      const xDefaultAlt = await page
+        .locator('head link[rel="alternate"][hreflang="x-default"]')
+        .getAttribute("href");
+      expect(
+        enAlt ? new URL(enAlt).pathname : "",
+        `hreflang en on ${item.path}`
+      ).toBe(item.expectedEn);
+      expect(
+        trAlt ? new URL(trAlt).pathname : "",
+        `hreflang tr on ${item.path}`
+      ).toBe(item.expectedTr);
+      expect(xDefaultAlt).toBe(enAlt);
+
+      // Open Graph + Twitter Card tags for rich LinkedIn/social previews
+      await expect(page.locator('head meta[property="og:title"]')).toHaveCount(1);
+      await expect(page.locator('head meta[property="og:description"]')).toHaveCount(1);
+      await expect(page.locator('head meta[property="og:image"]')).toHaveCount(1);
+      await expect(page.locator('head meta[property="og:site_name"]')).toHaveAttribute(
+        "content",
+        "BEYOND THE CODE"
+      );
+      await expect(page.locator('head meta[name="twitter:card"]')).toHaveAttribute(
+        "content",
+        "summary_large_image"
+      );
+    }
+
+    // Verify home JSON-LD @graph includes Person, WebSite, and ProfilePage
+    await page.goto("/");
+    const ldJsonRaw = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    const ldJson = JSON.parse(ldJsonRaw ?? "{}") as {
+      "@graph"?: Array<{ "@type"?: string; name?: string; alternateName?: string }>;
+    };
+    const graphTypes = (ldJson["@graph"] ?? []).map((n) => n["@type"]);
+    expect(graphTypes).toEqual(["Person", "WebSite", "ProfilePage"]);
+    const person = (ldJson["@graph"] ?? []).find((n) => n["@type"] === "Person");
+    expect(person?.name).toBe("Arif Erdem Taşgın");
+    expect(person?.alternateName).toBe("Arif Erdem Tasgin");
+
+    // Verify sitemap.xml emits xhtml:link hreflang alternates including x-default
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain('hreflang="en"');
+    expect(sitemapXml).toContain('hreflang="tr"');
+    expect(sitemapXml).toContain('hreflang="x-default"');
+
+    // Verify robots.txt allows / and only disallows /api/
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    const robotsTxt = await robotsRes.text();
+    expect(robotsTxt).toMatch(/Allow:\s*\//i);
+    expect(robotsTxt).toMatch(/Disallow:\s*\/api\//i);
+    expect(robotsTxt).toMatch(/Sitemap:\s*.*\/sitemap\.xml/i);
+  });
 });

@@ -5,6 +5,8 @@ import { PrintButton } from "@/components/recruiter/PrintButton";
 import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
 import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildProfileStructuredDataGraph } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({
   params,
@@ -12,8 +14,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.recruiter };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/recruiter",
+    title: dict.meta.pageTitles.recruiter,
+    description: dict.meta.pageDescriptions.recruiter,
+    type: "profile",
+  });
 }
 
 export default async function RecruiterPage({
@@ -32,6 +41,14 @@ export default async function RecruiterPage({
 
   return (
     <div className="bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildProfileStructuredDataGraph(typedLocale, "/recruiter")
+          ),
+        }}
+      />
       <div className="mx-auto max-w-[1120px] space-y-12 px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
         <header className="flex flex-col justify-between gap-6 border-b border-[var(--hairline-light)] pb-8 sm:flex-row sm:items-end">
           <div className="space-y-3">

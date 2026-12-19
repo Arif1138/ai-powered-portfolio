@@ -4,6 +4,7 @@ import { getContactEmailConfig } from "@/lib/security/contact-guard";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PUBLIC_PROFILE, getResumePdfUrl } from "@/config/profile";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +14,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.contact };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/contact",
+    title: dict.meta.pageTitles.contact,
+    description: dict.meta.pageDescriptions.contact,
+  });
 }
 
 export default async function ContactPage({

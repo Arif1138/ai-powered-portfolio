@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AskArifExperience } from "@/components/assistant/AskArifExperience";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
   params,
@@ -9,8 +10,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.assistant };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/assistant",
+    title: dict.meta.pageTitles.assistant,
+    description: dict.meta.pageDescriptions.assistant,
+  });
 }
 
 export const dynamic = "force-dynamic";

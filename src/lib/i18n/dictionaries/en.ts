@@ -14,6 +14,22 @@ export const enDictionary: Dictionary = {
       contact: "Contact — Arif Erdem Taşgın",
       privacy: "Privacy & AI Transparency — BEYOND THE CODE",
     },
+    pageDescriptions: {
+      about:
+        "Background, Marmara University Computer Engineering education, technical foundations, and internship goals of Arif Erdem Taşgın (Arif Erdem Tasgin).",
+      projects:
+        "Verified solo and collaborative software engineering, data science, algorithms, and AI projects by Arif Erdem Taşgın (Arif Erdem Tasgin).",
+      assistant:
+        "Ask Arif AI — a source-grounded RAG portfolio assistant answering questions from approved profile facts and public GitHub repositories.",
+      recruiter:
+        "Fast recruiter overview for Arif Erdem Taşgın (Arif Erdem Tasgin): education, skills, featured projects, CV downloads, GitHub, and LinkedIn.",
+      resume:
+        "Public PDF resume and academic summary of Arif Erdem Taşgın (Arif Erdem Tasgin), Computer Engineering student at Marmara University.",
+      contact:
+        "Contact Arif Erdem Taşgın (Arif Erdem Tasgin) for software engineering, backend, AI/ML, and data science internship opportunities.",
+      privacy:
+        "Privacy, Ask Arif AI transparency, Resend contact form handling, and cookieless Vercel Web Analytics policy for BEYOND THE CODE.",
+    },
   },
   nav: {
     skipToContent: "Skip to main content",

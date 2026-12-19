@@ -14,6 +14,22 @@ export const trDictionary: Dictionary = {
       contact: "İletişim — Arif Erdem Taşgın",
       privacy: "Gizlilik ve AI Şeffaflığı — BEYOND THE CODE",
     },
+    pageDescriptions: {
+      about:
+        "Arif Erdem Taşgın'ın (Arif Erdem Tasgin) Marmara Üniversitesi Bilgisayar Mühendisliği eğitimi, teknik temelleri ve staj hedefleri.",
+      projects:
+        "Arif Erdem Taşgın (Arif Erdem Tasgin) tarafından geliştirilen doğrulanmış bireysel ve ekip yazılım, veri bilimi, algoritma ve yapay zekâ projeleri.",
+      assistant:
+        "Ask Arif AI — onaylı profil bilgileri ve açık GitHub depolarından kaynaklı yanıt üreten RAG tabanlı portföy asistanı.",
+      recruiter:
+        "Arif Erdem Taşgın (Arif Erdem Tasgin) için hızlı işe alım özeti: eğitim, beceriler, öne çıkan projeler, CV indirme, GitHub ve LinkedIn.",
+      resume:
+        "Marmara Üniversitesi Bilgisayar Mühendisliği öğrencisi Arif Erdem Taşgın'ın (Arif Erdem Tasgin) herkese açık PDF özgeçmişi ve eğitim özeti.",
+      contact:
+        "Yazılım mühendisliği, backend, yapay zekâ, makine öğrenmesi ve veri bilimi staj fırsatları için Arif Erdem Taşgın (Arif Erdem Tasgin) ile iletişime geçin.",
+      privacy:
+        "BEYOND THE CODE için gizlilik, Ask Arif AI şeffaflığı, Resend iletişim formu işleyişi ve çerezsiz Vercel Web Analytics ilkeleri.",
+    },
   },
   nav: {
     skipToContent: "Ana içeriğe geç",

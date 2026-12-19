@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ProjectsDirectory } from "@/components/projects/ProjectsDirectory";
 import { getAdditionalProjects, getFeaturedProjects } from "@/lib/github/catalog";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
   params,
@@ -10,8 +11,14 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(locale);
-  return { title: dict.meta.pageTitles.projects };
+  const typedLocale: Locale = locale === "tr" ? "tr" : "en";
+  const dict = getDictionary(typedLocale);
+  return buildPageMetadata({
+    locale: typedLocale,
+    routePath: "/projects",
+    title: dict.meta.pageTitles.projects,
+    description: dict.meta.pageDescriptions.projects,
+  });
 }
 
 export default async function ProjectsPage({
