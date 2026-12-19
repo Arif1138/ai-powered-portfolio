@@ -162,11 +162,11 @@ describe("GitHub Discovery Filtering, Dependency Extraction & Sanitization", () 
     expect(
       evaluateRepoEligibility(
         makeMeta({
-          name: "Smart-Shopping-System",
-          full_name: "Arif1138/Smart-Shopping-System",
+          name: "Example-Excluded-Repo",
+          full_name: "Arif1138/Example-Excluded-Repo",
         }),
         validTree,
-        EXCLUDED_REPOS
+        ["Example-Excluded-Repo"]
       )
     ).toEqual({ eligible: false, reason: "manual-exclude" });
   });

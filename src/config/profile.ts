@@ -208,11 +208,4 @@ export const TECHNICAL_DNA: TechnicalDnaNode[] = [
   },
 ];
 
-export const CONTENT_REVIEW_CHECKLIST: ContentReviewItem[] = [
-  {
-    id: "java-class-repos",
-    field: "EXCLUDED_REPOS",
-    status: "pending-owner-input",
-    note: "Four Java repos currently contain compiled .class files without .java source; excluded per owner instruction.",
-  },
-];
+export const CONTENT_REVIEW_CHECKLIST: ContentReviewItem[] = [];

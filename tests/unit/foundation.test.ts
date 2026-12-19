@@ -54,7 +54,7 @@ describe("Portfolio Foundation Configuration", () => {
     expect(PUBLIC_PROFILE.githubUsername).toBe("Arif1138");
     expect(PUBLIC_PROFILE.linkedin.url).toBe("https://www.linkedin.com/in/ariferdemtasgin");
     expect(PUBLIC_PROFILE.linkedin.verified).toBe(true);
-    expect(CONTENT_REVIEW_CHECKLIST.length).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(CONTENT_REVIEW_CHECKLIST)).toBe(true);
   });
 
   it("separates featured and additional projects and excludes .class-only repos", () => {

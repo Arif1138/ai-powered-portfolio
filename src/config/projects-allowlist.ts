@@ -110,15 +110,10 @@ export interface ProjectDiscoveryConfig {
 }
 
 /**
- * Explicitly excluded repositories (currently contain compiled .class artifacts
- * without .java source code; excluded per owner direction).
+ * Explicitly excluded repositories (empty — the four previously excluded Java
+ * repositories now contain verified .java source code and are auto-discovered).
  */
-export const EXCLUDED_REPOS = [
-  "Conway-s-Game-of-Life",
-  "Course-Registration-System",
-  "Java-Rent-A-Car-Simulation",
-  "Smart-Shopping-System",
-] as const;
+export const EXCLUDED_REPOS: readonly string[] = [];
 
 export const PROJECT_DISCOVERY_CONFIG: ProjectDiscoveryConfig = {
   githubOwner: "Arif1138",
