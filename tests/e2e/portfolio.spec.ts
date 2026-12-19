@@ -678,9 +678,11 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await expect(
       page.getByText(/Six projects have interactive browser demos/i)
     ).toBeVisible();
-    // Retry must not duplicate the user prompt
+    // Retry must not duplicate the user prompt inside the conversation history
     await expect(
-      page.getByText(/Which projects have interactive demonstrations/i)
+      page
+        .locator('[aria-live="polite"]')
+        .getByText(/Which projects have interactive demonstrations/i)
     ).toHaveCount(1);
     await expect(page.getByRole("button", { name: /Copy answer/i })).toBeVisible();
     await expect(
@@ -709,7 +711,7 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     });
 
     await page
-      .getByPlaceholder(/Ask about/i)
+      .getByPlaceholder(/Type a question/i)
       .fill("Trigger delayed stream before reset");
     await page.getByTestId("ask-submit-button").click();
     await expect(
