@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-18T10:21:19.373Z",
+  "syncedAt": "2026-12-19T09:53:01.374Z",
   "source": "github-api",
   "repos": {
     "ghost-hunter": {
@@ -74,18 +74,24 @@
       "fullName": "Arif1138/WeatherConditionsInWW2",
       "htmlUrl": "https://github.com/Arif1138/WeatherConditionsInWW2",
       "defaultBranch": "main",
-      "description": "An end-to-end machine learning pipeline predicting maximum daily temperatures using historical weather and station location data, featuring a Random Forest Regressor model optimized with scikit-learn.",
+      "description": "Linear regression and random forest models for daily maximum temperature, evaluated on a shared holdout split.",
       "homepage": null,
-      "topics": [],
+      "topics": [
+        "pandas",
+        "python",
+        "random-forest",
+        "regression",
+        "scikit-learn"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-10-31T11:52:20Z",
-      "updatedAt": "2026-10-31T11:52:24Z",
-      "commitSha": "d658205bddc820c4ffec70a4f1c8298f1bda2c88",
+      "pushedAt": "2026-12-19T09:17:40Z",
+      "updatedAt": "2026-12-19T09:29:58Z",
+      "commitSha": "9b4e8f26aa5ef7d9fc5547a8e31a9831a7a76fb9",
       "languages": {
         "Jupyter Notebook": 224658
       },
@@ -94,7 +100,7 @@
         "WeatherConditionsInWorldWarTwo.ipynb"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "# Weather Maximum Temperature Prediction 🌡️\n\nThis repository contains an end-to-end machine learning project designed to predict the daily maximum temperature (`MaxTemp`) based on historical weather records and geographical station data. \n\nThe project demonstrates a complete data science workflow, including data cleaning, relational merging, feature engineering, data leakage prevention, standard scaling, and the transition from a baseline linear model to an advanced ensemble algorithm.\n\n## Features & Workflow\n\n* **Data Wrangling:** Merges two large datasets (`Summary of Weather.csv` and `Weather Station Locations.csv`) using inner joins on station IDs.\n* **Robust Preprocessing:** \n  * Replaces trace precipitation/snowfall values (`'T'`) with numeric zeroes.\n  * Dynamically drops columns with excessive missing values using thresholding.\n  * Filters for purely numerical data to prevent type errors during model training.\n* **Leakage Prevention:** Removes redundant target-correlated features (like `MeanTemp`, `MIN`, `MAX`) to ensure the model learns generalized patterns rather than memorizing exact mathematical derivatives.\n* **Feature Scaling:** Implements `StandardScaler` to normalize features (e.g., elevation vs. precipitation) to a uniform range, applying `fit_transform` to training data and `transform` to testing data to prevent data leakage.\n* **Model Training & Selection:** \n  * Established a baseline using `LinearRegression` (R² Score: ~0.44).\n  * Upgraded to `RandomForestRegressor` to capture non-linear, complex weather patterns, achieving a final R² Score of **~0.95**.\n* **Production Ready:** Exports the trained model and the feature scaler via `joblib` for immediate deployment and inference.\n\n## Prerequisites\n\nEnsure you have Python 3.x installed along with the following libraries:\n* `pandas`\n* `scikit-learn`\n* `joblib`\n\n## Installation\n\n1. Clone the repository:\n   ```bash\n   git clone [https://github.com/Arif1138/weather-temp-prediction.git](https://github.com/Arif1138/weather-temp-prediction.git)\n   cd weather-temp-prediction",
+      "readmeExcerpt": "# Estimating daily maximum temperatures\n\nHow much does a random forest improve on a linear baseline when both models use the same station and weather records? The [notebook](WeatherConditionsInWorldWarTwo.ipynb) compares two regressors on historical observations from World War II.\n\n## Results recorded in the notebook\n\n| Regressor | Test R² |\n| --- | ---: |\n| Linear regression | 0.440 |\n| Random forest | 0.952 |\n\nBoth models use the same 75/25 random row split with `random_state=15`. Records from a station can appear in both sets. These results measure performance on held-out rows. Forecasting future dates or generalizing to unseen stations would require separate evaluations.\n\n## Run the comparison\n\n```bash\ngit clone https://github.com/Arif1138/WeatherConditionsInWW2.git\ncd WeatherConditionsInWW2\npython -m pip install jupyterlab pandas numpy seaborn matplotlib scikit-learn joblib\n```\n\nGet the two input files from [Weather Conditions in World War Two](https://www.kaggle.com/datasets/smid80/weatherww2) and place them beside the notebook. The repository does not include the CSVs.\n\n- `Summary of Weather.csv`\n- `Weather Station Locations.csv`\n\nStart `jupyter lab`, open the notebook and run all cells in order. The last cell writes `LinearRegressionModel.pkl`, `RandomForestRegressionModel.pkl` and `scaler.pkl` in the working directory.\n\n## Modeling decisions\n\n1. Clean trace precipitation and snowfall values, then join the observations to station locations using `STA` and `WBAN`.\n2. Keep numeric records and remove the target and related temperature columns from the feature set.\n3. Fit the scaler on the training rows and apply it to both splits.\n4. Evaluate both regressors on the same held-out rows.\n\nA useful next experiment is to hold out complete stations and measure how much the R² changes.",
       "contributors": [],
       "codeExcerpts": [
         {
@@ -114,18 +120,23 @@
       "fullName": "Arif1138/SnakeGameOnC",
       "htmlUrl": "https://github.com/Arif1138/SnakeGameOnC",
       "defaultBranch": "main",
-      "description": null,
+      "description": "Windows console Snake in C with a circular queue for body positions and a grid for collision checks.",
       "homepage": null,
-      "topics": [],
+      "topics": [
+        "c",
+        "circular-queue",
+        "data-structures",
+        "windows-console"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-10-14T15:19:37Z",
-      "updatedAt": "2026-10-14T15:19:51Z",
-      "commitSha": "8b68a146917122386f14f98aab0c869980d43b1c",
+      "pushedAt": "2026-12-19T09:17:49Z",
+      "updatedAt": "2026-12-19T09:30:02Z",
+      "commitSha": "19f513fdde6798e788da6e23ff14160a7e23e2af",
       "languages": {
         "C": 4443
       },
@@ -134,7 +145,7 @@
         "c_snake_game.c"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "# CLI Snake Game in C\n\nA real-time, terminal-based Snake game implemented in pure C for Windows. This project demonstrates core data structure principles by modeling the snake's body as a **Circular Queue (FIFO)** and utilizing an auxiliary **Occupancy Grid** for instant $O(1)$ collision checks.\n\n---\n\n## Architecture & Data Structures\n\n* **Snake Body as a Queue:**\n  * **Head (Rear):** Every move enqueues the candidate head position into the queue.\n  * **Tail (Front):** When no food is eaten, the oldest cell (the tail) is dequeued. Eating food skips dequeuing, allowing the snake to grow naturally.\n* **Occupancy Grid ($O(1)$ Collision Lookup):**\n  * A 2D boolean array (`occupied[BOARD_SIZE][BOARD_SIZE]`) mirrors the board state.\n  * Lookups avoid iterating through body segments, reducing collision detection complexity from $O(N)$ to $O(1)$ per frame.\n  * **Departing Tail Mechanic:** Properly handles the edge case where the head moves into the tail's departing position on the same tick without triggering a false collision.\n* **Low-Latency Input & Flicker-Free Display:**\n  * Uses Windows API `GetAsyncKeyState` to read hardware keystrokes asynchronously, bypassing terminal input buffer delays.\n  * Leverages `SetConsoleCursorPosition` to overwrite the console buffer in place instead of calling `system(\"cls\")`, eliminating screen flickering.\n\n---\n\n## Features\n\n- Dynamic circular buffer managing snake coordinates\n- Wall collision and self-collision detection\n- Random food placement ensuring it never spawns on top of the snake\n- Dual-control scheme: **WASD** and **Arrow Keys**\n- Real-time score counter and Game Over state\n\n---\n\n## Controls\n\n| Key | Action |\n| :---: | :--- |\n| **W** / **Up Arrow** | Move Up |\n| **S** / **Down Arrow** | Move Down |\n| **A** / **Left Arrow** | Move Left |\n| **D** / **Right Arrow** | Move Right |\n| **Q** | Quit Game |\n\n---\n\n## Prerequisites & Compilation\n\nThis implementation targets the **Windows Console** environment (`windows.h`).\n\n### Requirements\n* GCC compiler (MinGW-w64 or MSYS2)\n\n### Building the Project\n\nOpen your terminal in the project directory and run:\n\n```bash\ngcc c_snake_game.c -o snake_game.exe",
+      "readmeExcerpt": "# Snake in C for the Windows console\n\nEach move changes the snake's head and usually its tail. [The implementation](c_snake_game.c) keeps two views of the same 10 × 10 board so that neither update requires shifting the whole body.\n\n| Structure | Purpose |\n| --- | --- |\n| `SnakeQueue` | Stores positions from tail to head in a circular array. The front is the tail and the rear is the next insertion slot. |\n| `GameState.occupied` | Records which cells contain the snake for constant-time collision checks. |\n\n## Build and play\n\nUse a Windows terminal with GCC from MinGW-w64 or MSYS2. The game uses the Windows console and keyboard APIs.\n\n```powershell\ngcc -std=c11 -Wall -Wextra c_snake_game.c -o snake_game.exe\n.\\snake_game.exe\n```\n\nMove with **WASD** or the **arrow keys**. Press **Q** to quit. Food increases the score and length. Touching a wall or an occupied body cell ends the game.\n\n## A detail worth tracing\n\nOn an ordinary move, the tail leaves its cell before the collision check. This lets the head enter the cell the tail just vacated. The queue and occupancy updates take constant time. Redrawing the board and searching for a food position have separate costs.\n\n## Known edge case\n\nOn a growth move, the game picks the next food position before it marks the new head as occupied. This can put food on the new head. A fix should reserve the new head first and handle a full board before placing more food.",
       "contributors": [],
       "codeExcerpts": [
         {
@@ -154,18 +165,24 @@
       "fullName": "Arif1138/Differential_Equations_Homework_1",
       "htmlUrl": "https://github.com/Arif1138/Differential_Equations_Homework_1",
       "defaultBranch": "master",
-      "description": "Numerical simulation and visualization of the Lotka-Volterra (predator-prey) model using Euler and 4th-Order Runge-Kutta (RK4) methods with phase portrait analysis in Python.",
+      "description": "Euler and fourth-order Runge–Kutta simulations of predator–prey dynamics with Python and Matplotlib.",
       "homepage": "",
-      "topics": [],
+      "topics": [
+        "lotka-volterra",
+        "matplotlib",
+        "numerical-methods",
+        "python",
+        "runge-kutta"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-10-14T14:27:07Z",
-      "updatedAt": "2026-10-14T14:28:07Z",
-      "commitSha": "17f6651e0296045769effba1612da21aa3100f76",
+      "pushedAt": "2026-12-19T09:17:45Z",
+      "updatedAt": "2026-12-19T09:30:05Z",
+      "commitSha": "f00991f48adf8874e89e7da089a2206456d2b50f",
       "languages": {
         "Python": 1718
       },
@@ -175,7 +192,7 @@
         "main.py"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "# Lotka-Volterra Numerical Simulation (Euler & RK4)\n\nThis repository contains numerical implementations and phase portrait visualizations of the classical **Lotka-Volterra (Predator-Prey)** system using Python and `matplotlib`.\n\nThe non-linear differential equations are solved using two distinct numerical methods:\n1. **Euler Method** (First-order numerical approximation)\n2. **4th-Order Runge-Kutta Method (RK4)** (Higher-order numerical integrator)\n\n---\n\n## 📌 Mathematical Model\n\nThe Lotka-Volterra equations model the biological dynamics between prey population $x(t)$ and predator population $y(t)$:\n\n$$\\begin{aligned} \\frac{dx}{dt} &= \\alpha x - \\beta x y \\\\ \\frac{dy}{dt} &= \\delta x y - \\gamma y \\end{aligned}$$\n\n### Parameter Settings\n- $\\alpha = 1.0$ (Prey growth rate)\n- $\\beta = 1.0$ (Predation rate)\n- $\\gamma = 1.0$ (Predator mortality rate)\n- $\\delta = 1.0$ (Predator reproduction per prey eaten)\n- Time step: $h = 0.01$\n- Time interval: $t \\in [0, 40]$\n\n---\n\n## 🧪 Initial Conditions Evaluated\n\nSimulations are executed across four distinct initial population states:\n1. $(x_0, y_0) = (1.1, 1.0)$\n2. $(x_0, y_0) = (2.0, 1.0)$\n3. $(x_0, y_0) = (4.0, 1.0)$\n4. $(x_0, y_0) = (4.0, 0.2)$\n\n---\n\n## 🚀 Features\n\n- **Time-Series Plots:** Compares population oscillations over time $t$ for both prey and predator.\n- **Numerical Error Comparison:** Highlights numerical dissipation and amplitude drift in the forward Euler approach versus the orbital stability of the RK4 integrator.\n- **Phase Portrait Analysis:** Visualizes closed trajectories in the $x-y$ phase space for multiple initial conditions simultaneously using the RK4 method.\n\n---\n\n## 🛠️ Requirements & Setup\n\n### Prerequisites\nMake sure you have Python 3 installed along with `matplotlib`:\n\n```bash\npip install matplotlib",
+      "readmeExcerpt": "# Predator–prey dynamics with Euler and RK4\n\nWhat happens to the same population cycle when you change the numerical method? These two Python scripts integrate the Lotka–Volterra equations using the same parameters and starting populations.\n\n$$\n\\frac{dx}{dt}=x(1-y), \\qquad \\frac{dy}{dt}=y(x-1)\n$$\n\nHere, $x$ represents prey and $y$ represents predators. Both scripts start at $(4, 0.2)$ and advance in steps of $0.01$ until approximately $t=40$.\n\n| File | Method | Output |\n| --- | --- | --- |\n| [main.py](main.py) | Forward Euler | Both populations over time |\n| [RK4.py](RK4.py) | Fourth-order Runge–Kutta | Both populations over time |\n| [Plots.pdf](Plots.pdf) | Saved figures | View the results without running Python |\n\n## Run\n\n```bash\npython -m pip install matplotlib\npython main.py\npython RK4.py\n```\n\nClose the first plot window to return to the terminal before starting the second script. Compare the height and timing of successive peaks. To examine sensitivity to the step size, change `h` in both scripts while keeping the starting populations fixed.",
       "contributors": [],
       "codeExcerpts": [
         {
@@ -202,20 +219,27 @@
       "fullName": "Arif1138/ai-powered-portfolio",
       "htmlUrl": "https://github.com/Arif1138/ai-powered-portfolio",
       "defaultBranch": "main",
-      "description": "AI-powered interactive developer portfolio with RAG and scroll-driven storytelling",
+      "description": "Bilingual Next.js portfolio with a source-linked AI assistant, hybrid retrieval and daily GitHub sync.",
       "homepage": "https://ai-powered-portfolio-xi.vercel.app",
-      "topics": [],
+      "topics": [
+        "gsap",
+        "nextjs",
+        "pgvector",
+        "rag",
+        "supabase",
+        "typescript"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-12-17T10:47:26Z",
-      "updatedAt": "2026-12-12T09:40:20Z",
-      "commitSha": "8169267206b0214ae5e838b7fa4a7a633d510678",
+      "pushedAt": "2026-12-19T09:17:55Z",
+      "updatedAt": "2026-12-19T09:29:54Z",
+      "commitSha": "71115879f3891c875970757df748d3726061a045",
       "languages": {
-        "TypeScript": 616212,
+        "TypeScript": 640876,
         "PLpgSQL": 7516,
         "CSS": 5080,
         "JavaScript": 577
@@ -226,7 +250,7 @@
         "src/lib/github/discovery.ts"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "# BEYOND THE CODE — Arif Erdem Taşgın\n\nInteractive, AI-powered personal engineering portfolio of **Arif Erdem Taşgın** (Second-year Computer Engineering student at Marmara University, GitHub: [`Arif1138`](https://github.com/Arif1138)).\n\nIt pairs an editorial scroll-driven showcase (**PHASE PORTRAIT**) with a source-grounded Retrieval-Augmented Generation assistant (**Ask Arif AI**) and a fast, zero-animation **Recruiter View**.\n\n---\n\n## Core Capabilities\n\n- **PHASE PORTRAIT Scroll Storytelling:** 7-chapter GSAP (`ScrollTrigger`, `SplitText`, `DrawSVGPlugin`, `ScrollToPlugin`) narrative driven by *The Phase Construct* SVG, transitioning cleanly across dark Obsidian (`#08090C`) and light Paper (`#F0F0E8`) bands with full `prefers-reduced-motion` and mobile responsiveness.\n- **Automated GitHub Discovery & Daily RAG Sync:** `.github/workflows/sync-github.yml` runs daily (and manually via `workflow_dispatch`) to discover eligible new public repositories under `Arif1138` plus manual external collaborations (`PROJECT_DISCOVERY_CONFIG`), filter out private/fork/empty/compiled-only repos, detect renames and deletions by stable numeric `repoId`, update `All Projects` & `src/data/snapshots/github-snapshot.json` only on real changes, and incrementally sync `Supabase pgvector` via `npm run ingest:knowledge`.\n- **Ask Arif AI (Grounded RAG):** Hybrid semantic (`Supabase pgvector` HNSW) + full-text (`tsvector` RRF) + structured metadata retrieval with Google Gemini (`gemini-3.5-flash-lite` / `gemini-embedding-001`) primary and OpenAI (`gpt-4o-mini` / `text-embedding-3-small`) fallback, strict system instructions, prompt-injection defense, rate limiting, and clickable source citations.\n- **Recruiter Fast-Track & Bilingual i18n (EN / TR):** Prefix-free default English (`/`) and Turkish (`/tr/...`) routes with compile-time dictionary key parity, dedicated `/recruiter` summary, `/resume`, `/projects/[slug]` case studies, and SEO/Open Graph/JSON-LD schemas.\n- **Honest Fallbacks:** Missing API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`), unuploaded PDF CV, and unverified public email never produce fake AI responses or fake contact submissions.\n\n---\n\n## Quickstart\n\n### Prerequisites\n- **Node.js `22.20+`** and **npm `10+`** (on this Windows workstation, Node lives at `C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node` and PowerShell scripts use `npm.cmd` / `npx.cmd`).\n\n### Installation & Local Development\n```bash\nnpm install\ncp .env.example .env.local\nnpm run dev\n```\n\nOn Windows PowerShell 5.1:\n```powershell\n$env:Path = \"C:\\Users\\arife\\AppData\\Local\\aurelia-tools\\node;\" + $env:Path\nnpm.cmd install\nCopy-Item .env.example .env.local\nnpm.cmd run dev\n```\n\n### Key Scripts\n| Script | Purpose |\n| :--- | :--- |\n| `npm run dev` | Start Next.js development server |\n| `npm run build` | Build production Next.js bundle |\n| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |\n| `npm run lint` | Run ESLint (`next/core-web-vitals`, `next/typescript`) |\n| `npm run test` | Run Vitest unit & integration tests |\n| `npm run test:e2e` | Run Playwright end-to-end tests |\n| `npm run sync:github` | Sync allowlisted solo + team GitHub repos into verified snapshot |\n| `npm run ingest:knowledge` | Index approved corpus into Supabase `pgvector` (supports `--dry-run`) |\n| `npm run eval:rag` | Run 32-question RAG retrieval & prompt-injection evaluation |\n\n---\n\n## Repository Structure\n\n```text\nsrc/\n├── app/\n│   ├── [locale]/                 # 'en' (prefix-free '/') and 'tr' ('/tr/...') routes\n│   ├── api/                      # /api/chat, /api/contact, /api/health\n│   ├── icon.svg                  # SVG favicon\n│   ├── opengraph-image.tsx       # Dynamic 1200x630 PNG social card\n│   ├── robots.ts & sitemap.ts    # Search engine discovery\n│   └── not-found.tsx             # Custom 404\n├── config/\n│   ├── profile.ts                # Owner-editable public profile & review checklist\n│   └── projects-allowlist.ts     # Featured (4) + Additional (3) allowlisted repos\n├── components/                   # Header, Footer, MotionStage, DNA graph, AskArifChat, ContactForm\n├── data/snapshots/               # Verified GitHub snapshot JSON\n└── lib/\n    ├── ai/                       # System prompt & Gemini/OpenAI provider abstraction\n    ├── github/                   # REST + raw fallback client, sanitizer, snapshot loader\n    ├── i18n/                     # EN & TR dictionaries with type parity\n    ├── motion/                   # GSAP plugin registration &\n…",
+      "readmeExcerpt": "# Beyond the Code\n\n[Open the portfolio](https://ai-powered-portfolio-xi.vercel.app/) · [Recruiter view](https://ai-powered-portfolio-xi.vercel.app/recruiter) · [Ask Arif AI](https://ai-powered-portfolio-xi.vercel.app/assistant) · [Türkçe](https://ai-powered-portfolio-xi.vercel.app/tr)\n\nA bilingual Next.js portfolio that lets visitors ask questions about my projects and follow the evidence back to GitHub. I directed the project and reviewed the implementation and tests with AI coding assistance.\n\n## Try a question\n\nAsk **“How do N-Queens, HanoiTower and Queues differ?”** A similarity search can return several passages about one project and leave the others out. The [retrieval layer](src/lib/rag/retrieval.ts) detects project names and includes their summaries alongside the highest-ranked matches.\n\n## Follow the data\n\n1. A [daily GitHub Actions workflow](.github/workflows/sync-github.yml) updates the public project catalog. The [discovery rules](src/lib/github/discovery.ts) filter the candidate repositories.\n2. The [indexer](scripts/ingest-knowledge.ts) compares content hashes and embeds changed documents. Supabase stores text and vectors for hybrid search.\n3. The [chat route](src/app/api/chat/route.ts) validates input, checks the shared quota and streams the answer with source links. The [provider module](src/lib/ai/providers.ts) supports Gemini and OpenAI.\n4. Visitors can switch between English and Turkish or use the recruiter view to skip scroll animations.\n\n## Local development\n\nUse Node.js 22.20+ and npm 10+. From the project root, run the following commands.\n\n```bash\nnpm ci\nnpm run dev\n```\n\nOpen [localhost:3000](http://localhost:3000). The public portfolio uses the checked-in snapshot. To enable optional services, copy `.env.example` to `.env.local` and follow the [deployment guide](docs/DEPLOYMENT.md). Keep server credentials out of Git.\n\nProduction chat requires the Supabase quota service. If quota checks are unavailable, chat returns HTTP 503. See the [database migrations](supabase/migrations) for the retrieval and rate-limit functions. Contact delivery uses Resend and a separate quota.\n\n## Verification\n\n| Command | What it checks |\n| --- | --- |\n| `npm run typecheck` and `npm run lint` | Types and lint rules |\n| `npm test` | Unit and integration behavior |\n| `npm run eval:rag` | Retrieval and injection checks in the [evaluation set](tests/eval/rag-eval-dataset.json) |\n| `npm run build` | Production build |\n| `npm run test:e2e` | Browser flows in desktop and mobile layouts |\n\nThe [Playwright configuration](playwright.config.ts) uses Chrome and a Windows startup command. Build first. The source-card test needs a working quota backend or a local test double when running the production server.\n\n[Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN-SYSTEM.md) · [Motion](docs/MOTION-SYSTEM.md) · [RAG pipeline](docs/RAG-PIPELINE.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md)",
       "contributors": [
         {
           "login": "Arif1138",
@@ -259,9 +283,14 @@
       "fullName": "Arif1138/Binary-Search-Tree-C",
       "htmlUrl": "https://github.com/Arif1138/Binary-Search-Tree-C",
       "defaultBranch": "main",
-      "description": "Binary Search Tree (BST) in C  A concise, zero-dependency Binary Search Tree implementation in C. Built to demonstrate recursive algorithms, dynamic memory management, and pointer manipulation.  Features:  Recursive Insertion  Min/Max Node Search  Robust Deletion (handles 0, 1, and 2 child node cases)  Inorder Traversal",
+      "description": "Binary search tree in C with recursive insertion, in-order traversal and deletion for all three child cases.",
       "homepage": "",
-      "topics": [],
+      "topics": [
+        "binary-search-tree",
+        "c",
+        "data-structures",
+        "recursion"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
@@ -269,7 +298,7 @@
       "isFork": false,
       "isArchived": false,
       "pushedAt": "2026-11-05T15:00:10Z",
-      "updatedAt": "2026-11-05T15:05:05Z",
+      "updatedAt": "2026-12-19T09:30:09Z",
       "commitSha": "24fdd3b5bd760953e3dad138e4957c0a789f1b3f",
       "languages": {
         "C": 2679
@@ -299,9 +328,14 @@
       "fullName": "Arif1138/Titanic_Model",
       "htmlUrl": "https://github.com/Arif1138/Titanic_Model",
       "defaultBranch": "master",
-      "description": "A Python machine learning pipeline predicting Titanic passenger survival using Logistic Regression, complete with data preprocessing, model evaluation, and confusion matrix visualization.",
+      "description": "Titanic survival classification with logistic regression and a confusion matrix in Python.",
       "homepage": null,
-      "topics": [],
+      "topics": [
+        "classification",
+        "logistic-regression",
+        "python",
+        "scikit-learn"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
@@ -309,7 +343,7 @@
       "isFork": false,
       "isArchived": false,
       "pushedAt": "2026-10-29T19:13:06Z",
-      "updatedAt": "2026-10-29T19:13:11Z",
+      "updatedAt": "2026-12-19T09:30:13Z",
       "commitSha": "8d9cc3dd95bb70eb922bcf504930106aa31d70c6",
       "languages": {
         "Python": 1405
@@ -339,18 +373,22 @@
       "fullName": "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
       "htmlUrl": "https://github.com/Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
       "defaultBranch": "main",
-      "description": "A text-based battle simulation game developed in Java. This project demonstrates core Object-Oriented Programming (OOP) concepts by allowing users to create custom warriors, manage their health stats, and simulate combat scenarios in a dynamic arena.",
+      "description": "Java console application for managing warriors, damage and healing through an interactive menu.",
       "homepage": null,
-      "topics": [],
+      "topics": [
+        "command-line",
+        "java",
+        "oop"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2025-12-15T15:15:44Z",
-      "updatedAt": "2025-12-15T15:15:49Z",
-      "commitSha": "98400e2b412033f7730882345d1a3692eb4729e3",
+      "pushedAt": "2026-12-19T09:17:52Z",
+      "updatedAt": "2026-12-19T09:30:26Z",
+      "commitSha": "3c65fe4e4a7a0ee0948a6a3ff59f5a6e638b11a7",
       "languages": {
         "Java": 2542
       },
@@ -359,7 +397,7 @@
         "GelismisArena.java"
       ],
       "discoveredAutomatically": false,
-      "readmeExcerpt": "⚔️ Warrior Battle Arena (CLI Simulation)\nA text-based battle simulation game developed in Java. This project demonstrates core Object-Oriented Programming (OOP) concepts by allowing users to create custom warriors, manage their health stats, and simulate combat scenarios in a dynamic arena.\n\n🚀 Project Overview\nThis application serves as an interactive console game where the user acts as the \"Game Master.\" You can generate a specific number of warriors, name them, and control the flow of the battle by choosing to attack or heal specific characters in real-time.\n\n🛠️ Key Features\nDynamic Character Creation: Users can define the number of warriors and name them individually using Scanner.\n\nHealth Management Logic:\n\nDamage System: Reduces health based on user input. Health cannot drop below 0.\n\nHealing System: Restores health. Includes logic to cap health at a maximum of 100 HP.\n\nObject-Oriented Design: Utilizes Classes, Objects, Constructors, and the this keyword effectively.\n\nData Structures: Uses Arrays of Objects to manage multiple warrior instances dynamically.\n\nInteractive Menu: A while loop driven menu system for continuous gameplay until exit.\n\n💻 Tech Stack\nLanguage: Java (JDK 8+)\n\nConcepts: OOP (Encapsulation, Constructors), Control Flow, Arrays, Input Handling (java.util.Scanner)\n\n🎮 How to Run\nClone the repository:\n\nBash\n\ngit clone https://github.com/KullaniciAdin/warrior-arena.git\nNavigate to the project directory.\n\nCompile the Java file:\n\nBash\n\njavac GelismisArena.java\nRun the application:\n\nBash\n\njava GelismisArena\n📸 Usage Example\nPlaintext\n\nArenaya kaç savaşçı katılacak?: 2\n1. Savaşçının ismini giriniz: Geralt\n2. Savaşçının ismini giriniz: Arthur\n\n--- MÜCADELE BAŞLIYOR! ---\n\nGüncel Durum:\n1-Geralt (100 Can)  2-Arthur (100 Can)\n\nNe yapmak istersiniz?\n1 - Saldırı Yap\n2 - İyileştirme Yap\n0 - Çıkış",
+      "readmeExcerpt": "# Warrior Battle Arena\n\nA Java console simulation with Turkish prompts. Create a group of warriors, choose a target by number and apply damage or healing. The program prints the roster after each action.\n\n## Build and run\n\nFrom the repository root, use a JDK with UTF-8 source support.\n\n```bash\njavac -encoding UTF-8 -d out GelismisArena.java\njava -cp out myjavaproject.GelismisArena\n```\n\nThe source declares the package `myjavaproject`. The `-d out` option places the compiled classes in the corresponding package directory.\n\n## Try a round\n\nCreate two warriors. Choose `1`, select the first warrior and enter `30`. Their health should drop from 100 to 70. Choose `2` for the same warrior and enter `50`. Healing stops at 100. Choose `0` to exit.\n\n[GelismisArena.java](GelismisArena.java) contains the warrior state and the menu loop. Use positive integer amounts. Input validation for negative and non-numeric values is a useful next step.",
       "contributors": [],
       "codeExcerpts": [
         {
@@ -371,53 +409,6 @@
         }
       ]
     },
-    "hanoitower": {
-      "repoId": 1429978739,
-      "slug": "hanoitower",
-      "owner": "Arif1138",
-      "repo": "HanoiTower",
-      "fullName": "Arif1138/HanoiTower",
-      "htmlUrl": "https://github.com/Arif1138/HanoiTower",
-      "defaultBranch": "main",
-      "description": null,
-      "homepage": null,
-      "topics": [],
-      "license": null,
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "isPrivate": false,
-      "isFork": false,
-      "isArchived": false,
-      "pushedAt": "2026-10-22T16:14:50Z",
-      "updatedAt": "2026-10-22T16:14:55Z",
-      "commitSha": "3d098a95bf6322d6b3c3e72204c8200c33752ea5",
-      "languages": {
-        "C": 334
-      },
-      "dependencies": [],
-      "inspectedFiles": [
-        "README.md",
-        "hanoi.c"
-      ],
-      "discoveredAutomatically": true,
-      "readmeExcerpt": "# Tower of Hanoi\n\nA small C program that prints the moves needed to solve the Tower of Hanoi puzzle. It uses a recursive algorithm to move a stack of disks from a source peg to a target peg, using the remaining peg as temporary storage.\n\n## How It Works\n\nThe `hanoi` function solves the puzzle recursively:\n\n1. Move `n - 1` disks from the source peg to the auxiliary peg.\n2. Print the move for the largest disk, from the source peg to the target peg.\n3. Move the `n - 1` disks from the auxiliary peg to the target peg.\n\nThe peg numbers are `1`, `2`, and `3`. The program calculates the auxiliary peg with `6 - source - target`.\n\n## Build\n\nCompile with a C compiler such as GCC:\n\n```sh\ngcc hanoi.c -o hanoi\n```\n\n## Run\n\nOn Linux or macOS:\n\n```sh\n./hanoi\n```\n\nOn Windows using MinGW:\n\n```sh\ngcc hanoi.c -o hanoi.exe\nhanoi.exe\n```\n\n## Example Output\n\nWith the current settings in `main` (3 disks, peg 1 as the source and peg 3 as the target), the program prints:\n\n```text\nMoves for disc 31 -> 3\n1 -> 2\n3 -> 2\n1 -> 3\n2 -> 1\n2 -> 3\n1 -> 3\n```\n\nThe introductory message and first move appear on the same line because the message printed by `main` does not end with a newline.\n\n## Configuration\n\nTo change the puzzle size or direction, edit `number_of_disc`, `source`, and `target` in `main`. The recursive solution requires `2^n - 1` moves for `n` disks.",
-      "contributors": [
-        {
-          "login": "Arif1138",
-          "contributions": 2,
-          "htmlUrl": "https://github.com/Arif1138"
-        }
-      ],
-      "codeExcerpts": [
-        {
-          "path": "hanoi.c",
-          "url": "https://github.com/Arif1138/HanoiTower/blob/main/hanoi.c",
-          "language": "C",
-          "linesCount": 20,
-          "excerpt": "#include <stdio.h>\n\nvoid hanoi(int n, int i,int j){\n\n    if(n>0){\n        hanoi(n-1,i,6-i-j);\n        printf(\"%d -> %d\\n\",i,j);\n        hanoi(n-1,6-i-j,j);\n    }\n\n}\n\nint main(){\n    int number_of_disc = 3;\n    int source=1;\n    int target=3;\n\n    printf(\"Moves for disc %d\",number_of_disc);\n    hanoi(number_of_disc,source,target );\n}"
-        }
-      ]
-    },
     "datastructures-asymptoticnotations": {
       "repoId": 1423281232,
       "slug": "datastructures-asymptoticnotations",
@@ -426,9 +417,13 @@
       "fullName": "Arif1138/DataStructures_AsymptoticNotations",
       "htmlUrl": "https://github.com/Arif1138/DataStructures_AsymptoticNotations",
       "defaultBranch": "master",
-      "description": "Python examples demonstrating Big-O, little-o, Big-Omega, Big-Theta, and little-omega complexity notation.",
+      "description": "Python examples comparing function growth for O, o, Ω, Θ and ω notation.",
       "homepage": null,
-      "topics": [],
+      "topics": [
+        "algorithms",
+        "python",
+        "time-complexity"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
@@ -436,7 +431,7 @@
       "isFork": false,
       "isArchived": false,
       "pushedAt": "2026-10-17T11:58:06Z",
-      "updatedAt": "2026-10-17T11:58:09Z",
+      "updatedAt": "2026-12-19T09:30:43Z",
       "commitSha": "30bbf3dc7c9bebd6f58e9532c05c5648aa98536e",
       "languages": {
         "Python": 3235
@@ -465,6 +460,269 @@
         }
       ]
     },
+    "hanoitower": {
+      "repoId": 1429978739,
+      "slug": "hanoitower",
+      "owner": "Arif1138",
+      "repo": "HanoiTower",
+      "fullName": "Arif1138/HanoiTower",
+      "htmlUrl": "https://github.com/Arif1138/HanoiTower",
+      "defaultBranch": "main",
+      "description": "Recursive Tower of Hanoi solver in C that prints the moves between three pegs.",
+      "homepage": null,
+      "topics": [
+        "c",
+        "recursion",
+        "tower-of-hanoi"
+      ],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "isPrivate": false,
+      "isFork": false,
+      "isArchived": false,
+      "pushedAt": "2026-10-22T16:14:50Z",
+      "updatedAt": "2026-12-19T09:30:40Z",
+      "commitSha": "3d098a95bf6322d6b3c3e72204c8200c33752ea5",
+      "languages": {
+        "C": 334
+      },
+      "dependencies": [],
+      "inspectedFiles": [
+        "README.md",
+        "hanoi.c"
+      ],
+      "discoveredAutomatically": true,
+      "readmeExcerpt": "# Tower of Hanoi\n\nA small C program that prints the moves needed to solve the Tower of Hanoi puzzle. It uses a recursive algorithm to move a stack of disks from a source peg to a target peg, using the remaining peg as temporary storage.\n\n## How It Works\n\nThe `hanoi` function solves the puzzle recursively:\n\n1. Move `n - 1` disks from the source peg to the auxiliary peg.\n2. Print the move for the largest disk, from the source peg to the target peg.\n3. Move the `n - 1` disks from the auxiliary peg to the target peg.\n\nThe peg numbers are `1`, `2`, and `3`. The program calculates the auxiliary peg with `6 - source - target`.\n\n## Build\n\nCompile with a C compiler such as GCC:\n\n```sh\ngcc hanoi.c -o hanoi\n```\n\n## Run\n\nOn Linux or macOS:\n\n```sh\n./hanoi\n```\n\nOn Windows using MinGW:\n\n```sh\ngcc hanoi.c -o hanoi.exe\nhanoi.exe\n```\n\n## Example Output\n\nWith the current settings in `main` (3 disks, peg 1 as the source and peg 3 as the target), the program prints:\n\n```text\nMoves for disc 31 -> 3\n1 -> 2\n3 -> 2\n1 -> 3\n2 -> 1\n2 -> 3\n1 -> 3\n```\n\nThe introductory message and first move appear on the same line because the message printed by `main` does not end with a newline.\n\n## Configuration\n\nTo change the puzzle size or direction, edit `number_of_disc`, `source`, and `target` in `main`. The recursive solution requires `2^n - 1` moves for `n` disks.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 2,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "hanoi.c",
+          "url": "https://github.com/Arif1138/HanoiTower/blob/main/hanoi.c",
+          "language": "C",
+          "linesCount": 20,
+          "excerpt": "#include <stdio.h>\n\nvoid hanoi(int n, int i,int j){\n\n    if(n>0){\n        hanoi(n-1,i,6-i-j);\n        printf(\"%d -> %d\\n\",i,j);\n        hanoi(n-1,6-i-j,j);\n    }\n\n}\n\nint main(){\n    int number_of_disc = 3;\n    int source=1;\n    int target=3;\n\n    printf(\"Moves for disc %d\",number_of_disc);\n    hanoi(number_of_disc,source,target );\n}"
+        }
+      ]
+    },
+    "c-stacks": {
+      "repoId": 1410748235,
+      "slug": "c-stacks",
+      "owner": "Arif1138",
+      "repo": "C_Stacks",
+      "fullName": "Arif1138/C_Stacks",
+      "htmlUrl": "https://github.com/Arif1138/C_Stacks",
+      "defaultBranch": "main",
+      "description": "Interactive linked stack in C with push, pop and empty-stack checks.",
+      "homepage": null,
+      "topics": [
+        "c",
+        "linked-list",
+        "stack"
+      ],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "isPrivate": false,
+      "isFork": false,
+      "isArchived": false,
+      "pushedAt": "2026-12-19T09:18:05Z",
+      "updatedAt": "2026-12-19T09:30:36Z",
+      "commitSha": "c486175f83ae653ac6026825e472ad4959c4efb2",
+      "languages": {
+        "C": 2362
+      },
+      "dependencies": [],
+      "inspectedFiles": [
+        "README.md",
+        "stacks.c"
+      ],
+      "discoveredAutomatically": true,
+      "readmeExcerpt": "# Linked stack in C\n\n[stacks.c](stacks.c) implements a last-in, first-out stack using linked nodes. Push adds a new node at the head. Pop returns its value and frees that node. Both operations take O(1) time. Printing the stack visits every node.\n\n## Compile and run\n\n```bash\ngcc -std=c11 -Wall -Wextra stacks.c -o stacks\n./stacks\n```\n\nEnter `1` and a number to push, `2` to pop, or `3` to exit. Push 10 and then 20. The first pop should return 20 and leave 10 on top.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 4,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "stacks.c",
+          "url": "https://github.com/Arif1138/C_Stacks/blob/main/stacks.c",
+          "language": "C",
+          "linesCount": 119,
+          "excerpt": "\n#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct stackNode {\n    int data; \n    struct stackNode *nextPtr; \n};\n\ntypedef struct stackNode StackNode; \ntypedef StackNode *StackNodePtr; \n\n\nvoid push(StackNodePtr *topPtr, int info);\nint pop(StackNodePtr *topPtr);\nint isEmpty(StackNodePtr topPtr);\nvoid printStack(StackNodePtr currentPtr);\nvoid instructions(void);\n\n\nint main(void)\n{\n    StackNodePtr stackPtr = NULL; \n    int value; \n\n    instructions(); \n    printf(\"%s\", \"? \");\n    unsigned int choice; \n    scanf(\"%u\", &choice);\n\n    \n    while (choice != 3) {\n        switch (choice) {\n            \n            case 1:\n                printf(\"%s\", \"Enter an integer: \");\n                scanf(\"%d\", &value);\n                push(&stackPtr, value);\n                printStack(stackPtr);\n                break;"
+        }
+      ]
+    },
+    "c-linkedlists": {
+      "repoId": 1409004820,
+      "slug": "c-linkedlists",
+      "owner": "Arif1138",
+      "repo": "C_LinkedLists",
+      "fullName": "Arif1138/C_LinkedLists",
+      "htmlUrl": "https://github.com/Arif1138/C_LinkedLists",
+      "defaultBranch": "main",
+      "description": "Singly linked list in C with tail insertion and traversal using a double pointer.",
+      "homepage": null,
+      "topics": [
+        "c",
+        "linked-list",
+        "pointers"
+      ],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "isPrivate": false,
+      "isFork": false,
+      "isArchived": false,
+      "pushedAt": "2026-12-19T09:18:00Z",
+      "updatedAt": "2026-12-19T09:30:33Z",
+      "commitSha": "2833af18d4f777f0cf6743f989dc9ff121f12214",
+      "languages": {
+        "C": 859
+      },
+      "dependencies": [],
+      "inspectedFiles": [
+        "README.md",
+        "linked_lists.c"
+      ],
+      "discoveredAutomatically": true,
+      "readmeExcerpt": "# Singly linked list in C\n\n[linked_lists.c](linked_lists.c) builds a list one node at a time. The first append updates the caller's head through a double pointer. Each later append walks to the last node and links the new node there.\n\n## Compile and run\n\n```bash\ngcc -std=c11 -Wall -Wextra linked_lists.c -o linked_lists\n./linked_lists\n```\n\nThe example appends four integers and prints `Final List: 1 25 3 4 NULL`.\n\nAppending takes O(n) time when the list contains n nodes. Keeping a tail pointer would make appends constant-time. The current demonstration leaves node cleanup to process exit. An explicit cleanup function would be useful for repeated use.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 6,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "linked_lists.c",
+          "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/linked_lists.c",
+          "language": "C",
+          "linesCount": 59,
+          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node\n{\n int data;\n struct Node* next;\n \n};\n\nvoid appendToEnd(struct Node** head_ref, int new_data){\n    struct Node* new_node = (struct Node*)malloc(sizeof(struct Node));\n    new_node->data = new_data;\n    new_node->next = NULL;\n\n\n    if(*head_ref == NULL){\n        *head_ref = new_node;\n        return;\n\n    }\n\n    struct Node* last = *head_ref;\n\n    while(last->next != NULL){\n        last = last->next;\n\n    }\n\n    last->next = new_node;\n\n\n}\n\nvoid printList(struct Node* n){\n    \n    while(n!= NULL){\n        printf(\"%d \", n->data);\n        n=n->next;\n\n    }\n    printf(\"NULL\\n\");"
+        }
+      ]
+    },
+    "queues": {
+      "repoId": 1414508989,
+      "slug": "queues",
+      "owner": "Arif1138",
+      "repo": "Queues",
+      "fullName": "Arif1138/Queues",
+      "htmlUrl": "https://github.com/Arif1138/Queues",
+      "defaultBranch": "main",
+      "description": "Linear and circular linked queues in C with enqueue, dequeue and traversal examples.",
+      "homepage": null,
+      "topics": [
+        "c",
+        "linked-list",
+        "queue"
+      ],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "isPrivate": false,
+      "isFork": false,
+      "isArchived": false,
+      "pushedAt": "2026-12-19T09:18:11Z",
+      "updatedAt": "2026-12-19T09:30:30Z",
+      "commitSha": "4e6fbe2c109fb057dac2413ad42424dc27bcd40d",
+      "languages": {
+        "C": 3640
+      },
+      "dependencies": [],
+      "inspectedFiles": [
+        "README.md",
+        "circularQueue.c",
+        "queues.c"
+      ],
+      "discoveredAutomatically": true,
+      "readmeExcerpt": "# Linear and circular queues in C\n\nTwo standalone programs illustrate first-in, first-out ordering. Compare the tail pointer after the head changes.\n\n| Source | Last node points to | Example after removing A |\n| --- | --- | --- |\n| [queues.c](queues.c) | NULL | B, C, D, E, F |\n| [circularQueue.c](circularQueue.c) | The head | B, C, D |\n\n## Compile and run\n\nEach file has its own entry point. Build the examples separately.\n\n```bash\ngcc -std=c11 -Wall -Wextra queues.c -o linear_queue\n./linear_queue\ngcc -std=c11 -Wall -Wextra circularQueue.c -o circular_queue\n./circular_queue\n```\n\nIn the circular example, removing the first node also updates the tail's next pointer. The print loop stops when it reaches the head again. The demonstrations dequeue from nonempty queues.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 3,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "circularQueue.c",
+          "url": "https://github.com/Arif1138/Queues/blob/main/circularQueue.c",
+          "language": "C",
+          "linesCount": 86,
+          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct queueNode{\n    char data;\n    struct queueNode *nextPtr;\n};\n\ntypedef struct queueNode QueueNode;\ntypedef QueueNode *QueueNodePtr;\n\nvoid enqueueCircular(QueueNodePtr *headPtr , QueueNodePtr *tailPtr ,char value){\n\n    QueueNodePtr newPtr = malloc(sizeof(QueueNode));\n\n    if(newPtr != NULL){\n        newPtr->data = value;\n        if(*headPtr ==NULL){\n            *headPtr = newPtr;\n        }else{\n            (*tailPtr)->nextPtr = newPtr;\n        }\n\n        *tailPtr = newPtr;\n\n        (*tailPtr)->nextPtr = *headPtr;\n\n    }\n\n\n}\n\nchar dequeueCircular(QueueNodePtr *headPtr,QueueNodePtr *tailPtr){\n\n    char value = (*headPtr)->data;\n    QueueNodePtr tempPtr = *headPtr;\n\n    if(*headPtr ==*tailPtr){\n        *headPtr = NULL;\n        *tailPtr = NULL;\n    }else{"
+        },
+        {
+          "path": "queues.c",
+          "url": "https://github.com/Arif1138/Queues/blob/main/queues.c",
+          "language": "C",
+          "linesCount": 93,
+          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct queueNode{\n    char data;\n    struct queueNode *nextPtr;\n};\n\n\n\ntypedef struct queueNode QueueNode;\ntypedef QueueNode *QueueNodePtr;\n\n\nvoid enqueue(QueueNodePtr *headPtr,QueueNodePtr *tailPtr,char value){\n\n    QueueNodePtr newPtr = malloc(sizeof(QueueNode));\n\n    if(newPtr != NULL){\n        newPtr->data = value;\n        newPtr->nextPtr = NULL;\n\n        if(*headPtr == NULL){\n            *headPtr = newPtr;\n        }else{\n            (*tailPtr)->nextPtr = newPtr;\n        }\n\n        *tailPtr = newPtr;\n    }\n\n}\n\n\nchar dequeue(QueueNodePtr *headPtr, QueueNodePtr *tailPtr){\n     char value = (*headPtr)->data;\n    QueueNodePtr tempPtr = *headPtr;\n    *headPtr = (*headPtr)->nextPtr;\n\n    if(*headPtr ==NULL){\n        *tailPtr = NULL;"
+        }
+      ]
+    },
+    "pythonsqlexamples": {
+      "repoId": 1414251018,
+      "slug": "pythonsqlexamples",
+      "owner": "Arif1138",
+      "repo": "PythonSQLExamples",
+      "fullName": "Arif1138/PythonSQLExamples",
+      "htmlUrl": "https://github.com/Arif1138/PythonSQLExamples",
+      "defaultBranch": "master",
+      "description": "SQLite practice in Python with table creation, parameterized inserts, queries and aggregate functions.",
+      "homepage": null,
+      "topics": [
+        "python",
+        "sql",
+        "sqlite"
+      ],
+      "license": null,
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "isPrivate": false,
+      "isFork": false,
+      "isArchived": false,
+      "pushedAt": "2026-12-19T09:18:20Z",
+      "updatedAt": "2026-12-19T09:30:23Z",
+      "commitSha": "efdb7ef39698f4e6d953611a459304474b1ae77e",
+      "languages": {
+        "Python": 4078
+      },
+      "dependencies": [],
+      "inspectedFiles": [
+        "README.md",
+        "main.py"
+      ],
+      "discoveredAutomatically": true,
+      "readmeExcerpt": "# Python and SQLite practice\n\n[main.py](main.py) creates a small student database, inserts sample rows and runs SQL queries using Python's built-in `sqlite3` module.\n\n> **The script deletes any existing `students.db` in its working directory each time it starts.** Run it in a new, empty directory. Keep any database you care about elsewhere.\n\n## Run in a disposable directory\n\nFrom the repository root, create a new directory. If that directory already exists, choose a fresh name before continuing.\n\n```bash\nmkdir sqlite-demo\ncd sqlite-demo\npython ../main.py\n```\n\n## What to inspect\n\n- `create_tables` creates the Students and Courses tables.\n- `insert_sample_data` uses parameterized batch inserts.\n- The query examples filter, sort and limit student rows.\n- The update sequence inserts one student, updates a record and deletes a record.\n- The aggregate queries report the final count, average age and age range.\n\nA useful extension is to separate setup from querying so a second run can preserve existing rows.",
+      "contributors": [
+        {
+          "login": "Arif1138",
+          "contributions": 2,
+          "htmlUrl": "https://github.com/Arif1138"
+        }
+      ],
+      "codeExcerpts": [
+        {
+          "path": "main.py",
+          "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/main.py",
+          "language": "Python",
+          "linesCount": 165,
+          "excerpt": "import  sqlite3\nimport os\nfrom inspect import CORO_RUNNING\n\n\ndef create_database():\n    if os.path.exists(\"students.db\"):\n        os.remove(\"students.db\")\n    conn = sqlite3.connect(\"students.db\")\n    cursor = conn.cursor()\n    return conn, cursor\n\n\ndef create_tables(cursor):\n    cursor.execute('''\n    CREATE TABLE Students\n    (\n        id    INTEGER PRIMARY KEY,\n        name  VARCHAR NOT NULL,\n        age   INTEGER,\n        email VARCHAR UNIQUE,\n        city  VARCHAR\n    )\n    ''')\n\n    cursor.execute('''\n        CREATE TABLE Courses (\n            id INTEGER PRIMARY KEY,\n            course_name VARCHAR NOT NULL,\n            instructor TEXT,\n            credits INTEGER\n        )\n        ''')\n\n\ndef insert_sample_data(cursor):\n    students = [\n        (1,'Alice Johnson',20,'alice@gmail.com','New York'),\n        (2, 'Bob Smith', 19, 'bob@gmail.com', 'Chicago'),\n        (3, 'Carol White', 21, 'carol@gmail.com', 'Boston'),\n        (4, 'David Brown', 20, 'adavid@gmail.com', 'New York'),\n        (5, 'Emma Davis', 22, 'emma@gmail.com', 'Seattle'),"
+        }
+      ]
+    },
     "n-queens": {
       "repoId": 1422065130,
       "slug": "n-queens",
@@ -473,18 +731,23 @@
       "fullName": "Arif1138/N-Queens",
       "htmlUrl": "https://github.com/Arif1138/N-Queens",
       "defaultBranch": "main",
-      "description": "C program that uses a backtracking algorithm to find and display all valid solutions for placing five queens on a 5×5 chessboard without conflicts.",
+      "description": "Backtracking solver in C that prints every valid arrangement for a 5 × 5 chessboard.",
       "homepage": "",
-      "topics": [],
+      "topics": [
+        "backtracking",
+        "c",
+        "n-queens",
+        "recursion"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-10-16T11:23:04Z",
-      "updatedAt": "2026-10-16T11:26:39Z",
-      "commitSha": "30047828b8269423f9d739cf8b86aca135493395",
+      "pushedAt": "2026-12-19T09:18:24Z",
+      "updatedAt": "2026-12-19T09:30:19Z",
+      "commitSha": "b5c27a87c584dff583233f677952d2cf85f3fec2",
       "languages": {
         "C": 1366
       },
@@ -494,11 +757,11 @@
         "n_queens.c"
       ],
       "discoveredAutomatically": true,
-      "readmeExcerpt": "# N-Queens Solver in C\n\nThis project solves the classic **N-Queens problem** using the C programming language.\nThe program places five queens on a 5×5 chessboard so that no two queens can attack\neach other.\n\n## Problem Description\n\nThe N-Queens problem asks how to place `N` queens on an `N×N` chessboard while\nensuring that:\n\n- No two queens share the same row.\n- No two queens share the same column.\n- No two queens share the same diagonal.\n\nThis implementation uses `N = 5` and prints every valid solution found.\n\n## Algorithm\n\nThe program uses **backtracking**:\n\n1. Start with the first row.\n2. Try placing a queen in each column.\n3. Check whether the position is safe.\n4. If the position is valid, continue with the next row.\n5. If no position is available, go back to the previous row and try another\n   column.\n6. When all rows contain a queen, print the solution.\n\nThe `isSafe` function checks column and diagonal conflicts. The `solve` function\nrecursively searches the board and resets positions while backtracking.\n\n## Project Structure\n\n```text\nN-Queens/\n├── n_queens.c\n├── n_queens.exe\n└── .vscode/\n    └── tasks.json\n```\n\n## Requirements\n\n- A C compiler, such as GCC, Clang, or MSVC\n- A terminal or an IDE such as Visual Studio Code\n\n## Build and Run\n\n### GCC on Windows\n\nFrom the project directory, run:\n\n```bash\ngcc n_queens.c -o n_queens.exe\n.\\n_queens.exe\n```\n\n### GCC or Clang on Linux/macOS\n\n```bash\ngcc n_queens.c -o n_queens\n./n_queens\n```\n\nYou can also compile with Clang:\n\n```bash\nclang n_queens.c -o n_queens\n```\n\n### Visual Studio Code\n\nThe project includes a VS Code build task configured for GCC. Open\n`n_queens.c`, then use **Terminal → Run Build Task** or press `Ctrl+Shift+B`.\n\n## Output\n\nFor each valid arrangement, the program prints a numbered board. `Q` represents\na queen and `.` represents an empty square.\n\nExample format:\n\n```text\nSolution 1:\nQ . . . .\n. . Q . .\n. . . . Q\n. Q . . .\n. . . Q .\n```\n\nAfter all solutions are printed, the program terminates. If no solution is\nfound, it prints:\n\n```text\nNo solution exists.\n```\n\n## Configuration\n\nThe board size is currently defined directly in `main`:\n\n```c\nint N = 5;\nint queens[5];\n```\n\nTo solve a different board size, update both the value of `N` and the size of\nthe `queens` array consistently.\n\n## License\n\nThis project is provided for educational purposes.",
+      "readmeExcerpt": "# N-Queens with backtracking in C\n\n[n_queens.c](n_queens.c) prints every valid arrangement of five queens on a 5 × 5 board. Each row gets exactly one queen. No two queens can share a column or diagonal.\n\n## Compile and run\n\n```bash\ngcc -std=c11 -Wall -Wextra n_queens.c -o n_queens\n./n_queens\n```\n\nFor the current board size, expect ten numbered solutions. The program uses `Q` for a queen and `.` for an empty square.\n\n## How the search works\n\nThe array stores one column index per row. Before recursing, `isSafe` compares a candidate against earlier rows. It rejects equal columns and equal absolute row and column offsets. Once all rows are filled, `solve` prints the board and continues searching.\n\nTo change the board size, update both `N` and the capacity of `queens` in `main`. A useful regression check is that N = 4 has two solutions while N = 2 and N = 3 have none.",
       "contributors": [
         {
           "login": "Arif1138",
-          "contributions": 1,
+          "contributions": 2,
           "htmlUrl": "https://github.com/Arif1138"
         }
       ],
@@ -520,18 +783,23 @@
       "fullName": "Arif1138/StacksUsingQueues",
       "htmlUrl": "https://github.com/Arif1138/StacksUsingQueues",
       "defaultBranch": "main",
-      "description": "Implementing a Stack using only one Queue in C, featuring dynamic memory allocation and circular indexing.",
+      "description": "A stack built from one circular queue in C, with O(n) push and O(1) pop.",
       "homepage": "",
-      "topics": [],
+      "topics": [
+        "algorithms",
+        "c",
+        "queue",
+        "stack"
+      ],
       "license": null,
       "stargazersCount": 0,
       "forksCount": 0,
       "isPrivate": false,
       "isFork": false,
       "isArchived": false,
-      "pushedAt": "2026-10-13T19:22:23Z",
-      "updatedAt": "2026-10-13T19:24:23Z",
-      "commitSha": "3df7efd17c897f97d40a3c9397ef38f4faa547ea",
+      "pushedAt": "2026-12-19T09:18:15Z",
+      "updatedAt": "2026-12-19T09:30:16Z",
+      "commitSha": "df234efce009463b773622b1e2ead7deb89768d6",
       "languages": {
         "C": 1677
       },
@@ -541,11 +809,11 @@
         "stacks_using_queues.c"
       ],
       "discoveredAutomatically": true,
-      "readmeExcerpt": "# Stack Using a Single Queue (in C)\n\nThis repository contains a C implementation of a **Stack** data structure, built entirely using a single **Queue**. This project demonstrates how to manipulate a First-In-First-Out (FIFO) structure to behave like a Last-In-First-Out (LIFO) structure.\n\nThis implementation solves **\"Problem 1: a stack using one queue\"** from standard data structure exercises.\n\n## 🧠 How It Works: The Algorithm\n\nA standard Queue processes elements in the order they arrive (FIFO). To make it act like a Stack (LIFO), we must ensure that the newest added element is always at the **front** of the queue. \n\nWe achieve this by making the `push` operation do a bit of extra work:\n\n1. **Get the current size ($n$)** of the queue.\n2. **Enqueue** the new element (it goes to the rear).\n3. **Rotate** the older elements: Dequeue the front element and enqueue it right back to the rear. Repeat this $n$ times.\n\nBy doing this, all the older elements are moved behind the newly added element. As a result, the newest element ends up at the very front of the queue, ready to be popped in $O(1)$ time!\n\n## ⚙️ Data Structure Details\n\n### 1. Dynamic Circular Queue\nThe underlying queue is implemented as a **Circular Queue** using a dynamically allocated array.\n\n* **Dynamic Capacity (`int *data`):** Instead of using a fixed-size array (like `int data[100]`), we use a pointer. This allows us to allocate exactly as much memory as we need at runtime using `malloc`.\n* **Circular Wrapping (`%` modulo):** We use the modulo operator when calculating the `rear` and `front` indices (e.g., `(rear + 1) % capacity`). This prevents the queue from running out of bounds and allows us to reuse empty spaces at the beginning of the array once elements are dequeued.\n* **Enqueue Logic:** \n  ```c\n  q->rear = (q->rear + 1) % q->capacity; // Find the next circular index\n  q->data[q->rear] = item;               // Place the item in memory\n  q->size++;                             // Increment the element counter\n  ```\n\n### 2. The Stack Wrapper\nThe Stack structure simply contains a pointer to our Queue. It restricts the user to only use `push`, `pop`, and `top` operations, hiding the queue mechanics underneath.\n\n## ⏱️ Complexity\n\n| Operation | Time Complexity | Explanation |\n| :--- | :--- | :--- |\n| `push(x)` | $O(n)$ | We must rotate $n$ existing elements every time a new element is pushed. |\n| `pop()` | $O(1)$ | The newest element is always at the front, so we just dequeue it. |\n| `top()` | $O(1)$ | We just peek at the front element of the queue. |\n| **Space** | $O(n)$ | We need space proportional to the number of elements stored. |\n\n## 🚀 How to Compile and Run\n\n1. Open your terminal.\n2. Compile the C file using GCC:\n   ```bash\n   gcc main.c -o stack_queue\n   ```\n3. Run the executable:\n   ```bash\n   ./stack_queue\n   ```",
+      "readmeExcerpt": "# Implementing a stack with one queue\n\n[stacks_using_queues.c](stacks_using_queues.c) stores a stack in a fixed-capacity circular queue. To push a value, it enqueues that value and rotates the previous elements behind it.\n\nFor example, suppose the queue holds 20 followed by 10. Enqueuing 30 produces `20, 10, 30`. Two rotations leave `30, 20, 10`, so the latest value is ready to pop.\n\n| Operation | Cost |\n| --- | --- |\n| Push | O(n) for n existing items |\n| Pop or inspect the top | O(1) |\n| Allocated storage | O(capacity) |\n\n## Compile and run\n\n```bash\ngcc -std=c11 -Wall -Wextra stacks_using_queues.c -o stack_queue\n./stack_queue\n```\n\nThe example uses capacity 5, pushes 10, 20 and 30, then prints the top (30), the popped value (30) and the new top (20). The backing array is allocated once. Empty reads return −1, which is ambiguous if the stack also stores negative values.",
       "contributors": [
         {
           "login": "Arif1138",
-          "contributions": 1,
+          "contributions": 2,
           "htmlUrl": "https://github.com/Arif1138"
         }
       ],
@@ -558,208 +826,564 @@
           "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct{\n    int *data;\n    int front;\n    int rear;\n    int size;\n    int capacity;\n} Queue;\n\nQueue* createQueue(int capacity){\n    Queue *q = (Queue*)malloc(sizeof(Queue));\n    q->capacity = capacity;\n    q->front = 0;\n    q->size = 0;\n    q->rear = capacity - 1;\n    q->data = (int*)malloc(q->capacity * sizeof(int));\n    return q;\n}\n\nvoid enqueue(Queue *q, int item){\n    if (q->size == q->capacity){\n        printf(\"Queue is full\\n\");\n        return;\n    }\n    q->rear = (q->rear + 1) % q->capacity;\n    q->data[q->rear] = item;\n    q->size++;\n}\nint dequeue(Queue *q){\n    if (q->size == 0){\n        printf(\"Queue is empty\\n\");\n        return -1;\n    }\n    int item = q->data[q->front];\n    q->front = (q->front + 1) % q->capacity;\n    q->size--;\n    return item;\n}\n\ntypedef struct{"
         }
       ]
-    },
-    "queues": {
-      "repoId": 1414508989,
-      "slug": "queues",
-      "owner": "Arif1138",
-      "repo": "Queues",
-      "fullName": "Arif1138/Queues",
-      "htmlUrl": "https://github.com/Arif1138/Queues",
-      "defaultBranch": "main",
-      "description": null,
-      "homepage": null,
-      "topics": [],
-      "license": null,
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "isPrivate": false,
-      "isFork": false,
-      "isArchived": false,
-      "pushedAt": "2026-10-11T16:22:17Z",
-      "updatedAt": "2026-10-11T16:22:20Z",
-      "commitSha": "b11e6b26afa9547916751b7d9ba4f14f0b58c76f",
-      "languages": {
-        "C": 3640
-      },
-      "dependencies": [],
-      "inspectedFiles": [
-        "README.md",
-        "circularQueue.c",
-        "queues.c"
-      ],
-      "discoveredAutomatically": true,
-      "readmeExcerpt": "# C Queue Implementation\n\nThis repository contains a simple program written in C that demonstrates the First-In, First-Out (FIFO) Queue data structure using dynamic memory allocation (linked lists). \n\nThis project was created to help understand how to manage `head` and `tail` pointers in a dynamic data structure using `malloc` and `free`.\n\n## Features\n\n* **Enqueue:** Add a new character to the back (tail) of the queue.\n* **Dequeue:** Remove and return the character from the front (head) of the queue.\n* **Print:** Display all current elements waiting in the queue.\n\n## Getting Started\n\n### Prerequisites\n\nYou will need a C compiler (like GCC) installed on your system to compile and run this program.\n\n### Compilation\n\nOpen your terminal, navigate to the directory containing your code (e.g., `queue.c`), and run the following command to compile it:\n\n```bash\ngcc -o queue_program queue.c\n```\n\n### Execution\n\nRun the compiled executable using:\n\n```bash\n./queue_program\n```\n\nFollow the on-screen instructions or modify the `main` function in the source code to test different enqueue and dequeue operations.",
-      "contributors": [
-        {
-          "login": "Arif1138",
-          "contributions": 2,
-          "htmlUrl": "https://github.com/Arif1138"
-        }
-      ],
-      "codeExcerpts": [
-        {
-          "path": "circularQueue.c",
-          "url": "https://github.com/Arif1138/Queues/blob/main/circularQueue.c",
-          "language": "C",
-          "linesCount": 86,
-          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct queueNode{\n    char data;\n    struct queueNode *nextPtr;\n};\n\ntypedef struct queueNode QueueNode;\ntypedef QueueNode *QueueNodePtr;\n\nvoid enqueueCircular(QueueNodePtr *headPtr , QueueNodePtr *tailPtr ,char value){\n\n    QueueNodePtr newPtr = malloc(sizeof(QueueNode));\n\n    if(newPtr != NULL){\n        newPtr->data = value;\n        if(*headPtr ==NULL){\n            *headPtr = newPtr;\n        }else{\n            (*tailPtr)->nextPtr = newPtr;\n        }\n\n        *tailPtr = newPtr;\n\n        (*tailPtr)->nextPtr = *headPtr;\n\n    }\n\n\n}\n\nchar dequeueCircular(QueueNodePtr *headPtr,QueueNodePtr *tailPtr){\n\n    char value = (*headPtr)->data;\n    QueueNodePtr tempPtr = *headPtr;\n\n    if(*headPtr ==*tailPtr){\n        *headPtr = NULL;\n        *tailPtr = NULL;\n    }else{"
-        },
-        {
-          "path": "queues.c",
-          "url": "https://github.com/Arif1138/Queues/blob/main/queues.c",
-          "language": "C",
-          "linesCount": 93,
-          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct queueNode{\n    char data;\n    struct queueNode *nextPtr;\n};\n\n\n\ntypedef struct queueNode QueueNode;\ntypedef QueueNode *QueueNodePtr;\n\n\nvoid enqueue(QueueNodePtr *headPtr,QueueNodePtr *tailPtr,char value){\n\n    QueueNodePtr newPtr = malloc(sizeof(QueueNode));\n\n    if(newPtr != NULL){\n        newPtr->data = value;\n        newPtr->nextPtr = NULL;\n\n        if(*headPtr == NULL){\n            *headPtr = newPtr;\n        }else{\n            (*tailPtr)->nextPtr = newPtr;\n        }\n\n        *tailPtr = newPtr;\n    }\n\n}\n\n\nchar dequeue(QueueNodePtr *headPtr, QueueNodePtr *tailPtr){\n     char value = (*headPtr)->data;\n    QueueNodePtr tempPtr = *headPtr;\n    *headPtr = (*headPtr)->nextPtr;\n\n    if(*headPtr ==NULL){\n        *tailPtr = NULL;"
-        }
-      ]
-    },
-    "c-linkedlists": {
-      "repoId": 1409004820,
-      "slug": "c-linkedlists",
-      "owner": "Arif1138",
-      "repo": "C_LinkedLists",
-      "fullName": "Arif1138/C_LinkedLists",
-      "htmlUrl": "https://github.com/Arif1138/C_LinkedLists",
-      "defaultBranch": "main",
-      "description": null,
-      "homepage": null,
-      "topics": [],
-      "license": null,
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "isPrivate": false,
-      "isFork": false,
-      "isArchived": false,
-      "pushedAt": "2026-10-11T15:51:34Z",
-      "updatedAt": "2026-10-11T15:51:38Z",
-      "commitSha": "f7ca298ae6e7cbd7a8bf1ee1a3d1200afa01b435",
-      "languages": {
-        "C": 859
-      },
-      "dependencies": [],
-      "inspectedFiles": [
-        "README.md",
-        "linked_lists.c"
-      ],
-      "discoveredAutomatically": true,
-      "readmeExcerpt": "# Linked List Implementation in C\n\nThis repository contains a basic Singly Linked List implementation written in C. \nIt is developed to practice dynamic memory allocation, pointer arithmetic, and basic data structure operations.\n\n## Features\n- Dynamic node creation using `malloc` and memory management with `free`\n- Inserting nodes (at the beginning, end, or a specific position)\n- Deleting nodes\n- Traversing and displaying the list\n\n## How to Run\n1. Compile the code using a C compiler (e.g., GCC):\n   gcc main.c -o linked_lists\n2. Run the executable:\n   ./linked_lists",
-      "contributors": [
-        {
-          "login": "Arif1138",
-          "contributions": 5,
-          "htmlUrl": "https://github.com/Arif1138"
-        }
-      ],
-      "codeExcerpts": [
-        {
-          "path": "linked_lists.c",
-          "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/linked_lists.c",
-          "language": "C",
-          "linesCount": 59,
-          "excerpt": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node\n{\n int data;\n struct Node* next;\n \n};\n\nvoid appendToEnd(struct Node** head_ref, int new_data){\n    struct Node* new_node = (struct Node*)malloc(sizeof(struct Node));\n    new_node->data = new_data;\n    new_node->next = NULL;\n\n\n    if(*head_ref == NULL){\n        *head_ref = new_node;\n        return;\n\n    }\n\n    struct Node* last = *head_ref;\n\n    while(last->next != NULL){\n        last = last->next;\n\n    }\n\n    last->next = new_node;\n\n\n}\n\nvoid printList(struct Node* n){\n    \n    while(n!= NULL){\n        printf(\"%d \", n->data);\n        n=n->next;\n\n    }\n    printf(\"NULL\\n\");"
-        }
-      ]
-    },
-    "pythonsqlexamples": {
-      "repoId": 1414251018,
-      "slug": "pythonsqlexamples",
-      "owner": "Arif1138",
-      "repo": "PythonSQLExamples",
-      "fullName": "Arif1138/PythonSQLExamples",
-      "htmlUrl": "https://github.com/Arif1138/PythonSQLExamples",
-      "defaultBranch": "master",
-      "description": "SQLite3 database integration with Python. Developed as part of the 100 Days of Data Science and Machine Learning course.",
-      "homepage": null,
-      "topics": [],
-      "license": null,
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "isPrivate": false,
-      "isFork": false,
-      "isArchived": false,
-      "pushedAt": "2026-10-11T11:14:54Z",
-      "updatedAt": "2026-10-11T11:14:58Z",
-      "commitSha": "7e0e140069f54ea8f82dc29585ea392b3aa7b7d8",
-      "languages": {
-        "Python": 4078
-      },
-      "dependencies": [],
-      "inspectedFiles": [
-        "README.md",
-        "main.py"
-      ],
-      "discoveredAutomatically": true,
-      "readmeExcerpt": "# Python & SQLite3 Integration 🚀\n\nThis repository contains a foundational Python script demonstrating how to integrate and manage SQLite databases using Python's built-in `sqlite3` module. \n\nThis project was developed while studying the **\"100 Days of Data Science and Machine Learning\"** course by Atıl Samancıoğlu.\n\n## 📌 Features\n- **Automated Database Setup:** Checks for existing databases and initializes a fresh `students.db` locally.\n- **Table Creation:** Executes SQL `CREATE TABLE` commands for `Students` and `Courses` tables with appropriate data types and constraints (e.g., `PRIMARY KEY`, `UNIQUE`, `NOT NULL`).\n- **Data Insertion:** Uses `executemany()` to efficiently insert multiple records into the database.\n- **Basic SQL Queries:** Demonstrates reading and filtering data using `SELECT`, `WHERE`, `ORDER BY`, and `LIMIT`.\n- **CRUD Operations:** Covers Insert, Update, and Delete statements.\n- **Aggregate Functions:** Shows how to calculate `COUNT()`, `AVG()`, `MAX()`, and `MIN()` directly through SQL queries.\n\n## 🛠️ Technologies Used\n- Python 3.x\n- SQLite3 (Python Built-in library)\n\n## 🚀 How to Run\nSince this project uses Python's built-in libraries, no external dependencies or installations are required. \n\nSimply run the script in your IDE or terminal:\n```bash\npython main.py",
-      "contributors": [
-        {
-          "login": "Arif1138",
-          "contributions": 1,
-          "htmlUrl": "https://github.com/Arif1138"
-        }
-      ],
-      "codeExcerpts": [
-        {
-          "path": "main.py",
-          "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/main.py",
-          "language": "Python",
-          "linesCount": 165,
-          "excerpt": "import  sqlite3\nimport os\nfrom inspect import CORO_RUNNING\n\n\ndef create_database():\n    if os.path.exists(\"students.db\"):\n        os.remove(\"students.db\")\n    conn = sqlite3.connect(\"students.db\")\n    cursor = conn.cursor()\n    return conn, cursor\n\n\ndef create_tables(cursor):\n    cursor.execute('''\n    CREATE TABLE Students\n    (\n        id    INTEGER PRIMARY KEY,\n        name  VARCHAR NOT NULL,\n        age   INTEGER,\n        email VARCHAR UNIQUE,\n        city  VARCHAR\n    )\n    ''')\n\n    cursor.execute('''\n        CREATE TABLE Courses (\n            id INTEGER PRIMARY KEY,\n            course_name VARCHAR NOT NULL,\n            instructor TEXT,\n            credits INTEGER\n        )\n        ''')\n\n\ndef insert_sample_data(cursor):\n    students = [\n        (1,'Alice Johnson',20,'alice@gmail.com','New York'),\n        (2, 'Bob Smith', 19, 'bob@gmail.com', 'Chicago'),\n        (3, 'Carol White', 21, 'carol@gmail.com', 'Boston'),\n        (4, 'David Brown', 20, 'adavid@gmail.com', 'New York'),\n        (5, 'Emma Davis', 22, 'emma@gmail.com', 'Seattle'),"
-        }
-      ]
-    },
-    "c-stacks": {
-      "repoId": 1410748235,
-      "slug": "c-stacks",
-      "owner": "Arif1138",
-      "repo": "C_Stacks",
-      "fullName": "Arif1138/C_Stacks",
-      "htmlUrl": "https://github.com/Arif1138/C_Stacks",
-      "defaultBranch": "main",
-      "description": null,
-      "homepage": null,
-      "topics": [],
-      "license": null,
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "isPrivate": false,
-      "isFork": false,
-      "isArchived": false,
-      "pushedAt": "2026-10-08T18:10:03Z",
-      "updatedAt": "2026-10-08T18:10:08Z",
-      "commitSha": "43c83a429bcc3e8da8013c2045a9171123c57fb5",
-      "languages": {
-        "C": 2362
-      },
-      "dependencies": [],
-      "inspectedFiles": [
-        "README.md",
-        "stacks.c"
-      ],
-      "discoveredAutomatically": true,
-      "readmeExcerpt": "# Stack Implementation in C\n\nThis repository contains a basic Stack data structure implementation written in C. \nIt demonstrates the LIFO (Last-In-First-Out) principle using standard operations.\n\n## Features\n- **Push:** Add an element to the top of the stack.\n- **Pop:** Remove and return the top element.\n- **Peek / Top:** View the top element without removing it.\n- **isEmpty / isFull:** Check the current state of the stack.\n\n## How to Run\n1. Compile the source code using a C compiler (e.g., GCC):\n   gcc stacks.c -o stacks\n2. Run the compiled executable:\n   ./stacks.c",
-      "contributors": [
-        {
-          "login": "Arif1138",
-          "contributions": 3,
-          "htmlUrl": "https://github.com/Arif1138"
-        }
-      ],
-      "codeExcerpts": [
-        {
-          "path": "stacks.c",
-          "url": "https://github.com/Arif1138/C_Stacks/blob/main/stacks.c",
-          "language": "C",
-          "linesCount": 119,
-          "excerpt": "\n#include <stdio.h>\n#include <stdlib.h>\n\n\nstruct stackNode {\n    int data; \n    struct stackNode *nextPtr; \n};\n\ntypedef struct stackNode StackNode; \ntypedef StackNode *StackNodePtr; \n\n\nvoid push(StackNodePtr *topPtr, int info);\nint pop(StackNodePtr *topPtr);\nint isEmpty(StackNodePtr topPtr);\nvoid printStack(StackNodePtr currentPtr);\nvoid instructions(void);\n\n\nint main(void)\n{\n    StackNodePtr stackPtr = NULL; \n    int value; \n\n    instructions(); \n    printf(\"%s\", \"? \");\n    unsigned int choice; \n    scanf(\"%u\", &choice);\n\n    \n    while (choice != 3) {\n        switch (choice) {\n            \n            case 1:\n                printf(\"%s\", \"Enter an integer: \");\n                scanf(\"%d\", &value);\n                push(&stackPtr, value);\n                printStack(stackPtr);\n                break;"
-        }
-      ]
     }
   },
   "discovery": {
     "owner": "Arif1138",
     "status": "ok",
     "discoveredProjects": [
+      {
+        "slug": "c-stacks",
+        "owner": "Arif1138",
+        "repo": "C_Stacks",
+        "defaultBranch": "main",
+        "repoUrl": "https://github.com/Arif1138/C_Stacks",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "C Stacks",
+          "tr": "C Stacks"
+        },
+        "subtitle": {
+          "en": "Public C Repository",
+          "tr": "Herkese Açık C Deposu"
+        },
+        "summary": {
+          "en": "Interactive linked stack in C with push, pop and empty-stack checks. Verified in C. Detected packages/tools from manifests and repository metadata: c, linked-list, stack.",
+          "tr": "Arif1138/C_Stacks herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: c, linked-list, stack. Doğrulanmış depo özeti: \"Interactive linked stack in C with push, pop and empty-stack checks.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"Interactive linked stack in C with push, pop and empty-stack checks.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Interactive linked stack in C with push, pop and empty-stack checks.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with C alongside c, linked-list, stack. Inspected repository files include README.md, stacks.c.",
+          "tr": "C ve c, linked-list, stack kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, stacks.c."
+        },
+        "verifiedLanguages": [
+          "C"
+        ],
+        "verifiedTools": [
+          "c",
+          "linked-list",
+          "stack"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/C_Stacks) with verified C source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, stacks.c."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/C_Stacks) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, stacks.c."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: c, linked-list, stack."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: c, linked-list, stack."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/C_Stacks",
+            "tr": "Arif1138/C_Stacks deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/C_Stacks",
+            "url": "https://github.com/Arif1138/C_Stacks"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/C_Stacks/blob/main/README.md"
+          },
+          {
+            "label": "stacks.c",
+            "url": "https://github.com/Arif1138/C_Stacks/blob/main/stacks.c"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
+      {
+        "slug": "c-linkedlists",
+        "owner": "Arif1138",
+        "repo": "C_LinkedLists",
+        "defaultBranch": "main",
+        "repoUrl": "https://github.com/Arif1138/C_LinkedLists",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "C LinkedLists",
+          "tr": "C LinkedLists"
+        },
+        "subtitle": {
+          "en": "Public C Repository",
+          "tr": "Herkese Açık C Deposu"
+        },
+        "summary": {
+          "en": "Singly linked list in C with tail insertion and traversal using a double pointer. Verified in C. Detected packages/tools from manifests and repository metadata: c, linked-list, pointers.",
+          "tr": "Arif1138/C_LinkedLists herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: c, linked-list, pointers. Doğrulanmış depo özeti: \"Singly linked list in C with tail insertion and traversal using a double pointer.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"Singly linked list in C with tail insertion and traversal using a double pointer.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Singly linked list in C with tail insertion and traversal using a double pointer.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with C alongside c, linked-list, pointers. Inspected repository files include README.md, linked_lists.c.",
+          "tr": "C ve c, linked-list, pointers kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, linked_lists.c."
+        },
+        "verifiedLanguages": [
+          "C"
+        ],
+        "verifiedTools": [
+          "c",
+          "linked-list",
+          "pointers"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/C_LinkedLists) with verified C source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, linked_lists.c."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/C_LinkedLists) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, linked_lists.c."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: c, linked-list, pointers."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: c, linked-list, pointers."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/C_LinkedLists",
+            "tr": "Arif1138/C_LinkedLists deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/C_LinkedLists",
+            "url": "https://github.com/Arif1138/C_LinkedLists"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/README.md"
+          },
+          {
+            "label": "linked_lists.c",
+            "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/linked_lists.c"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
+      {
+        "slug": "queues",
+        "owner": "Arif1138",
+        "repo": "Queues",
+        "defaultBranch": "main",
+        "repoUrl": "https://github.com/Arif1138/Queues",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "Queues",
+          "tr": "Queues"
+        },
+        "subtitle": {
+          "en": "Public C Repository",
+          "tr": "Herkese Açık C Deposu"
+        },
+        "summary": {
+          "en": "Linear and circular linked queues in C with enqueue, dequeue and traversal examples. Verified in C. Detected packages/tools from manifests and repository metadata: c, linked-list, queue.",
+          "tr": "Arif1138/Queues herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: c, linked-list, queue. Doğrulanmış depo özeti: \"Linear and circular linked queues in C with enqueue, dequeue and traversal examples.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"Linear and circular linked queues in C with enqueue, dequeue and traversal examples.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Linear and circular linked queues in C with enqueue, dequeue and traversal examples.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with C alongside c, linked-list, queue. Inspected repository files include README.md, circularQueue.c, queues.c.",
+          "tr": "C ve c, linked-list, queue kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, circularQueue.c, queues.c."
+        },
+        "verifiedLanguages": [
+          "C"
+        ],
+        "verifiedTools": [
+          "c",
+          "linked-list",
+          "queue"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/Queues) with verified C source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, circularQueue.c, queues.c."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/Queues) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, circularQueue.c, queues.c."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: c, linked-list, queue."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: c, linked-list, queue."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/Queues",
+            "tr": "Arif1138/Queues deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/Queues",
+            "url": "https://github.com/Arif1138/Queues"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/Queues/blob/main/README.md"
+          },
+          {
+            "label": "circularQueue.c",
+            "url": "https://github.com/Arif1138/Queues/blob/main/circularQueue.c"
+          },
+          {
+            "label": "queues.c",
+            "url": "https://github.com/Arif1138/Queues/blob/main/queues.c"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
+      {
+        "slug": "pythonsqlexamples",
+        "owner": "Arif1138",
+        "repo": "PythonSQLExamples",
+        "defaultBranch": "master",
+        "repoUrl": "https://github.com/Arif1138/PythonSQLExamples",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "PythonSQLExamples",
+          "tr": "PythonSQLExamples"
+        },
+        "subtitle": {
+          "en": "Public Python Repository",
+          "tr": "Herkese Açık Python Deposu"
+        },
+        "summary": {
+          "en": "SQLite practice in Python with table creation, parameterized inserts, queries and aggregate functions. Verified in Python. Detected packages/tools from manifests and repository metadata: python, sql, sqlite.",
+          "tr": "Arif1138/PythonSQLExamples herkese açık GitHub deposudur; doğrulanan diller: Python. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: python, sql, sqlite. Doğrulanmış depo özeti: \"SQLite practice in Python with table creation, parameterized inserts, queries and aggregate functions.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"SQLite practice in Python with table creation, parameterized inserts, queries and aggregate functions.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"SQLite practice in Python with table creation, parameterized inserts, queries and aggregate functions.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with Python alongside python, sql, sqlite. Inspected repository files include README.md, main.py.",
+          "tr": "Python ve python, sql, sqlite kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, main.py."
+        },
+        "verifiedLanguages": [
+          "Python"
+        ],
+        "verifiedTools": [
+          "python",
+          "sql",
+          "sqlite"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/PythonSQLExamples) with verified Python source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, main.py."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/PythonSQLExamples) hesabı altında yayınlanan, Python kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, main.py."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (Python) without speculative claims.",
+            "Dependency inspection confirmed: python, sql, sqlite."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (Python) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: python, sql, sqlite."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/PythonSQLExamples",
+            "tr": "Arif1138/PythonSQLExamples deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/PythonSQLExamples",
+            "url": "https://github.com/Arif1138/PythonSQLExamples"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/README.md"
+          },
+          {
+            "label": "main.py",
+            "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/main.py"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
+      {
+        "slug": "n-queens",
+        "owner": "Arif1138",
+        "repo": "N-Queens",
+        "defaultBranch": "main",
+        "repoUrl": "https://github.com/Arif1138/N-Queens",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "N Queens",
+          "tr": "N Queens"
+        },
+        "subtitle": {
+          "en": "Public C Repository",
+          "tr": "Herkese Açık C Deposu"
+        },
+        "summary": {
+          "en": "Backtracking solver in C that prints every valid arrangement for a 5 × 5 chessboard. Verified in C. Detected packages/tools from manifests and repository metadata: backtracking, c, n-queens, recursion.",
+          "tr": "Arif1138/N-Queens herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: backtracking, c, n-queens, recursion. Doğrulanmış depo özeti: \"Backtracking solver in C that prints every valid arrangement for a 5 × 5 chessboard.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"Backtracking solver in C that prints every valid arrangement for a 5 × 5 chessboard.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Backtracking solver in C that prints every valid arrangement for a 5 × 5 chessboard.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with C alongside backtracking, c, n-queens, recursion. Inspected repository files include README.md, n_queens.c.",
+          "tr": "C ve backtracking, c, n-queens, recursion kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, n_queens.c."
+        },
+        "verifiedLanguages": [
+          "C"
+        ],
+        "verifiedTools": [
+          "backtracking",
+          "c",
+          "n-queens",
+          "recursion"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/N-Queens) with verified C source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, n_queens.c."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/N-Queens) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, n_queens.c."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: backtracking, c, n-queens, recursion."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: backtracking, c, n-queens, recursion."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/N-Queens",
+            "tr": "Arif1138/N-Queens deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/N-Queens",
+            "url": "https://github.com/Arif1138/N-Queens"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/N-Queens/blob/main/README.md"
+          },
+          {
+            "label": "n_queens.c",
+            "url": "https://github.com/Arif1138/N-Queens/blob/main/n_queens.c"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
+      {
+        "slug": "stacksusingqueues",
+        "owner": "Arif1138",
+        "repo": "StacksUsingQueues",
+        "defaultBranch": "main",
+        "repoUrl": "https://github.com/Arif1138/StacksUsingQueues",
+        "liveDemoUrl": null,
+        "ownership": "solo",
+        "tier": "additional",
+        "teamSize": 1,
+        "title": {
+          "en": "StacksUsingQueues",
+          "tr": "StacksUsingQueues"
+        },
+        "subtitle": {
+          "en": "Public C Repository",
+          "tr": "Herkese Açık C Deposu"
+        },
+        "summary": {
+          "en": "A stack built from one circular queue in C, with O(n) push and O(1) pop. Verified in C. Detected packages/tools from manifests and repository metadata: algorithms, c, queue, stack.",
+          "tr": "Arif1138/StacksUsingQueues herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: algorithms, c, queue, stack. Doğrulanmış depo özeti: \"A stack built from one circular queue in C, with O(n) push and O(1) pop.\""
+        },
+        "problemStatement": {
+          "en": "Public repository documentation states the core focus as: \"A stack built from one circular queue in C, with O(n) push and O(1) pop.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"A stack built from one circular queue in C, with O(n) push and O(1) pop.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+        },
+        "architectureSummary": {
+          "en": "Implemented with C alongside algorithms, c, queue, stack. Inspected repository files include README.md, stacks_using_queues.c.",
+          "tr": "C ve algorithms, c, queue, stack kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, stacks_using_queues.c."
+        },
+        "verifiedLanguages": [
+          "C"
+        ],
+        "verifiedTools": [
+          "algorithms",
+          "c",
+          "queue",
+          "stack"
+        ],
+        "algorithmsAndStructures": [],
+        "individualContributions": {
+          "en": [
+            "Public repository published under Arif1138 (Arif1138/StacksUsingQueues) with verified C source files.",
+            "Verified source files sampled for case study & RAG indexing: README.md, stacks_using_queues.c."
+          ],
+          "tr": [
+            "Arif1138 (Arif1138/StacksUsingQueues) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
+            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, stacks_using_queues.c."
+          ]
+        },
+        "learningOutcomes": {
+          "en": [
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: algorithms, c, queue, stack."
+          ],
+          "tr": [
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: algorithms, c, queue, stack."
+          ]
+        },
+        "evidenceMedia": {
+          "kind": "abstract-diagram",
+          "alt": {
+            "en": "Abstract technical diagram representing Arif1138/StacksUsingQueues",
+            "tr": "Arif1138/StacksUsingQueues deposunu temsil eden soyut teknik diyagram"
+          },
+          "caption": {
+            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
+            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
+          }
+        },
+        "sourceReferences": [
+          {
+            "label": "Arif1138/StacksUsingQueues",
+            "url": "https://github.com/Arif1138/StacksUsingQueues"
+          },
+          {
+            "label": "README.md",
+            "url": "https://github.com/Arif1138/StacksUsingQueues/blob/main/README.md"
+          },
+          {
+            "label": "stacks_using_queues.c",
+            "url": "https://github.com/Arif1138/StacksUsingQueues/blob/main/stacks_using_queues.c"
+          }
+        ],
+        "status": {
+          "en": "Auto-Synced Public Repository",
+          "tr": "Otomatik Senkronize Edilen Açık Depo"
+        },
+        "lastUpdated": "2026-12-19",
+        "autoDiscovered": true
+      },
       {
         "slug": "hanoitower",
         "owner": "Arif1138",
@@ -779,21 +1403,25 @@
           "tr": "Herkese Açık C Deposu"
         },
         "summary": {
-          "en": "A small C program that prints the moves needed to solve the Tower of Hanoi puzzle. It uses a recursive algorithm to move a stack of disks from a source peg to a target peg, using the remaining peg as temporary storage. Verified repository languages: C.",
-          "tr": "Arif1138/HanoiTower herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"A small C program that prints the moves needed to solve the Tower of Hanoi puzzle. It uses a recursive algorithm to move a stack of disks from a source peg to a target peg, using the remaining peg as temporary storage.\""
+          "en": "Recursive Tower of Hanoi solver in C that prints the moves between three pegs. Verified in C. Detected packages/tools from manifests and repository metadata: c, recursion, tower-of-hanoi.",
+          "tr": "Arif1138/HanoiTower herkese açık GitHub deposudur; doğrulanan diller: C. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: c, recursion, tower-of-hanoi. Doğrulanmış depo özeti: \"Recursive Tower of Hanoi solver in C that prints the moves between three pegs.\""
         },
         "problemStatement": {
-          "en": "Detailed problem framing is tracked directly inside the public repository README and source files for Arif1138/HanoiTower; no unverified claims are synthesized beyond inspected code.",
-          "tr": "Arif1138/HanoiTower deposunun kapsamı doğrulanmış README ve kaynak kod alıntılarından izlenir; incelenmeyen teknik iddialar üretilmez."
+          "en": "Public repository documentation states the core focus as: \"Recursive Tower of Hanoi solver in C that prints the moves between three pegs.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Recursive Tower of Hanoi solver in C that prints the moves between three pegs.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
         },
         "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, hanoi.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, hanoi.c."
+          "en": "Implemented with C alongside c, recursion, tower-of-hanoi. Inspected repository files include README.md, hanoi.c.",
+          "tr": "C ve c, recursion, tower-of-hanoi kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, hanoi.c."
         },
         "verifiedLanguages": [
           "C"
         ],
-        "verifiedTools": [],
+        "verifiedTools": [
+          "c",
+          "recursion",
+          "tower-of-hanoi"
+        ],
         "algorithmsAndStructures": [],
         "individualContributions": {
           "en": [
@@ -807,10 +1435,12 @@
         },
         "learningOutcomes": {
           "en": [
-            "Automatically verified source composition (C) without speculative claims."
+            "Automatically verified source composition (C) without speculative claims.",
+            "Dependency inspection confirmed: c, recursion, tower-of-hanoi."
           ],
           "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
+            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: c, recursion, tower-of-hanoi."
           ]
         },
         "evidenceMedia": {
@@ -864,21 +1494,25 @@
           "tr": "Herkese Açık Python Deposu"
         },
         "summary": {
-          "en": "Python examples demonstrating Big-O, little-o, Big-Omega, Big-Theta, and little-omega complexity notation. Verified in Python.",
-          "tr": "Arif1138/DataStructures_AsymptoticNotations herkese açık GitHub deposudur; doğrulanan diller: Python. Doğrulanmış depo özeti: \"Python examples demonstrating Big-O, little-o, Big-Omega, Big-Theta, and little-omega complexity notation.\""
+          "en": "Python examples comparing function growth for O, o, Ω, Θ and ω notation. Verified in Python. Detected packages/tools from manifests and repository metadata: algorithms, python, time-complexity.",
+          "tr": "Arif1138/DataStructures_AsymptoticNotations herkese açık GitHub deposudur; doğrulanan diller: Python. Depo manifest dosyaları ve üst verilerinden doğrulanan araçlar: algorithms, python, time-complexity. Doğrulanmış depo özeti: \"Python examples comparing function growth for O, o, Ω, Θ and ω notation.\""
         },
         "problemStatement": {
-          "en": "Public repository documentation states the core focus as: \"Python examples demonstrating Big-O, little-o, Big-Omega, Big-Theta, and little-omega complexity notation.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
-          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Python examples demonstrating Big-O, little-o, Big-Omega, Big-Theta, and little-omega complexity notation.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
+          "en": "Public repository documentation states the core focus as: \"Python examples comparing function growth for O, o, Ω, Θ and ω notation.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
+          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Python examples comparing function growth for O, o, Ω, Θ and ω notation.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
         },
         "architectureSummary": {
-          "en": "Implemented with Python. Inspected repository files include README.md, main.py.",
-          "tr": "Python kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, main.py."
+          "en": "Implemented with Python alongside algorithms, python, time-complexity. Inspected repository files include README.md, main.py.",
+          "tr": "Python ve algorithms, python, time-complexity kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, main.py."
         },
         "verifiedLanguages": [
           "Python"
         ],
-        "verifiedTools": [],
+        "verifiedTools": [
+          "algorithms",
+          "python",
+          "time-complexity"
+        ],
         "algorithmsAndStructures": [],
         "individualContributions": {
           "en": [
@@ -892,10 +1526,12 @@
         },
         "learningOutcomes": {
           "en": [
-            "Automatically verified source composition (Python) without speculative claims."
+            "Automatically verified source composition (Python) without speculative claims.",
+            "Dependency inspection confirmed: algorithms, python, time-complexity."
           ],
           "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (Python) tahmin içermeden otomatik olarak indekslendi."
+            "Doğrulanmış kaynak kodu bileşimi (Python) tahmin içermeden otomatik olarak indekslendi.",
+            "Bağımlılık analizi ile doğrulanan araçlar: algorithms, python, time-complexity."
           ]
         },
         "evidenceMedia": {
@@ -929,523 +1565,14 @@
         },
         "lastUpdated": "2026-10-17",
         "autoDiscovered": true
-      },
-      {
-        "slug": "n-queens",
-        "owner": "Arif1138",
-        "repo": "N-Queens",
-        "defaultBranch": "main",
-        "repoUrl": "https://github.com/Arif1138/N-Queens",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "N Queens",
-          "tr": "N Queens"
-        },
-        "subtitle": {
-          "en": "Public C Repository",
-          "tr": "Herkese Açık C Deposu"
-        },
-        "summary": {
-          "en": "C program that uses a backtracking algorithm to find and display all valid solutions for placing five queens on a 5×5 chessboard without conflicts. Verified in C.",
-          "tr": "Arif1138/N-Queens herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"C program that uses a backtracking algorithm to find and display all valid solutions for placing five queens on a 5×5 chessboard without conflicts.\""
-        },
-        "problemStatement": {
-          "en": "Public repository documentation states the core focus as: \"C program that uses a backtracking algorithm to find and display all valid solutions for placing five queens on a 5×5 chessboard without conflicts.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
-          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"C program that uses a backtracking algorithm to find and display all valid solutions for placing five queens on a 5×5 chessboard without conflicts.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
-        },
-        "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, n_queens.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, n_queens.c."
-        },
-        "verifiedLanguages": [
-          "C"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/N-Queens) with verified C source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, n_queens.c."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/N-Queens) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, n_queens.c."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (C) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/N-Queens",
-            "tr": "Arif1138/N-Queens deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/N-Queens",
-            "url": "https://github.com/Arif1138/N-Queens"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/N-Queens/blob/main/README.md"
-          },
-          {
-            "label": "n_queens.c",
-            "url": "https://github.com/Arif1138/N-Queens/blob/main/n_queens.c"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-16",
-        "autoDiscovered": true
-      },
-      {
-        "slug": "stacksusingqueues",
-        "owner": "Arif1138",
-        "repo": "StacksUsingQueues",
-        "defaultBranch": "main",
-        "repoUrl": "https://github.com/Arif1138/StacksUsingQueues",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "StacksUsingQueues",
-          "tr": "StacksUsingQueues"
-        },
-        "subtitle": {
-          "en": "Public C Repository",
-          "tr": "Herkese Açık C Deposu"
-        },
-        "summary": {
-          "en": "Implementing a Stack using only one Queue in C, featuring dynamic memory allocation and circular indexing. Verified in C.",
-          "tr": "Arif1138/StacksUsingQueues herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"Implementing a Stack using only one Queue in C, featuring dynamic memory allocation and circular indexing.\""
-        },
-        "problemStatement": {
-          "en": "Public repository documentation states the core focus as: \"Implementing a Stack using only one Queue in C, featuring dynamic memory allocation and circular indexing.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
-          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"Implementing a Stack using only one Queue in C, featuring dynamic memory allocation and circular indexing.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
-        },
-        "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, stacks_using_queues.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, stacks_using_queues.c."
-        },
-        "verifiedLanguages": [
-          "C"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/StacksUsingQueues) with verified C source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, stacks_using_queues.c."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/StacksUsingQueues) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, stacks_using_queues.c."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (C) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/StacksUsingQueues",
-            "tr": "Arif1138/StacksUsingQueues deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/StacksUsingQueues",
-            "url": "https://github.com/Arif1138/StacksUsingQueues"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/StacksUsingQueues/blob/main/README.md"
-          },
-          {
-            "label": "stacks_using_queues.c",
-            "url": "https://github.com/Arif1138/StacksUsingQueues/blob/main/stacks_using_queues.c"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-13",
-        "autoDiscovered": true
-      },
-      {
-        "slug": "queues",
-        "owner": "Arif1138",
-        "repo": "Queues",
-        "defaultBranch": "main",
-        "repoUrl": "https://github.com/Arif1138/Queues",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "Queues",
-          "tr": "Queues"
-        },
-        "subtitle": {
-          "en": "Public C Repository",
-          "tr": "Herkese Açık C Deposu"
-        },
-        "summary": {
-          "en": "This repository contains a simple program written in C that demonstrates the First-In, First-Out (FIFO) Queue data structure using dynamic memory allocation (linked lists). Verified repository languages: C.",
-          "tr": "Arif1138/Queues herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"This repository contains a simple program written in C that demonstrates the First-In, First-Out (FIFO) Queue data structure using dynamic memory allocation (linked lists).\""
-        },
-        "problemStatement": {
-          "en": "Detailed problem framing is tracked directly inside the public repository README and source files for Arif1138/Queues; no unverified claims are synthesized beyond inspected code.",
-          "tr": "Arif1138/Queues deposunun kapsamı doğrulanmış README ve kaynak kod alıntılarından izlenir; incelenmeyen teknik iddialar üretilmez."
-        },
-        "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, circularQueue.c, queues.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, circularQueue.c, queues.c."
-        },
-        "verifiedLanguages": [
-          "C"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/Queues) with verified C source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, circularQueue.c, queues.c."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/Queues) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, circularQueue.c, queues.c."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (C) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/Queues",
-            "tr": "Arif1138/Queues deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/Queues",
-            "url": "https://github.com/Arif1138/Queues"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/Queues/blob/main/README.md"
-          },
-          {
-            "label": "circularQueue.c",
-            "url": "https://github.com/Arif1138/Queues/blob/main/circularQueue.c"
-          },
-          {
-            "label": "queues.c",
-            "url": "https://github.com/Arif1138/Queues/blob/main/queues.c"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-11",
-        "autoDiscovered": true
-      },
-      {
-        "slug": "c-linkedlists",
-        "owner": "Arif1138",
-        "repo": "C_LinkedLists",
-        "defaultBranch": "main",
-        "repoUrl": "https://github.com/Arif1138/C_LinkedLists",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "C LinkedLists",
-          "tr": "C LinkedLists"
-        },
-        "subtitle": {
-          "en": "Public C Repository",
-          "tr": "Herkese Açık C Deposu"
-        },
-        "summary": {
-          "en": "This repository contains a basic Singly Linked List implementation written in C. It is developed to practice dynamic memory allocation, pointer arithmetic, and basic data structure operations. Verified repository languages: C.",
-          "tr": "Arif1138/C_LinkedLists herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"This repository contains a basic Singly Linked List implementation written in C. It is developed to practice dynamic memory allocation, pointer arithmetic, and basic data structure operations.\""
-        },
-        "problemStatement": {
-          "en": "Detailed problem framing is tracked directly inside the public repository README and source files for Arif1138/C_LinkedLists; no unverified claims are synthesized beyond inspected code.",
-          "tr": "Arif1138/C_LinkedLists deposunun kapsamı doğrulanmış README ve kaynak kod alıntılarından izlenir; incelenmeyen teknik iddialar üretilmez."
-        },
-        "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, linked_lists.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, linked_lists.c."
-        },
-        "verifiedLanguages": [
-          "C"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/C_LinkedLists) with verified C source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, linked_lists.c."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/C_LinkedLists) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, linked_lists.c."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (C) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/C_LinkedLists",
-            "tr": "Arif1138/C_LinkedLists deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/C_LinkedLists",
-            "url": "https://github.com/Arif1138/C_LinkedLists"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/README.md"
-          },
-          {
-            "label": "linked_lists.c",
-            "url": "https://github.com/Arif1138/C_LinkedLists/blob/main/linked_lists.c"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-11",
-        "autoDiscovered": true
-      },
-      {
-        "slug": "pythonsqlexamples",
-        "owner": "Arif1138",
-        "repo": "PythonSQLExamples",
-        "defaultBranch": "master",
-        "repoUrl": "https://github.com/Arif1138/PythonSQLExamples",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "PythonSQLExamples",
-          "tr": "PythonSQLExamples"
-        },
-        "subtitle": {
-          "en": "Public Python Repository",
-          "tr": "Herkese Açık Python Deposu"
-        },
-        "summary": {
-          "en": "SQLite3 database integration with Python. Developed as part of the 100 Days of Data Science and Machine Learning course. Verified in Python.",
-          "tr": "Arif1138/PythonSQLExamples herkese açık GitHub deposudur; doğrulanan diller: Python. Doğrulanmış depo özeti: \"SQLite3 database integration with Python. Developed as part of the 100 Days of Data Science and Machine Learning course.\""
-        },
-        "problemStatement": {
-          "en": "Public repository documentation states the core focus as: \"SQLite3 database integration with Python. Developed as part of the 100 Days of Data Science and Machine Learning course.\". Only facts observed in repository metadata, README, and source excerpts are reported here.",
-          "tr": "Depo açıklamasında odak alanı şu şekilde belirtilmektedir: \"SQLite3 database integration with Python. Developed as part of the 100 Days of Data Science and Machine Learning course.\". Burada yalnızca depo üst verileri, README ve incelenen kaynak kodlarla doğrulanan bilgiler sunulur."
-        },
-        "architectureSummary": {
-          "en": "Implemented with Python. Inspected repository files include README.md, main.py.",
-          "tr": "Python kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, main.py."
-        },
-        "verifiedLanguages": [
-          "Python"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/PythonSQLExamples) with verified Python source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, main.py."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/PythonSQLExamples) hesabı altında yayınlanan, Python kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, main.py."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (Python) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (Python) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/PythonSQLExamples",
-            "tr": "Arif1138/PythonSQLExamples deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/PythonSQLExamples",
-            "url": "https://github.com/Arif1138/PythonSQLExamples"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/README.md"
-          },
-          {
-            "label": "main.py",
-            "url": "https://github.com/Arif1138/PythonSQLExamples/blob/master/main.py"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-11",
-        "autoDiscovered": true
-      },
-      {
-        "slug": "c-stacks",
-        "owner": "Arif1138",
-        "repo": "C_Stacks",
-        "defaultBranch": "main",
-        "repoUrl": "https://github.com/Arif1138/C_Stacks",
-        "liveDemoUrl": null,
-        "ownership": "solo",
-        "tier": "additional",
-        "teamSize": 1,
-        "title": {
-          "en": "C Stacks",
-          "tr": "C Stacks"
-        },
-        "subtitle": {
-          "en": "Public C Repository",
-          "tr": "Herkese Açık C Deposu"
-        },
-        "summary": {
-          "en": "This repository contains a basic Stack data structure implementation written in C. It demonstrates the LIFO (Last-In-First-Out) principle using standard operations. Verified repository languages: C.",
-          "tr": "Arif1138/C_Stacks herkese açık GitHub deposudur; doğrulanan diller: C. Doğrulanmış depo özeti: \"This repository contains a basic Stack data structure implementation written in C. It demonstrates the LIFO (Last-In-First-Out) principle using standard operations.\""
-        },
-        "problemStatement": {
-          "en": "Detailed problem framing is tracked directly inside the public repository README and source files for Arif1138/C_Stacks; no unverified claims are synthesized beyond inspected code.",
-          "tr": "Arif1138/C_Stacks deposunun kapsamı doğrulanmış README ve kaynak kod alıntılarından izlenir; incelenmeyen teknik iddialar üretilmez."
-        },
-        "architectureSummary": {
-          "en": "Implemented with C. Inspected repository files include README.md, stacks.c.",
-          "tr": "C kullanılarak yapılandırılmıştır. İncelenen doğrulanmış kaynak dosyalar: README.md, stacks.c."
-        },
-        "verifiedLanguages": [
-          "C"
-        ],
-        "verifiedTools": [],
-        "algorithmsAndStructures": [],
-        "individualContributions": {
-          "en": [
-            "Public repository published under Arif1138 (Arif1138/C_Stacks) with verified C source files.",
-            "Verified source files sampled for case study & RAG indexing: README.md, stacks.c."
-          ],
-          "tr": [
-            "Arif1138 (Arif1138/C_Stacks) hesabı altında yayınlanan, C kaynak dosyalarıyla doğrulanmış herkese açık depo.",
-            "Vaka çalışması ve RAG indekslemesi için örneklenen doğrulanmış dosyalar: README.md, stacks.c."
-          ]
-        },
-        "learningOutcomes": {
-          "en": [
-            "Automatically verified source composition (C) without speculative claims."
-          ],
-          "tr": [
-            "Doğrulanmış kaynak kodu bileşimi (C) tahmin içermeden otomatik olarak indekslendi."
-          ]
-        },
-        "evidenceMedia": {
-          "kind": "abstract-diagram",
-          "alt": {
-            "en": "Abstract technical diagram representing Arif1138/C_Stacks",
-            "tr": "Arif1138/C_Stacks deposunu temsil eden soyut teknik diyagram"
-          },
-          "caption": {
-            "en": "Abstract technical diagram — automatically generated from verified GitHub repository metadata without fabricated screenshots.",
-            "tr": "Soyut teknik diyagram — sahte ekran görüntüsü olmadan doğrulanmış GitHub depo verilerinden otomatik üretilmiştir."
-          }
-        },
-        "sourceReferences": [
-          {
-            "label": "Arif1138/C_Stacks",
-            "url": "https://github.com/Arif1138/C_Stacks"
-          },
-          {
-            "label": "README.md",
-            "url": "https://github.com/Arif1138/C_Stacks/blob/main/README.md"
-          },
-          {
-            "label": "stacks.c",
-            "url": "https://github.com/Arif1138/C_Stacks/blob/main/stacks.c"
-          }
-        ],
-        "status": {
-          "en": "Auto-Synced Public Repository",
-          "tr": "Otomatik Senkronize Edilen Açık Depo"
-        },
-        "lastUpdated": "2026-10-08",
-        "autoDiscovered": true
       }
     ],
     "excludedRepos": [
+      {
+        "fullName": "Arif1138/Arif1138",
+        "repoId": 1503055742,
+        "reason": "empty"
+      },
       {
         "fullName": "Arif1138/Conway-s-Game-of-Life",
         "repoId": 1127759491,
@@ -1470,6 +1597,20 @@
     "changes": {
       "added": [],
       "updated": [
+        "Arif1138/Binary-Search-Tree-C",
+        "Arif1138/C_LinkedLists",
+        "Arif1138/C_Stacks",
+        "Arif1138/DataStructures_AsymptoticNotations",
+        "Arif1138/Differential_Equations_Homework_1",
+        "Arif1138/HanoiTower",
+        "Arif1138/N-Queens",
+        "Arif1138/PythonSQLExamples",
+        "Arif1138/Queues",
+        "Arif1138/SnakeGameOnC",
+        "Arif1138/StacksUsingQueues",
+        "Arif1138/Titanic_Model",
+        "Arif1138/Warrior-Battle-Arena-CLI-Simulation-",
+        "Arif1138/WeatherConditionsInWW2",
         "Arif1138/ai-powered-portfolio"
       ],
       "renamed": [],
