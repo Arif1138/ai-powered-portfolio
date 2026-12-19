@@ -32,6 +32,12 @@ export function SiteFooter({ locale, dict }: SiteFooterProps) {
             {dict.nav.lab}
           </Link>
           <Link
+            href={localePath(locale, "/activity")}
+            className="text-paper transition-colors hover:text-periwinkle"
+          >
+            {dict.footer.activityLink}
+          </Link>
+          <Link
             href={localePath(locale, "/recruiter")}
             className="text-paper transition-colors hover:text-periwinkle"
           >

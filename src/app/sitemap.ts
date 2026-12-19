@@ -7,6 +7,7 @@ const STATIC_PATHS = [
   "/about",
   "/projects",
   "/lab",
+  "/activity",
   "/assistant",
   "/recruiter",
   "/resume",

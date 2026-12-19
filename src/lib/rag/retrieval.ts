@@ -264,10 +264,20 @@ function getQueryAliases(normalizedQuery: string, mentionedSlugs: readonly strin
 const LAB_QUERY_PATTERN =
   /(?<![\p{L}\p{N}])(demo\p{L}*|lab|laboratuvar\p{L}*|tarayıcı\p{L}*|uyarlama\p{L}*|browser|visualizer|görselleştir\p{L}*|interactive|etkileşimli|interaktif|simulation|simülasyon\p{L}*|fark\p{L}*|differ\p{L}*|orijinal\s+(?:[\p{L}\p{N}]+\s+)?kod\p{L}*|original\s+(?:[\p{L}\p{N}]+\s+)?code|deneyebilirim|try\s+(?:it|this|the)\s+demo)(?![\p{L}\p{N}])/iu;
 
+const ACTIVITY_QUERY_PATTERN =
+  /(?<![\p{L}\p{N}])(how\s+many\s+projects|kaç\s+proje|toplam\s+proje|github\s+activity|github\s+aktivite\p{L}*|aktivite\s+panosu|activity\s+dashboard|contribution\p{L}*|katkı\s+(?:takvim|sayı|ısı|harita)\p{L}*|heatmap|recently\s+updated|son\s+güncellen\p{L}*|yakın\s+zamanda\s+güncellen\p{L}*|language\s+distribution|dil\s+dağılım\p{L}*|which\s+(?:programming\s+)?languages\s+appear|hangi\s+(?:programlama\s+)?diller|team\s+projects|ekip\s+proje\p{L}*|ortak\s+proje\p{L}*)(?![\p{L}\p{N}])/iu;
+
 function matchesLabQuery(query: string): boolean {
   return (
     LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("tr-TR")) ||
     LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("en-US"))
+  );
+}
+
+function matchesActivityQuery(query: string): boolean {
+  return (
+    ACTIVITY_QUERY_PATTERN.test(query.toLocaleLowerCase("tr-TR")) ||
+    ACTIVITY_QUERY_PATTERN.test(query.toLocaleLowerCase("en-US"))
   );
 }
 
@@ -302,8 +312,16 @@ function applyMultiProjectDiversityAndCoverage(params: {
   allDocs: readonly KnowledgeDocumentInput[];
   limit: number;
   wantsLabDocs?: boolean;
+  wantsActivityDoc?: boolean;
 }): RetrievedChunk[] {
-  const { candidates, mentionedSlugs, allDocs, limit, wantsLabDocs = false } = params;
+  const {
+    candidates,
+    mentionedSlugs,
+    allDocs,
+    limit,
+    wantsLabDocs = false,
+    wantsActivityDoc = false,
+  } = params;
   const maxTotal = Math.min(10, Math.max(limit + 1, mentionedSlugs.length + 4));
   const selected: RetrievedChunk[] = [];
   const seenSourceKeys = new Set<string>();
@@ -430,6 +448,29 @@ function applyMultiProjectDiversityAndCoverage(params: {
       pushChunk(
         candidates.find((c) => c.sourceKey === doc.sourceKey) ??
           toChunkFromDoc(doc, 0.94)
+      );
+    }
+  }
+
+  // 5. Prioritize verified Engineering Activity summary when query asks about counts, languages, team vs owned, recent updates, or /activity
+  if (wantsActivityDoc) {
+    const activityDoc = allDocs.find((d) => d.sourceKey === "activity:github-summary");
+    if (activityDoc && !seenSourceKeys.has(activityDoc.sourceKey)) {
+      if (selected.length >= maxTotal) {
+        const evictIdx = selected.findLastIndex(
+          (item) =>
+            item.sourceKey !== "profile:public" &&
+            !item.sourceKey.startsWith("lab:") &&
+            item.sourceKey !== "activity:github-summary"
+        );
+        if (evictIdx !== -1) {
+          seenSourceKeys.delete(selected[evictIdx]!.sourceKey);
+          selected.splice(evictIdx, 1);
+        }
+      }
+      pushChunk(
+        candidates.find((c) => c.sourceKey === activityDoc.sourceKey) ??
+          toChunkFromDoc(activityDoc, 0.95)
       );
     }
   }
@@ -561,6 +602,7 @@ export async function retrieveGroundedContext(
   }
   const mentionedSlugs = [...combined].slice(0, 6);
   const wantsLabDocs = matchesLabQuery(query);
+  const wantsActivityDoc = matchesActivityQuery(query);
 
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {
@@ -606,6 +648,7 @@ export async function retrieveGroundedContext(
             allDocs,
             limit,
             wantsLabDocs,
+            wantsActivityDoc,
           });
 
           return {
@@ -625,15 +668,17 @@ export async function retrieveGroundedContext(
   }
 
   const localChunks = retrieveLocalLexical(query, limit, allDocs, mentionedSlugs);
-  const localFinal = matchesLabQuery(query)
-    ? applyMultiProjectDiversityAndCoverage({
-        candidates: localChunks,
-        mentionedSlugs,
-        allDocs,
-        limit,
-        wantsLabDocs: true,
-      })
-    : localChunks;
+  const localFinal =
+    wantsLabDocs || wantsActivityDoc
+      ? applyMultiProjectDiversityAndCoverage({
+          candidates: localChunks,
+          mentionedSlugs,
+          allDocs,
+          limit,
+          wantsLabDocs,
+          wantsActivityDoc,
+        })
+      : localChunks;
   return {
     mode: "local-lexical",
     chunks: localFinal,

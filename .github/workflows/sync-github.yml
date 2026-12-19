@@ -38,6 +38,7 @@ jobs:
       - name: Discover and sync public GitHub repositories
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTIVITY_TOKEN: ${{ secrets.GITHUB_ACTIVITY_TOKEN }}
         run: npm run sync:github
 
       - name: Detect snapshot changes

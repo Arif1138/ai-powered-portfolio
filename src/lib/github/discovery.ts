@@ -28,6 +28,7 @@ export interface GitHubApiRepoMeta {
   license: { spdx_id?: string | null } | null;
   stargazers_count: number;
   forks_count: number;
+  created_at?: string;
   pushed_at: string;
   updated_at: string;
   private?: boolean;
@@ -732,6 +733,7 @@ export function computeSnapshotFingerprint(
   bundle: GitHubSnapshotBundle | null | undefined
 ): string {
   if (!bundle) return "";
+  const activity = bundle.activity;
   const canonical = {
     repos: stableSortValue(bundle.repos ?? {}),
     discoveredProjects: stableSortValue(
@@ -744,6 +746,37 @@ export function computeSnapshotFingerprint(
         a.fullName.localeCompare(b.fullName)
       )
     ),
+    activity: activity
+      ? stableSortValue({
+          profile: {
+            login: activity.profile.login,
+            publicRepos: activity.profile.publicRepos,
+            accountCreatedAt: activity.profile.accountCreatedAt,
+            status: activity.profile.status,
+          },
+          contributionCalendar: {
+            status: activity.contributionCalendar.status,
+            unavailableReason:
+              activity.contributionCalendar.status === "unavailable"
+                ? activity.contributionCalendar.unavailableReason ?? null
+                : null,
+            from: activity.contributionCalendar.from,
+            to: activity.contributionCalendar.to,
+            totalContributions: activity.contributionCalendar.totalContributions,
+            totalCommitContributions: activity.contributionCalendar.totalCommitContributions,
+            totalRepositoryContributions:
+              activity.contributionCalendar.totalRepositoryContributions,
+            totalPullRequestContributions:
+              activity.contributionCalendar.totalPullRequestContributions,
+            totalIssueContributions: activity.contributionCalendar.totalIssueContributions,
+            weeks: activity.contributionCalendar.weeks,
+          },
+          recentPublicEvents: {
+            status: activity.recentPublicEvents.status,
+            items: activity.recentPublicEvents.items,
+          },
+        })
+      : null,
   };
   return createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex");
 }
@@ -760,6 +793,7 @@ function repoSnapshotContentKey(snap: GitHubRepoSnapshot): string {
           topics: snap.topics,
           license: snap.license,
           isArchived: snap.isArchived ?? false,
+          createdAt: snap.createdAt ?? null,
           pushedAt: snap.pushedAt,
           commitSha: snap.commitSha,
           languages: snap.languages,

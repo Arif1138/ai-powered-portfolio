@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { AskArifExperience } from "@/components/assistant/AskArifExperience";
+import { EngineeringActivityPreview } from "@/components/home/EngineeringActivityPreview";
 import { HomeMotionStage } from "@/components/home/HomeMotionStage";
 import { TechnicalDnaExplorer } from "@/components/home/TechnicalDnaExplorer";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
@@ -476,6 +477,12 @@ export default async function HomePage({
             />
           </div>
         </section>
+
+        {/* Compact Engineering Activity Preview (Server Component, zero client JS) */}
+        <EngineeringActivityPreview
+          locale={typedLocale}
+          dict={dict.home.activityPreview}
+        />
 
         {/* Chapter 6 — Recruiter Fast-Track (Light Editorial Paper #F0F0E8) */}
         <section

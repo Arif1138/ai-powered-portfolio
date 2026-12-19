@@ -123,6 +123,8 @@ describe("Technical SEO, Verification, Sitemap, Alternates & Structured Data", (
     }
     expect(urls.some((u) => u.endsWith("/lab"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/tr/lab"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/activity"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/tr/activity"))).toBe(true);
 
     const robotsCfg = robots();
     expect(robotsCfg.rules).toEqual([
@@ -223,5 +225,26 @@ describe("Technical SEO, Verification, Sitemap, Alternates & Structured Data", (
       title: trAssistant.title,
       description: trAssistant.description,
     });
+
+    const { generateMetadata: generateActivityMeta } = await import(
+      "@/app/[locale]/activity/page"
+    );
+    const enActivity = await generateActivityMeta({
+      params: Promise.resolve({ locale: "en" }),
+    });
+    expect(enActivity.title).toContain("Engineering Activity");
+    expect(enActivity.description).toContain("Arif Erdem Taşgın");
+    expect(enActivity.alternates).toEqual({
+      canonical: "/activity",
+      languages: {
+        en: "/activity",
+        tr: "/tr/activity",
+        "x-default": "/activity",
+      },
+    });
+    const trActivity = await generateActivityMeta({
+      params: Promise.resolve({ locale: "tr" }),
+    });
+    expect(trActivity.alternates?.canonical).toBe("/tr/activity");
   });
 });

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { PUBLIC_PROFILE, TECHNICAL_DNA } from "../../config/profile";
 import { EXCLUDED_REPOS } from "../../config/projects-allowlist";
+import { buildEngineeringActivityModel } from "../github/activity";
 import { getAllApprovedProjects } from "../github/catalog";
 import { getVerifiedGitHubSnapshot } from "../github/snapshot";
 import type { GitHubSnapshotBundle } from "../github/types";
@@ -387,6 +388,60 @@ export function buildApprovedKnowledgeDocuments(
       })
     );
   }
+
+  // 5. Verified Engineering Activity Dashboard Summary (compatible with sourceType CHECK constraint)
+  const activityModel = buildEngineeringActivityModel(snapshotBundle);
+  const ownedList = activityModel.explorerItems.filter((i) => i.ownership === "owned");
+  const teamList = activityModel.explorerItems.filter((i) => i.ownership === "team");
+  const recentlyUpdated = [...activityModel.explorerItems]
+    .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
+    .slice(0, 6)
+    .map((i) => `${i.fullName} (last pushed ${i.pushedAt.slice(0, 10)}, ${i.ownership})`)
+    .join("; ");
+  const languageLines = activityModel.languageDistribution
+    .map((l) => `${l.language}: ${l.bytes} bytes (${l.byteShare}%), ${l.projectCount} project(s)`)
+    .join("; ");
+  const contribLine =
+    activityModel.overview.publicContributions.status === "available"
+      ? `Verified public GitHub contributions (${activityModel.overview.publicContributions.from} to ${activityModel.overview.publicContributions.to}, UTC): ${activityModel.overview.publicContributions.total} total (${activityModel.overview.publicContributions.commits} commit contributions, ${activityModel.overview.publicContributions.repositories} repository contributions; restricted/private contributions = 0).`
+      : `Public GitHub contribution calendar status: unavailable (${activityModel.overview.publicContributions.unavailableReason ?? "not available"}). No artificial activity generated.`;
+
+  const activitySummaryContent = [
+    `Engineering Activity Dashboard — Arif Erdem Taşgın (${PUBLIC_PROFILE.githubUsername})`,
+    `English Dashboard URL: /activity`,
+    `Turkish Dashboard URL: /tr/activity`,
+    `Account-wide Public GitHub Repositories: ${activityModel.overview.publicGitHubRepoStatus === "available" ? activityModel.overview.publicGitHubRepoCount : "unavailable"} (kept distinct from portfolio project count).`,
+    `Portfolio Project Count: ${activityModel.overview.portfolioProjectCount} approved projects (${ownedList.length} personally owned by Arif1138, ${teamList.length} collaborative team project(s): ${teamList.map((t) => `${t.title.en} at ${t.fullName}`).join(", ") || "none"}).`,
+    `Excluded Public Repositories: ${activityModel.overview.excludedPublicRepoCount}.`,
+    `Interactive Browser Demos in Engineering Lab: ${activityModel.overview.interactiveDemoCount}.`,
+    contribLine,
+    `Programming Languages Across Verified Public Repositories (NOT personal proficiency scores): ${languageLines}.`,
+    `Most Recently Updated/Pushed Repositories (note: push timestamps reflect repository pushes, NOT necessarily personal commit timestamps): ${recentlyUpdated}.`,
+    `Team Attribution Rule: Activity on team repositories such as yakup-efe-akca/ghost-hunter-game is tracked separately as team repository activity and is never counted as Arif's personal contribution total.`,
+    `Snapshot Synced At (UTC): ${activityModel.syncStatus.syncedAt} (source: ${activityModel.syncStatus.source}, stale: ${activityModel.syncStatus.isStale}).`,
+  ].join("\n");
+
+  docs.push(
+    buildDoc({
+      sourceKey: "activity:github-summary",
+      sourceTitle: "Engineering Activity Dashboard — Verified Public GitHub Summary",
+      sourceType: "readme",
+      repository: `${PUBLIC_PROFILE.githubUsername}/ai-powered-portfolio`,
+      filePath: "src/lib/github/activity.ts",
+      commitSha: null,
+      publicUrl: "/activity",
+      content: activitySummaryContent,
+      structuredMeta: {
+        kind: "engineering-activity-summary",
+        enUrl: "/activity",
+        trUrl: "/tr/activity",
+        portfolioProjectCount: activityModel.overview.portfolioProjectCount,
+        ownedProjectCount: activityModel.overview.ownedProjectCount,
+        teamProjectCount: activityModel.overview.teamProjectCount,
+        publicGitHubRepoCount: activityModel.overview.publicGitHubRepoCount,
+      },
+    })
+  );
 
   return docs;
 }

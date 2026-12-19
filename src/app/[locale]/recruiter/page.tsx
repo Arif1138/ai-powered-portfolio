@@ -6,6 +6,10 @@ import { getResumePdfUrl, PUBLIC_PROFILE } from "@/config/profile";
 import { FEATURED_PROJECTS } from "@/config/projects-allowlist";
 import { PROJECT_SLUG_TO_LAB_DEMO } from "@/config/technical-dna-graph";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import {
+  buildEngineeringActivityModel,
+  formatUtcDayLabel,
+} from "@/lib/github/activity";
 import { LAB_DEMOS } from "@/lib/lab/registry";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildProfileStructuredDataGraph } from "@/lib/seo/structured-data";
@@ -46,6 +50,10 @@ export default async function RecruiterPage({
     altLocale === "tr"
       ? "arif-erdem-tasgin-cv-tr.pdf"
       : "arif-erdem-tasgin-cv-en.pdf";
+  const activity = buildEngineeringActivityModel();
+  const latestPushDate = activity.explorerItems
+    .map((i) => i.pushedAt)
+    .sort((a, b) => b.localeCompare(a))[0];
 
   return (
     <div className="bg-paper text-ink">
@@ -257,6 +265,71 @@ export default async function RecruiterPage({
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* Verified Engineering Activity Summary (no vanity emphasis) */}
+        <section className="space-y-4 border-y border-[var(--hairline-light)] py-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-display text-2xl font-bold text-ink">
+                {dict.recruiterPage.activitySummary.heading}
+              </h2>
+              <p className="max-w-2xl text-sm text-slate-light">
+                {dict.recruiterPage.activitySummary.lead}
+              </p>
+            </div>
+            <Link
+              href={localePath(typedLocale, "/activity")}
+              className="inline-flex min-h-[38px] items-center gap-1.5 border border-ink px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
+            >
+              <span>{dict.recruiterPage.activitySummary.openDashboard}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <dl className="grid gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="text-xs font-medium text-slate-light">
+                {dict.recruiterPage.activitySummary.portfolioLabel}
+              </dt>
+              <dd className="mt-1 font-mono text-lg font-semibold text-ink tabular-nums">
+                {activity.overview.portfolioProjectCount} ({activity.overview.ownedProjectCount}{" "}
+                {typedLocale === "tr" ? "kişisel" : "owned"},{" "}
+                {activity.overview.teamProjectCount}{" "}
+                {typedLocale === "tr" ? "ekip" : "team"})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-light">
+                {dict.recruiterPage.activitySummary.publicReposLabel}
+              </dt>
+              <dd className="mt-1 font-mono text-lg font-semibold text-ink tabular-nums">
+                {activity.overview.publicGitHubRepoStatus === "available" &&
+                activity.overview.publicGitHubRepoCount !== null
+                  ? activity.overview.publicGitHubRepoCount
+                  : "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-light">
+                {dict.recruiterPage.activitySummary.languagesLabel}
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-ink">
+                {activity.allLanguages.slice(0, 5).join(", ")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-light">
+                {dict.recruiterPage.activitySummary.recentActivityLabel}
+              </dt>
+              <dd className="mt-1 font-mono text-sm font-medium text-ink tabular-nums">
+                {latestPushDate ? formatUtcDayLabel(latestPushDate, typedLocale) : "—"}
+              </dd>
+            </div>
+          </dl>
+          <p className="text-xs text-slate-light">
+            {dict.recruiterPage.activitySummary.scopeNote}
+          </p>
         </section>
 
         {/* Direct Links & Documents */}

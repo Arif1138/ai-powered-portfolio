@@ -813,4 +813,62 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
       expect(head).toMatch(/name="twitter:description"/i);
     }
   });
+
+  test("serves bilingual Engineering Activity Dashboard (/activity and /tr/activity) with filters, URL state, keyboard heatmap, SEO, and zero overflow", async ({
+    page,
+    request,
+  }) => {
+    for (const check of [
+      { path: "/activity", canonical: "/activity" },
+      { path: "/tr/activity", canonical: "/tr/activity" },
+    ]) {
+      const res = await request.get(check.path);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      const head = html.split("</head>")[0] ?? "";
+      expect(head).toMatch(/<meta\s+name="description"\s+content="[^"]*Arif Erdem Taşgın[^"]*"/i);
+      expect(head).toMatch(
+        new RegExp(`<link\\s+rel="canonical"\\s+href="[^"]*${check.canonical}"`, "i")
+      );
+      expect(head).toMatch(/hrefLang="en"/i);
+      expect(head).toMatch(/hrefLang="tr"/i);
+      expect(head).toMatch(/hrefLang="x-default"/i);
+    }
+
+    await page.goto("/activity");
+    await expect(page.getByRole("heading", { level: 1, name: /Engineering Activity/i })).toBeVisible();
+
+    // Language spectrum tab toggle
+    await page.getByTestId("lang-mode-projects").click();
+    await expect(page.getByTestId("lang-mode-projects")).toHaveAttribute("aria-selected", "true");
+
+    // Heatmap keyboard interaction
+    const activeCell = page.locator('svg[role="grid"] [role="gridcell"][tabindex="0"]').first();
+    if ((await activeCell.count()) > 0) {
+      await activeCell.focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.getByTestId("heatmap-inspector")).toBeVisible();
+    }
+
+    // Repository explorer filtering + URL sync + clear
+    await page.getByRole("button", { name: /^Team$/i }).click();
+    await expect(page.getByTestId("explorer-item-ghost-hunter")).toBeVisible();
+    expect(page.url()).toContain("own=team");
+    await page.getByTestId("explorer-clear-filters").click();
+    await expect(page.getByTestId("explorer-item-snake-game-c")).toBeVisible();
+
+    // Demo-only filter
+    await page.getByLabel(/Interactive demo only/i).check();
+    expect(page.url()).toContain("demo=1");
+    await expect(page.getByTestId("explorer-item-snake-game-c")).toBeVisible();
+
+    // Zero horizontal overflow on EN & TR
+    for (const route of ["/activity", "/tr/activity"]) {
+      await page.goto(route);
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
+    }
+  });
 });
