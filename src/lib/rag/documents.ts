@@ -4,6 +4,7 @@ import { EXCLUDED_REPOS } from "../../config/projects-allowlist";
 import { getAllApprovedProjects } from "../github/catalog";
 import { getVerifiedGitHubSnapshot } from "../github/snapshot";
 import type { GitHubSnapshotBundle } from "../github/types";
+import { LAB_DEMOS } from "../lab/registry";
 import type { KnowledgeDocumentInput } from "./types";
 
 function sha256(value: string): string {
@@ -308,6 +309,83 @@ export function buildApprovedKnowledgeDocuments(
         );
       }
     }
+  }
+
+  // 4. Interactive Engineering Lab Verified Knowledge Documents
+  const labOverviewLines = [
+    "# BEYOND THE CODE — Interactive Engineering Lab (/lab & /tr/lab)",
+    "Six browser-based educational adaptations derived directly from Arif Erdem Taşgın's verified public C, Java, and Python GitHub repositories.",
+    "Original GitHub repositories were NOT modified. Every demonstration explicitly separates verified original source-code logic from browser visualization extensions.",
+    "",
+    "## Available Interactive Demonstrations",
+    ...LAB_DEMOS.map(
+      (demo, idx) =>
+        `${idx + 1}. **${demo.title.en}** (${demo.title.tr}) — Origin: ${demo.owner}/${demo.repo} (${demo.sourceFile}) | EN: /lab?demo=${demo.id} | TR: /tr/lab?demo=${demo.id} | Case study: /projects/${demo.projectSlug}`
+    ),
+    "",
+    "## Deferred Experiment: Titanic_Model",
+    "Arif1138/Titanic_Model does NOT store serialized trained model weights (.pkl/.joblib) — only project1.py and train.csv. To prevent inventing predictions or accuracy figures, no interactive prediction widget is included.",
+  ].join("\n");
+
+  docs.push(
+    buildDoc({
+      sourceKey: "lab:overview",
+      sourceTitle: "Interactive Engineering Lab — All 6 Verified Demos",
+      sourceType: "readme",
+      repository: "Arif1138/ai-powered-portfolio",
+      filePath: "src/lib/lab/registry.ts",
+      commitSha: null,
+      publicUrl: "/lab",
+      content: labOverviewLines,
+      structuredMeta: {
+        kind: "lab-overview",
+        demoIds: LAB_DEMOS.map((d) => d.id),
+        enUrl: "/lab",
+        trUrl: "/tr/lab",
+      },
+    })
+  );
+
+  for (const demo of LAB_DEMOS) {
+    const demoContent = [
+      `# Engineering Lab Adaptation: ${demo.title.en} (${demo.title.tr})`,
+      `Original Repository: ${demo.owner}/${demo.repo} — ${demo.sourceFile} (${demo.sourceUrl})`,
+      `Language: ${demo.language}`,
+      `Localized Demo URLs: English /lab?demo=${demo.id} | Turkish /tr/lab?demo=${demo.id}`,
+      `Case Study URLs: English /projects/${demo.projectSlug} | Turkish /tr/projects/${demo.projectSlug}`,
+      `Tagline: ${demo.tagline.en} / ${demo.tagline.tr}`,
+      "",
+      "## 1. Original GitHub Source-Code Implementation",
+      ...demo.originalFeatures.en.map((item) => `- ${item}`),
+      "",
+      "## 2. Additional Browser Visualization Capabilities (NOT in original repo)",
+      ...demo.browserExtensions.en.map((item) => `- ${item}`),
+      "",
+      "## 3. Educational Explanation & Algorithmic Characteristics",
+      demo.explanation.en,
+      `(TR): ${demo.explanation.tr}`,
+    ].join("\n");
+
+    docs.push(
+      buildDoc({
+        sourceKey: `lab:demo:${demo.id}`,
+        sourceTitle: `Engineering Lab — ${demo.title.en}`,
+        sourceType: "readme",
+        repository: `${demo.owner}/${demo.repo}`,
+        filePath: demo.sourceFile,
+        commitSha: null,
+        publicUrl: `/lab?demo=${demo.id}`,
+        content: demoContent,
+        structuredMeta: {
+          kind: "lab-demo",
+          demoId: demo.id,
+          projectSlug: demo.projectSlug,
+          enDemoUrl: `/lab?demo=${demo.id}`,
+          trDemoUrl: `/tr/lab?demo=${demo.id}`,
+          originalSourceUrl: demo.sourceUrl,
+        },
+      })
+    );
   }
 
   return docs;

@@ -628,4 +628,136 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
     await page.goto("/");
     await expect(page.locator("[data-hero-3d-mode='fallback']")).toBeVisible();
   });
+
+  test("supports Ask Arif AI 3.0 Recruiter prompt tab, sessionStorage reset, and Retry on failure", async ({
+    page,
+  }) => {
+    await page.goto("/assistant");
+
+    // Recruiter mode tab shows exact recruiter-oriented prompts
+    const recruiterTab = page.getByRole("tab", { name: /^Recruiter$/i });
+    await recruiterTab.click();
+    await expect(recruiterTab).toHaveAttribute("aria-selected", "true");
+    await expect(
+      page.getByRole("button", { name: /Which projects have interactive demonstrations/i })
+    ).toBeVisible();
+
+    // Force a mock 500 error to verify Retry button appears cleanly
+    await page.route("**/api/chat", async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "TEST_ERR", message: "Simulated failure" }),
+      });
+    });
+
+    await page
+      .getByRole("button", { name: /Which projects have interactive demonstrations/i })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Simulated failure" })
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Retry/i })).toBeVisible();
+
+    // Switch mock to SSE response to test Copy Answer + New Conversation clear
+    await page.unroute("**/api/chat");
+    await page.route("**/api/chat", async (route) => {
+      const sse = [
+        'event: sources\ndata: [{"sourceTitle":"Interactive Engineering Lab","sourceType":"readme","repository":"Arif1138/ai-powered-portfolio","filePath":"src/lib/lab/registry.ts","publicUrl":"/lab"}]\n\n',
+        'event: delta\ndata: {"text":"Six projects have interactive browser demos in the Engineering Lab."}\n\n',
+        'event: done\ndata: {"provider":"gemini","model":"gemini-3.5-flash-lite","retrievalMode":"local-lexical","resolvedProjects":["snake-game-c"],"followUpSuggestions":["Tell me more about Snake Game."]}\n\n',
+      ].join("");
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream; charset=utf-8",
+        body: sse,
+      });
+    });
+
+    await page.getByRole("button", { name: /Retry/i }).click();
+    await expect(
+      page.getByText(/Six projects have interactive browser demos/i)
+    ).toBeVisible();
+    // Retry must not duplicate the user prompt
+    await expect(
+      page.getByText(/Which projects have interactive demonstrations/i)
+    ).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /Copy answer/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Tell me more about Snake Game/i })
+    ).toBeVisible();
+
+    // Reload restores conversation cleanly from sessionStorage
+    await page.reload();
+    await expect(
+      page.getByText(/Six projects have interactive browser demos/i)
+    ).toBeVisible();
+
+    // Starting a new conversation during an in-flight delayed stream aborts it and prevents stale output
+    await page.unroute("**/api/chat");
+    await page.route("**/api/chat", async (route) => {
+      await new Promise((r) => setTimeout(r, 900));
+      try {
+        await route.fulfill({
+          status: 200,
+          contentType: "text/event-stream; charset=utf-8",
+          body: 'event: delta\ndata: {"text":"STALE_ABORTED_REPLY_SHOULD_NOT_APPEAR"}\n\nevent: done\ndata: {"resolvedProjects":[]}\n\n',
+        });
+      } catch {
+        // Request may already be aborted by New Conversation
+      }
+    });
+
+    await page
+      .getByPlaceholder(/Ask about/i)
+      .fill("Trigger delayed stream before reset");
+    await page.getByTestId("ask-submit-button").click();
+    await expect(
+      page.getByRole("button", { name: /Stop/i })
+    ).toBeVisible();
+    await page.getByTestId("new-conversation-button").click();
+    await expect(
+      page.getByText(/Six projects have interactive browser demos/i)
+    ).toHaveCount(0);
+    await page.waitForTimeout(1100);
+    await expect(
+      page.getByText(/STALE_ABORTED_REPLY_SHOULD_NOT_APPEAR/i)
+    ).toHaveCount(0);
+    const storedLen = await page.evaluate(() => window.sessionStorage.length);
+    expect(storedLen).toBe(0);
+
+    // Corrupted sessionStorage is cleaned safely without crashing
+    await page.evaluate(() => {
+      window.sessionStorage.setItem("ask-arif-v3:en:global", "{broken-json");
+    });
+    await page.reload();
+    await expect(page.getByTestId("ask-submit-button")).toBeVisible();
+    const cleaned = await page.evaluate(() =>
+      window.sessionStorage.getItem("ask-arif-v3:en:global")
+    );
+    expect(cleaned).toBeNull();
+  });
+
+  test("exposes complete SSR <head> SEO metadata on /assistant and /tr/assistant", async ({
+    request,
+  }) => {
+    for (const check of [
+      { path: "/assistant", canonical: "/assistant", lang: "en" },
+      { path: "/tr/assistant", canonical: "/tr/assistant", lang: "tr" },
+    ]) {
+      const res = await request.get(check.path);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      const head = html.split("</head>")[0] ?? "";
+      expect(head).toMatch(/<meta\s+name="description"\s+content="[^"]*Arif Erdem Taşgın[^"]*"/i);
+      expect(head).toMatch(
+        new RegExp(`<link\\s+rel="canonical"\\s+href="[^"]*${check.canonical}"`, "i")
+      );
+      expect(head).toMatch(/hrefLang="en"/i);
+      expect(head).toMatch(/hrefLang="tr"/i);
+      expect(head).toMatch(/hrefLang="x-default"/i);
+      expect(head).toMatch(/property="og:description"/i);
+      expect(head).toMatch(/name="twitter:description"/i);
+    }
+  });
 });

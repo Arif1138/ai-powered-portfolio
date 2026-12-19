@@ -261,6 +261,16 @@ function getQueryAliases(normalizedQuery: string, mentionedSlugs: readonly strin
   return [...new Set(aliases)];
 }
 
+const LAB_QUERY_PATTERN =
+  /(?<![\p{L}\p{N}])(demo\p{L}*|lab|laboratuvar\p{L}*|tarayıcı\p{L}*|uyarlama\p{L}*|browser|visualizer|görselleştir\p{L}*|interactive|etkileşimli|interaktif|simulation|simülasyon\p{L}*|fark\p{L}*|differ\p{L}*|orijinal\s+(?:[\p{L}\p{N}]+\s+)?kod\p{L}*|original\s+(?:[\p{L}\p{N}]+\s+)?code|deneyebilirim|try\s+(?:it|this|the)\s+demo)(?![\p{L}\p{N}])/iu;
+
+function matchesLabQuery(query: string): boolean {
+  return (
+    LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("tr-TR")) ||
+    LAB_QUERY_PATTERN.test(query.toLocaleLowerCase("en-US"))
+  );
+}
+
 function extractProjectSlugFromSourceKey(sourceKey: string): string | null {
   if (!sourceKey.startsWith("project:")) return null;
   const parts = sourceKey.split(":");
@@ -291,8 +301,9 @@ function applyMultiProjectDiversityAndCoverage(params: {
   mentionedSlugs: readonly string[];
   allDocs: readonly KnowledgeDocumentInput[];
   limit: number;
+  wantsLabDocs?: boolean;
 }): RetrievedChunk[] {
-  const { candidates, mentionedSlugs, allDocs, limit } = params;
+  const { candidates, mentionedSlugs, allDocs, limit, wantsLabDocs = false } = params;
   const maxTotal = Math.min(10, Math.max(limit + 1, mentionedSlugs.length + 4));
   const selected: RetrievedChunk[] = [];
   const seenSourceKeys = new Set<string>();
@@ -380,6 +391,49 @@ function applyMultiProjectDiversityAndCoverage(params: {
     }
   }
 
+  // 4. Prioritize verified Engineering Lab documents when query references demos/lab/adaptations
+  // (Placed after profile anchor so lab docs are never evicted to make room for profile.)
+  if (wantsLabDocs) {
+    const labTargets =
+      mentionedSlugs.length > 0
+        ? allDocs.filter(
+            (d) =>
+              d.sourceKey.startsWith("lab:demo:") &&
+              mentionedSlugs.includes(String(d.structuredMeta.projectSlug ?? ""))
+          )
+        : allDocs.filter((d) => d.sourceKey === "lab:overview");
+
+    for (const doc of labTargets) {
+      if (seenSourceKeys.has(doc.sourceKey)) continue;
+      if (selected.length >= maxTotal) {
+        // Evict the lowest-priority non-metadata, non-profile, non-lab chunk
+        const evictIdx = selected.findLastIndex(
+          (item) =>
+            item.sourceKey !== "profile:public" &&
+            !item.sourceKey.startsWith("lab:") &&
+            !mentionedSlugs.includes(extractProjectSlugFromSourceKey(item.sourceKey) ?? "")
+        );
+        const fallbackIdx = selected.findLastIndex(
+          (item) =>
+            item.sourceKey !== "profile:public" &&
+            !item.sourceKey.startsWith("lab:") &&
+            !item.sourceKey.endsWith(":metadata")
+        );
+        const idxToDrop = evictIdx !== -1 ? evictIdx : fallbackIdx;
+        if (idxToDrop !== -1) {
+          seenSourceKeys.delete(selected[idxToDrop]!.sourceKey);
+          selected.splice(idxToDrop, 1);
+        } else {
+          break;
+        }
+      }
+      pushChunk(
+        candidates.find((c) => c.sourceKey === doc.sourceKey) ??
+          toChunkFromDoc(doc, 0.94)
+      );
+    }
+  }
+
   return selected;
 }
 
@@ -459,6 +513,7 @@ function retrieveLocalLexical(
     mentionedSlugs,
     allDocs,
     limit,
+    wantsLabDocs: LAB_QUERY_PATTERN.test(query),
   });
 }
 
@@ -491,16 +546,21 @@ function formatContextBlock(chunks: RetrievedChunk[]): string {
 export async function retrieveGroundedContext(
   query: string,
   limit = 6,
-  options?: { activeProjectSlug?: string }
+  options?: { activeProjectSlug?: string; resolvedProjectSlugs?: readonly string[] }
 ): Promise<RagRetrievalResult> {
   const status = getAiConfigurationStatus();
   const allDocs = buildApprovedKnowledgeDocuments();
   const detectedSlugs = detectMentionedProjectSlugs(query);
-  const activeSlug = options?.activeProjectSlug?.trim();
-  const mentionedSlugs =
-    activeSlug && !detectedSlugs.includes(activeSlug)
-      ? [activeSlug, ...detectedSlugs].slice(0, 6)
-      : detectedSlugs;
+  const combined = new Set<string>();
+  if (options?.activeProjectSlug?.trim()) combined.add(options.activeProjectSlug.trim());
+  for (const slug of options?.resolvedProjectSlugs ?? []) {
+    if (slug.trim()) combined.add(slug.trim());
+  }
+  for (const slug of detectedSlugs) {
+    combined.add(slug);
+  }
+  const mentionedSlugs = [...combined].slice(0, 6);
+  const wantsLabDocs = matchesLabQuery(query);
 
   if (status.supabaseConfigured && status.activeEmbeddingProvider) {
     try {
@@ -545,6 +605,7 @@ export async function retrieveGroundedContext(
             mentionedSlugs,
             allDocs,
             limit,
+            wantsLabDocs,
           });
 
           return {
@@ -564,10 +625,19 @@ export async function retrieveGroundedContext(
   }
 
   const localChunks = retrieveLocalLexical(query, limit, allDocs, mentionedSlugs);
+  const localFinal = matchesLabQuery(query)
+    ? applyMultiProjectDiversityAndCoverage({
+        candidates: localChunks,
+        mentionedSlugs,
+        allDocs,
+        limit,
+        wantsLabDocs: true,
+      })
+    : localChunks;
   return {
     mode: "local-lexical",
-    chunks: localChunks,
-    citations: deduplicateCitations(localChunks),
-    contextBlock: formatContextBlock(localChunks),
+    chunks: localFinal,
+    citations: deduplicateCitations(localFinal),
+    contextBlock: formatContextBlock(localFinal),
   };
 }

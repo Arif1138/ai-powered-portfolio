@@ -28,6 +28,7 @@ export function AskArifExperience({
 }: AskArifExperienceProps) {
   const [stage, setStage] = useState<AssistantStage>("idle");
   const [activeSources, setActiveSources] = useState<SourceCitation[]>([]);
+  const [contextProjectSlugs, setContextProjectSlugs] = useState<string[]>([]);
   const [retrievalMeta, setRetrievalMeta] = useState<RetrievalMeta | null>(null);
   const [hoveredSourceUrl, setHoveredSourceUrl] = useState<string | null>(null);
 
@@ -71,6 +72,7 @@ export function AskArifExperience({
         <KnowledgeNetworkSvg
           stage={stage}
           activeSources={activeSources}
+          contextProjectSlugs={contextProjectSlugs}
           hoveredSourceUrl={hoveredSourceUrl}
           retrievalMeta={retrievalMeta}
           locale={locale}
@@ -87,6 +89,7 @@ export function AskArifExperience({
           compact={isHomepage}
           onStageChange={setStage}
           onSourcesChange={setActiveSources}
+          onContextProjectsChange={setContextProjectSlugs}
           onRetrievalMetaChange={setRetrievalMeta}
           onHoverSourceChange={setHoveredSourceUrl}
         />

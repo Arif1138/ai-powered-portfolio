@@ -168,4 +168,60 @@ describe("Technical SEO, Verification, Sitemap, Alternates & Structured Data", (
       alternateName: "Arif Erdem Tasgin",
     });
   });
+
+  it("generates complete EN and TR metadata for /assistant and /tr/assistant", async () => {
+    const { generateMetadata: generateAssistantMeta } = await import(
+      "@/app/[locale]/assistant/page"
+    );
+
+    const enAssistant = await generateAssistantMeta({
+      params: Promise.resolve({ locale: "en" }),
+    });
+    expect(enAssistant.title).toContain("Ask Arif AI");
+    expect(enAssistant.description).toContain("Arif Erdem Taşgın");
+    expect(enAssistant.alternates).toEqual({
+      canonical: "/assistant",
+      languages: {
+        en: "/assistant",
+        tr: "/tr/assistant",
+        "x-default": "/assistant",
+      },
+    });
+    expect(enAssistant.openGraph).toMatchObject({
+      title: enAssistant.title,
+      description: enAssistant.description,
+      url: "/assistant",
+      locale: "en_US",
+    });
+    expect(enAssistant.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: enAssistant.title,
+      description: enAssistant.description,
+    });
+
+    const trAssistant = await generateAssistantMeta({
+      params: Promise.resolve({ locale: "tr" }),
+    });
+    expect(trAssistant.title).toContain("Ask Arif AI");
+    expect(trAssistant.description).toContain("Arif Erdem Taşgın");
+    expect(trAssistant.alternates).toEqual({
+      canonical: "/tr/assistant",
+      languages: {
+        en: "/assistant",
+        tr: "/tr/assistant",
+        "x-default": "/assistant",
+      },
+    });
+    expect(trAssistant.openGraph).toMatchObject({
+      title: trAssistant.title,
+      description: trAssistant.description,
+      url: "/tr/assistant",
+      locale: "tr_TR",
+    });
+    expect(trAssistant.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: trAssistant.title,
+      description: trAssistant.description,
+    });
+  });
 });

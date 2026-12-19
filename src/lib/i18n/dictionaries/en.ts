@@ -23,7 +23,7 @@ export const enDictionary: Dictionary = {
       lab:
         "Interactive browser adaptations of Arif Erdem Taşgın's verified C, Java, and Python projects: Snake circular queue, BST, Conway's Game of Life, N-Queens, Lotka-Volterra RK4, and Tower of Hanoi.",
       assistant:
-        "Ask Arif AI — a source-grounded RAG portfolio assistant answering questions from approved profile facts and public GitHub repositories.",
+        "Ask Arif AI — source-grounded RAG portfolio assistant for Arif Erdem Taşgın using approved profile facts, Engineering Lab demos, and public GitHub.",
       recruiter:
         "Fast recruiter overview for Arif Erdem Taşgın (Arif Erdem Tasgin): education, skills, featured projects, CV downloads, GitHub, and LinkedIn.",
       resume:
@@ -417,6 +417,23 @@ export const enDictionary: Dictionary = {
     stageComplete: "Grounded synthesis complete",
     stageBlocked: "Query rejected by security boundary",
     stageError: "Request interrupted or rate limited",
+    newConversationButton: "New Conversation",
+    copyAnswerLabel: "Copy answer",
+    copiedLabel: "Copied",
+    retryButton: "Retry",
+    followUpHeading: "Suggested follow-ups",
+    generalModeTab: "General",
+    recruiterModeTab: "Recruiter",
+    sessionOnlyHint: "Conversation memory lives only in your active browser tab and clears with New Conversation.",
+    recruiterQuestions: [
+      "Summarize Arif's technical skills.",
+      "Which projects demonstrate his Java experience?",
+      "What AI and machine learning experience does he have?",
+      "What was his contribution to GhostHunter?",
+      "Which internship positions match his verified skills?",
+      "Where can I download his CV?",
+      "Which projects have interactive demonstrations?",
+    ],
     sourceTypes: {
       profile: "Profile",
       cv: "Resume",
@@ -520,8 +537,8 @@ export const enDictionary: Dictionary = {
     subtitle: "How visitor data, GitHub synchronization, and Ask Arif AI operate.",
     sections: [
       {
-        heading: "1. Zero Permanent Chat Logging",
-        body: "Conversations in Ask Arif AI exist only for your active browser session by default and are not stored permanently in a database.",
+        heading: "1. Active-Tab Session Memory & Zero Permanent Chat Logging",
+        body: "Conversations in Ask Arif AI are stored only in your browser's active-tab sessionStorage to support follow-up questions and are never stored permanently in a database or shared across visitors. Click New Conversation at any time to clear session history.",
       },
       {
         heading: "2. Server-Side Secrets & Public Sources Only",

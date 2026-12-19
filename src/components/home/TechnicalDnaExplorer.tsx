@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { ArrowUpRight, FlaskConical, RotateCcw } from "lucide-react";
 import { PUBLIC_PROFILE } from "@/config/profile";
-import type { ProjectConfig } from "@/config/projects-allowlist";
 import {
   PROJECT_SLUG_TO_LAB_DEMO,
   type SkillClusterNode,
@@ -13,11 +12,20 @@ import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { gsap, registerGsapPlugins, useGSAP } from "@/lib/motion/gsap-setup";
 
+export interface TechnicalDnaProjectSummary {
+  slug: string;
+  title: {
+    en: string;
+    tr: string;
+  };
+  verifiedLanguages: string[];
+}
+
 interface TechnicalDnaExplorerProps {
   locale: Locale;
   dict: Dictionary;
   nodes: SkillClusterNode[];
-  projects: ProjectConfig[];
+  projects: TechnicalDnaProjectSummary[];
 }
 
 function SkillEngineeringSchematic({
