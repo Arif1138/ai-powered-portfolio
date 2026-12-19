@@ -22,6 +22,8 @@ import {
   buildApprovedKnowledgeDocuments,
   planIncrementalIngestion,
 } from "@/lib/rag/documents";
+import { getAllApprovedProjects } from "@/lib/github/catalog";
+import { resolveConversationContext } from "@/lib/rag/conversation-context";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 
 describe("PHASE PORTRAIT 3.1 — Engineering Activity Pipeline, Dashboard Logic & RAG", () => {
@@ -532,5 +534,47 @@ describe("PHASE PORTRAIT 3.1 — Engineering Activity Pipeline, Dashboard Logic 
     } finally {
       if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
     }
+  });
+
+  it("skips project-pronoun disambiguation for account-wide GitHub contribution queries after a multi-project turn", () => {
+    const projects = getAllApprovedProjects();
+
+    const trCtx = resolveConversationContext({
+      locale: "tr",
+      projects,
+      messages: [
+        { role: "user", content: "En son güncellenen projeleri hangileri?" },
+        {
+          role: "assistant",
+          content:
+            "En son güncellenen projeler: GhostHunter, SnakeGameOnC, Binary-Search-Tree-C ve Lotka-Volterra.",
+        },
+        {
+          role: "user",
+          content: "GitHub katkı istatistiklerini nerede görebilirim?",
+        },
+      ],
+    });
+    expect(trCtx.ambiguous).toBe(false);
+    expect(trCtx.clarificationMessage).toBeNull();
+
+    const enCtx = resolveConversationContext({
+      locale: "en",
+      projects,
+      messages: [
+        { role: "user", content: "Which projects were most recently updated?" },
+        {
+          role: "assistant",
+          content:
+            "Most recently updated projects: GhostHunter, SnakeGameOnC, Binary-Search-Tree-C, and Lotka-Volterra.",
+        },
+        {
+          role: "user",
+          content: "Where can I see his GitHub contribution statistics?",
+        },
+      ],
+    });
+    expect(enCtx.ambiguous).toBe(false);
+    expect(enCtx.clarificationMessage).toBeNull();
   });
 });

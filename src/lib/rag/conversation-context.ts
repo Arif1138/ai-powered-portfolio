@@ -1,7 +1,7 @@
 import type { ProjectConfig } from "../../config/projects-allowlist";
 import type { ChatTurnMessage } from "../ai/providers";
 import { getLabDemoByProjectSlug } from "../lab/registry";
-import { detectMentionedProjectSlugs } from "./retrieval";
+import { detectMentionedProjectSlugs, matchesActivityQuery } from "./retrieval";
 
 export const MAX_CONTEXT_TURNS = 7; // Up to 6 prior turns + latest user turn
 export const MAX_PRIOR_HISTORY_CHARS = 2400;
@@ -376,9 +376,12 @@ export function resolveConversationContext(params: {
   }
 
   // 4. Pronoun / contextual follow-ups ("it", "its contribution", "kaynak kodu", "katkısı")
+  // Skip when the query asks for account-wide GitHub activity/contributions/stats so it
+  // routes straight to activity:github-summary instead of project-pronoun disambiguation.
   if (
-    SINGULAR_FOLLOWUP_PATTERN.test(lowerTr) ||
-    SINGULAR_FOLLOWUP_PATTERN.test(lowerEn)
+    !matchesActivityQuery(latestQuery) &&
+    (SINGULAR_FOLLOWUP_PATTERN.test(lowerTr) ||
+      SINGULAR_FOLLOWUP_PATTERN.test(lowerEn))
   ) {
     if (activeProjectSlug) {
       const proj = projects.find((p) => p.slug === activeProjectSlug);
