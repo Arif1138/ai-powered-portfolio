@@ -2,6 +2,7 @@ import type { ProjectConfig } from "../../config/projects-allowlist";
 import { localePath, type Locale } from "../i18n/config";
 import { buildAtlasProjects } from "../projects/atlas-model";
 import { normalizeSearchText } from "../projects/search";
+import { extractOrderedProjectsFromText } from "./conversation-context";
 import { detectMentionedProjectSlugs } from "./retrieval";
 
 export interface VerifiedAtlasLink {
@@ -61,10 +62,14 @@ export function buildVerifiedAtlasDiscoveryContext(params: {
     if (!linkMap.has(url)) linkMap.set(url, { label, url });
   };
 
-  // 1. Multi-project comparison detection (2–3 verified slugs)
-  const explicitlyMentioned = detectMentionedProjectSlugs(query, params.projects).filter(
+  // 1. Multi-project comparison detection (2–3 verified slugs, left-to-right order preserved)
+  const orderedMentions = extractOrderedProjectsFromText(query, params.projects).filter(
     (s) => validSlugs.has(s)
   );
+  const aliasMentions = detectMentionedProjectSlugs(query, params.projects).filter(
+    (s) => validSlugs.has(s) && !orderedMentions.includes(s)
+  );
+  const explicitlyMentioned = [...orderedMentions, ...aliasMentions];
   const comparePool =
     explicitlyMentioned.length >= 2
       ? explicitlyMentioned.slice(0, 3)

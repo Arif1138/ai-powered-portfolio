@@ -214,6 +214,8 @@ export function AskArifChat({
   const [activeAssistantId, setActiveAssistantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const lastFailedQueryRef = useRef<string | null>(null);
+  const failedTurnRef = useRef<{ userId: string; assistantId: string } | null>(null);
+  const inFlightRef = useRef(false);
   const sessionIdRef = useRef(0);
   const requestIdRef = useRef(0);
   const hydratedRef = useRef(false);
@@ -316,14 +318,23 @@ export function AskArifChat({
 
   const sendQuestion = async (rawQuestion: string) => {
     const trimmed = rawQuestion.trim();
-    if (!trimmed || isLoading) return;
+    if (!trimmed || isLoading || inFlightRef.current) return;
+    inFlightRef.current = true;
 
     setErrorMsg(null);
     lastFailedQueryRef.current = null;
+    const priorFailed = failedTurnRef.current;
+    failedTurnRef.current = null;
     setFollowUpSuggestions([]);
     onRetrievalMetaChange?.(null);
     onSourcesChange?.([]);
     stickToBottomRef.current = true;
+
+    const baseMessages = priorFailed
+      ? messages.filter(
+          (m) => m.id !== priorFailed.userId && m.id !== priorFailed.assistantId
+        )
+      : messages;
 
     const userMsg: ChatMessageItem = {
       id: `u-${Date.now()}`,
@@ -331,7 +342,7 @@ export function AskArifChat({
       content: trimmed,
     };
     const assistantId = `a-${Date.now() + 1}`;
-    const nextHistory = [...messages, userMsg];
+    const nextHistory = [...baseMessages, userMsg];
 
     setMessages([
       ...nextHistory,
@@ -347,6 +358,7 @@ export function AskArifChat({
     const reqSession = sessionIdRef.current;
     const reqId = ++requestIdRef.current;
     const isStaleRequest = () => sessionIdRef.current !== reqSession;
+    let sawFirstToken = false;
 
     try {
       const response = await fetch("/api/chat", {
@@ -356,6 +368,9 @@ export function AskArifChat({
         body: JSON.stringify({
           locale,
           ...(projectContext?.slug ? { projectSlug: projectContext.slug } : {}),
+          ...(contextProjects.length > 0
+            ? { contextProjects: contextProjects.slice(0, 6) }
+            : {}),
           messages: buildOutgoingChatHistory(nextHistory),
         }),
       });
@@ -415,7 +430,6 @@ export function AskArifChat({
       let currentEvent = "";
       let didCompleteAsBlocked = false;
       let hadErrorEvent = false;
-      let sawFirstToken = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -442,14 +456,41 @@ export function AskArifChat({
               if (
                 currentEvent === "atlas_meta" &&
                 payload &&
-                typeof payload === "object" &&
-                Array.isArray((payload as { validSlugs?: unknown }).validSlugs)
+                typeof payload === "object"
               ) {
-                validProjectSlugsRef.current = new Set(
-                  (payload as { validSlugs: unknown[] }).validSlugs
-                    .filter((s): s is string => typeof s === "string")
-                    .map((s) => s.toLowerCase())
-                );
+                const atlasPayload = payload as {
+                  validSlugs?: unknown;
+                  verifiedLinks?: unknown;
+                };
+                if (Array.isArray(atlasPayload.validSlugs)) {
+                  validProjectSlugsRef.current = new Set(
+                    atlasPayload.validSlugs
+                      .filter((s): s is string => typeof s === "string")
+                      .map((s) => s.toLowerCase())
+                  );
+                }
+                if (Array.isArray(atlasPayload.verifiedLinks)) {
+                  const safeLinks = atlasPayload.verifiedLinks
+                    .filter(
+                      (l): l is { label: string; url: string } =>
+                        Boolean(l) &&
+                        typeof l === "object" &&
+                        typeof (l as { label?: unknown }).label === "string" &&
+                        typeof (l as { url?: unknown }).url === "string" &&
+                        (l as { url: string }).url.startsWith("/") &&
+                        !(l as { url: string }).url.startsWith("//")
+                    )
+                    .slice(0, 6);
+                  if (safeLinks.length > 0) {
+                    setMessages((prev) =>
+                      prev.map((m) =>
+                        m.id === assistantId
+                          ? { ...m, verifiedLinks: safeLinks }
+                          : m
+                      )
+                    );
+                  }
+                }
               } else if (currentEvent === "sources" && Array.isArray(payload)) {
                 const sources = payload as SourceCitation[];
                 onSourcesChange?.(sources);
@@ -477,11 +518,20 @@ export function AskArifChat({
                   )
                 );
               } else if (currentEvent === "done" && payload && typeof payload === "object") {
+                failedTurnRef.current = null;
                 const meta = payload as RetrievalMeta & {
                   blocked?: boolean;
+                  truncated?: boolean;
                   resolvedProjects?: string[];
                   followUpSuggestions?: string[];
                 };
+                if (meta.truncated === true) {
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === assistantId ? { ...m, truncated: true } : m
+                    )
+                  );
+                }
                 if (Array.isArray(meta.resolvedProjects)) {
                   const nextProjects = meta.resolvedProjects.slice(0, 6);
                   setContextProjects(nextProjects);
@@ -510,6 +560,9 @@ export function AskArifChat({
                   setMessages((prev) =>
                     prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
                   );
+                  failedTurnRef.current = null;
+                } else {
+                  failedTurnRef.current = { userId: userMsg.id, assistantId };
                 }
                 updateStage("error");
                 setErrorMsg(payload.message);
@@ -535,9 +588,14 @@ export function AskArifChat({
         );
         updateStage("complete");
       } else {
-        setMessages((prev) =>
-          prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
-        );
+        if (!sawFirstToken) {
+          setMessages((prev) =>
+            prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id)
+          );
+          failedTurnRef.current = null;
+        } else {
+          failedTurnRef.current = { userId: userMsg.id, assistantId };
+        }
         lastFailedQueryRef.current = trimmed;
         updateStage("error");
         setErrorMsg(
@@ -547,6 +605,7 @@ export function AskArifChat({
         );
       }
     } finally {
+      inFlightRef.current = false;
       if (requestIdRef.current === reqId) {
         abortRef.current = null;
         setActiveAssistantId(null);
@@ -668,6 +727,8 @@ export function AskArifChat({
     setFollowUpSuggestions([]);
     setContextProjects([]);
     lastFailedQueryRef.current = null;
+    failedTurnRef.current = null;
+    inFlightRef.current = false;
     try {
       window.sessionStorage.removeItem(storageKey);
     } catch {
@@ -912,6 +973,35 @@ export function AskArifChat({
                     </p>
                   </div>
                 )}
+
+                {msg.truncated ? (
+                  <p
+                    data-testid="chat-truncated-badge"
+                    className="mt-2 inline-flex border border-amber-300/50 bg-amber-950/25 px-2.5 py-1 text-[11px] text-amber-200"
+                  >
+                    {locale === "tr"
+                      ? "Kısmi yanıt (uzunluk sınırına ulaşıldı)"
+                      : "Partial answer (reached length limit)"}
+                  </p>
+                ) : null}
+
+                {msg.verifiedLinks && msg.verifiedLinks.length > 0 ? (
+                  <div
+                    data-testid="chat-verified-links"
+                    className="mt-3 flex flex-wrap gap-2"
+                  >
+                    {msg.verifiedLinks.map((link) => (
+                      <Link
+                        key={link.url}
+                        href={link.url}
+                        className="inline-flex items-center gap-1.5 border border-periwinkle/55 bg-periwinkle/10 px-3 py-1.5 text-xs font-medium text-periwinkle transition-colors hover:bg-periwinkle hover:text-obsidian"
+                      >
+                        <span>{link.label}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
 
                 {msg.sources && msg.sources.length > 0 ? (
                   <div className="mt-4 border-t border-[var(--hairline-dark)] pt-3.5">

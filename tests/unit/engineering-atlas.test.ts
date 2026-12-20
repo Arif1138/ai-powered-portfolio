@@ -353,6 +353,14 @@ describe("PHASE PORTRAIT 3.2 — Engineering Atlas, Search, Compare, Related & R
         trDictionary
       );
       expect(cmdTrHits.some((i) => i.id === "project:snake-game-c")).toBe(true);
+
+      // Technical DNA anchor links must point to the real #chapter-dna section in both EN and TR
+      const enDna = cmdItems.find((i) => i.id === "nav:dna");
+      expect(enDna?.href).toBe("/#chapter-dna");
+      const trDna = buildCommandPaletteItems("tr", trDictionary, "/tr").find(
+        (i) => i.id === "nav:dna"
+      );
+      expect(trDna?.href).toBe("/tr#chapter-dna");
     });
   });
 

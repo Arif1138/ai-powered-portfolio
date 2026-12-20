@@ -76,8 +76,8 @@ export function buildCommandPaletteItems(
       id: "nav:dna",
       group: "navigation",
       title: cDict.navItems.dna,
-      subtitle: `${localePath(locale, "/")}#technical-dna`,
-      href: `${localePath(locale, "/")}#technical-dna`,
+      subtitle: `${localePath(locale, "/")}#chapter-dna`,
+      href: `${localePath(locale, "/")}#chapter-dna`,
       searchKeywords: "technical dna skills beceriler graph grafik",
     },
     {

@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { locale, messages, projectSlug } = parsed.data;
+  const { locale, messages, projectSlug, contextProjects } = parsed.data;
   const activeProject = projectSlug
     ? getApprovedProjectBySlug(projectSlug)
     : undefined;
@@ -130,6 +130,7 @@ export async function POST(request: NextRequest) {
     messages,
     locale,
     activeProjectSlug: activeProject?.slug,
+    structuredContextProjects: contextProjects,
     projects: approvedProjects,
   });
 
@@ -240,6 +241,7 @@ export async function POST(request: NextRequest) {
           encoder.encode(
             sseEvent("atlas_meta", {
               validSlugs: approvedProjects.map((p) => p.slug),
+              verifiedLinks: atlasDiscovery.verifiedLinks,
             })
           )
         );
@@ -270,7 +272,7 @@ export async function POST(request: NextRequest) {
               finishReason: resolvedMeta?.finishReason ?? null,
               truncated: resolvedMeta?.truncated ?? false,
               maxOutputTokens: resolvedMeta?.maxOutputTokens ?? null,
-              resolvedProjects: resolvedContext.resolvedProjectSlugs,
+              resolvedProjects: combinedProjectSlugs,
               followUpSuggestions: resolvedContext.followUpSuggestions,
             })
           )
