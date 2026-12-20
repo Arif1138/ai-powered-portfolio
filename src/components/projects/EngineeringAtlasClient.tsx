@@ -5,10 +5,14 @@ import Link from "next/link";
 import {
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import {
   ArrowUpRight,
   Eye,
@@ -118,8 +122,9 @@ export function EngineeringAtlasClient({
     [filters, deferredQuery]
   );
 
-  // Hydrate initial URL query params once on mount BEFORE syncing back to URL
-  useEffect(() => {
+  // Hydrate initial URL query params synchronously before paint on client mount
+  // so filtered URLs never flash unfiltered results while preserving SSR HTML & CLS.
+  useIsomorphicLayoutEffect(() => {
     if (typeof window === "undefined") return;
     const rawSearch = window.location.search;
     if (rawSearch) {

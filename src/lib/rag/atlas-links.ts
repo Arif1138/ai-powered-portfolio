@@ -35,7 +35,7 @@ const MACHINE_LEARNING_PATTERN =
 const INTERACTIVE_DEMO_PATTERN =
   /(interactive\s+demo\p{L}*|interaktif\s+demo\p{L}*|etkilesimli\s+demo\p{L}*|browser\s+demo\p{L}*|tarayici\s+demo\p{L}*|hangi\s+projelerin.*demo|which\s+projects.*demo)/iu;
 const TEAM_PROJECT_PATTERN =
-  /(team\s+project\p{L}*|as\s+part\s+of\s+a\s+team|ekip\s+proje\p{L}*|ortak\s+proje\p{L}*|takim\s+proje\p{L}*)/iu;
+  /(team\s+project\p{L}*|as\s+part\s+of\s+a\s+team|ekip\s+proje\p{L}*|ekip\s+olarak|takim\s+olarak|ekiple\s+gelistir\p{L}*|ortak\s+proje\p{L}*|takim\s+proje\p{L}*)/iu;
 
 /**
  * Deterministically detects verified project discovery and comparison queries
@@ -74,7 +74,7 @@ export function buildVerifiedAtlasDiscoveryContext(params: {
 
   if (comparePool.length >= 2 && COMPARE_INTENT_PATTERN.test(query)) {
     for (const s of comparePool) extraSlugs.add(s);
-    const comparePath = `/projects?compare=${encodeURIComponent(comparePool.join(","))}`;
+    const comparePath = `/projects?compare=${comparePool.map(encodeURIComponent).join(",")}`;
     addLink(
       locale === "tr"
         ? "Projeleri Atlas'ta yan yana karşılaştır"

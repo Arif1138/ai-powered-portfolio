@@ -417,6 +417,26 @@ describe("PHASE PORTRAIT 3.2 — Engineering Atlas, Search, Compare, Related & R
       });
       expect(teamCtx.verifiedLinks.some((l) => l.url === "/projects?own=team")).toBe(true);
       expect(teamCtx.extraProjectSlugs).toContain("ghost-hunter");
+
+      const teamTrCtx = buildVerifiedAtlasDiscoveryContext({
+        query: "Ekip olarak geliştirilen projelerin hangileri?",
+        locale: "tr",
+        resolvedProjectSlugs: [],
+        projects: approved,
+      });
+      expect(teamTrCtx.verifiedLinks.some((l) => l.url === "/tr/projects?own=team")).toBe(
+        true
+      );
+      expect(teamTrCtx.extraProjectSlugs).toContain("ghost-hunter");
+
+      expect(
+        cmpCtx.verifiedLinks.some(
+          (l) =>
+            l.url.startsWith("/projects?compare=") &&
+            l.url.includes(",") &&
+            !l.url.includes("%2C")
+        )
+      ).toBe(true);
     });
 
     it("neutralizes fabricated /projects/<slug> URLs while keeping verified slugs intact", () => {
