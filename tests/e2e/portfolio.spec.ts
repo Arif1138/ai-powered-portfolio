@@ -978,4 +978,87 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
       expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
     }
   });
+
+  test("verifies #chapter-dna Command Palette navigation, deterministic Atlas links on truncated AI replies, and zero-duplicate Retry", async ({
+    page,
+    isMobile,
+  }) => {
+    // 1. Command Palette Technical DNA link -> /#chapter-dna (EN) & /tr#chapter-dna (TR)
+    for (const [startUrl, expectedHash] of [
+      ["/projects", "/#chapter-dna"],
+      ["/tr/projects", "/tr#chapter-dna"],
+    ] as const) {
+      await page.goto(startUrl);
+      await expect(async () => {
+        if (!(await page.getByTestId("command-palette-dialog").isVisible())) {
+          if (isMobile) {
+            await page.getByTestId("command-palette-trigger").click();
+          } else {
+            await page.keyboard.press("Control+k");
+          }
+        }
+        await expect(page.getByTestId("command-palette-dialog")).toBeVisible({
+          timeout: 1500,
+        });
+      }).toPass({ timeout: 10000 });
+      await page.getByTestId("command-palette-input").fill("DNA");
+      const dnaOption = page
+        .getByTestId("command-palette-dialog")
+        .locator('button[role="option"]', { hasText: /DNA/i })
+        .first();
+      await expect(dnaOption).toBeVisible();
+      await expect(dnaOption).toContainText("#chapter-dna");
+      await dnaOption.click();
+      await page.waitForURL(new RegExp(expectedHash.replace("#", "\\#")));
+      await expect(page.locator("#chapter-dna")).toBeAttached();
+    }
+
+    // 2. Deterministic Atlas links appear even when reply truncates + mid-stream error Retry does not duplicate messages
+    let callCount = 0;
+    await page.route("**/api/chat", async (route) => {
+      callCount += 1;
+      if (callCount === 1) {
+        const sse = [
+          `event: atlas_meta\ndata: ${JSON.stringify({ validSlugs: ["snake-game-c"], verifiedLinks: [{ label: "Filter demos (6)", url: "/projects?demo=1" }] })}\n\n`,
+          `event: delta\ndata: ${JSON.stringify({ text: "Partial demo list" })}\n\n`,
+          `event: error\ndata: ${JSON.stringify({ code: "PROVIDER_ERROR", message: "An error occurred while generating the grounded response." })}\n\n`,
+        ].join("");
+        await route.fulfill({
+          status: 200,
+          contentType: "text/event-stream; charset=utf-8",
+          body: sse,
+        });
+        return;
+      }
+      const sse = [
+        `event: atlas_meta\ndata: ${JSON.stringify({ validSlugs: ["snake-game-c"], verifiedLinks: [{ label: "Filter demos (6)", url: "/projects?demo=1" }] })}\n\n`,
+        `event: sources\ndata: ${JSON.stringify([])}\n\n`,
+        `event: delta\ndata: ${JSON.stringify({ text: "1. Snake Game *(Response reached the length limit)*" })}\n\n`,
+        `event: done\ndata: ${JSON.stringify({ truncated: true, resolvedProjects: ["snake-game-c"] })}\n\n`,
+      ].join("");
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream; charset=utf-8",
+        body: sse,
+      });
+    });
+
+    await page.goto("/assistant");
+    const chatInput = page.locator('input[type="text"]').first();
+    await chatInput.fill("Which projects have interactive demos?");
+    await page.getByTestId("ask-submit-button").click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: /error occurred/i })
+    ).toBeVisible();
+    await expect(page.getByTestId("chat-verified-links")).toBeVisible();
+
+    // Retry replaces the failed partial turn ONCE without duplicating user/assistant prompts
+    await page.getByRole("button", { name: /Retry/i }).click();
+    await expect(page.getByTestId("chat-truncated-badge")).toBeVisible();
+    await expect(page.getByTestId("chat-verified-links")).toContainText(/Filter demos/i);
+    expect(callCount).toBe(2);
+    const userTurns = await page.getByText("Which projects have interactive demos?").count();
+    expect(userTurns).toBe(1);
+  });
 });

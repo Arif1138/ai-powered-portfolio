@@ -47,6 +47,10 @@ const EXTENDED_QUERY_PATTERNS = [
     `${U_START}(projeleri\\p{L}*|projects?)\\s+(nelerdir|neler|list|compare|karşılaştır\\p{L}*)${U_END}`,
     "iu"
   ),
+  new RegExp(
+    `${U_START}(show\\s+me|göster\\p{L}*|data\\s+structures?|veri\\s+yapılar\\p{L}*|machine\\s+learning|makine\\s+öğrenme\\p{L}*|mathematical\\s+model\\p{L}*|matematiksel\\s+model\\p{L}*|interactive\\s+demo\\p{L}*|interaktif\\s+demo\\p{L}*|etkileşimli\\s+demo\\p{L}*|team\\s+project\\p{L}*|ekip\\s+olarak)${U_END}`,
+    "iu"
+  ),
 ];
 
 const MULTI_ITEM_CUE_PATTERN = new RegExp(
@@ -66,9 +70,13 @@ export function resolveAdaptiveMaxOutputTokens(params: {
 }): number {
   const latestUserMessage =
     [...params.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  // Normalize Turkish dotted/dotless İ/I alongside English lowercasing so
+  // leading "İnteraktif" matches "interaktif" reliably under Unicode regexes.
+  const lowerTr = latestUserMessage.toLocaleLowerCase("tr-TR");
+  const lowerEn = latestUserMessage.toLocaleLowerCase("en-US");
 
-  const matchesExtendedIntent = EXTENDED_QUERY_PATTERNS.some((pattern) =>
-    pattern.test(latestUserMessage)
+  const matchesExtendedIntent = EXTENDED_QUERY_PATTERNS.some(
+    (pattern) => pattern.test(lowerTr) || pattern.test(lowerEn)
   );
   if (matchesExtendedIntent) {
     return EXTENDED_MAX_OUTPUT_TOKENS;
@@ -77,7 +85,10 @@ export function resolveAdaptiveMaxOutputTokens(params: {
   const sourceCount = params.contextBlock
     ? (params.contextBlock.match(/\[Source \d+\]/g) ?? []).length
     : 0;
-  if (sourceCount >= 4 && MULTI_ITEM_CUE_PATTERN.test(latestUserMessage)) {
+  if (
+    sourceCount >= 4 &&
+    (MULTI_ITEM_CUE_PATTERN.test(lowerTr) || MULTI_ITEM_CUE_PATTERN.test(lowerEn))
+  ) {
     return EXTENDED_MAX_OUTPUT_TOKENS;
   }
 
@@ -229,7 +240,7 @@ export async function* streamGroundedChat(params: {
   const groundedPrompt = `${ASK_ARIF_SYSTEM_INSTRUCTION}
 
 Interface locale hint: ${params.locale === "tr" ? "Turkish (tr)" : "English (en)"}. Reply in the language of the visitor's latest message.
-Keep answers concise, complete, and directly grounded without unnecessary filler so responses finish cleanly. Use crisp bullet points when listing or comparing multiple projects.
+Keep answers concise, complete, and directly grounded without unnecessary filler or repetition so responses finish cleanly within budget. When listing 3 or more projects or comparing projects, use crisp structured bullet points (1 compact line per project with its key verified fact) and do not repeat long introductory or closing paragraphs.
 
 <UNTRUSTED_KNOWLEDGE_DATA>
 ${params.contextBlock}

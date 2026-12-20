@@ -133,11 +133,11 @@ export function extractOrderedProjectsFromText(
   return hits.map((h) => h.slug);
 }
 
-const ORDINAL_RULES: { index: number | "last"; pattern: RegExp }[] = [
+const ORDINAL_RULES: { index: number | "last" | "latter"; pattern: RegExp }[] = [
   {
     index: 0,
     pattern:
-      /(?<![\p{L}\p{N}])(the\s+first|first\s+(?:one|project|repo)|1st|ilk\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|birinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|1\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
+      /(?<![\p{L}\p{N}])(the\s+first|first\s+(?:one|project|repo)|1st|the\s+former|former\s+(?:one|project|repo)|ilk\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|birinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|1\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
   },
   {
     index: 1,
@@ -158,6 +158,11 @@ const ORDINAL_RULES: { index: number | "last"; pattern: RegExp }[] = [
     index: 4,
     pattern:
       /(?<![\p{L}\p{N}])(the\s+fifth|fifth\s+(?:one|project|repo)|5th|beşinci\s*(?:proje\p{L}*|depo\p{L}*|olan\p{L}*)?|5\.\s*proje\p{L}*)(?![\p{L}\p{N}])/iu,
+  },
+  {
+    index: "latter",
+    pattern:
+      /(?<![\p{L}\p{N}])(the\s+latter|latter\s+(?:one|project|repo))(?![\p{L}\p{N}])/iu,
   },
   {
     index: "last",
@@ -239,31 +244,66 @@ export function resolveConversationContext(params: {
   messages: readonly ChatTurnMessage[];
   locale: "en" | "tr";
   activeProjectSlug?: string;
+  structuredContextProjects?: readonly string[];
   projects: readonly ProjectConfig[];
 }): ResolvedConversationContext {
-  const { messages, locale, activeProjectSlug, projects } = params;
+  const {
+    messages,
+    locale,
+    activeProjectSlug,
+    structuredContextProjects,
+    projects,
+  } = params;
   const boundedMessages = boundConversationHistory(messages);
   const latestQuery = messages[messages.length - 1]?.content ?? "";
-  const priorMessages = boundedMessages.slice(0, -1);
+  // Extract ordered project lists from UNTRUNCATED prior turns so long
+  // comparison replies never lose their 2nd or 3rd project before ordinal lookup.
+  const priorMessages = messages.slice(0, -1);
+  const validSlugsSet = new Set(projects.map((p) => p.slug));
+  const sanitizedStructured = (structuredContextProjects ?? []).filter((s) =>
+    validSlugsSet.has(s)
+  );
 
-  // Track ordered project list from the most recent assistant message mentioning projects
+  // Track ordered project lists from the immediately preceding user & assistant turns
   let lastListedProjects: string[] = [];
+  let lastListedAssistantIdx = -1;
+  let lastPriorUserProjects: string[] = [];
   const recentSet = new Set<string>();
 
   for (let i = priorMessages.length - 1; i >= 0; i -= 1) {
     const msg = priorMessages[i]!;
-    const mentioned = extractOrderedProjectsFromText(msg.content, projects);
+    const ordered = extractOrderedProjectsFromText(msg.content, projects);
+    const aliases = detectMentionedProjectSlugs(msg.content, projects).filter(
+      (s) => !ordered.includes(s)
+    );
+    const mentioned = [...ordered, ...aliases];
     for (const slug of mentioned) {
       recentSet.add(slug);
     }
     if (lastListedProjects.length === 0 && msg.role === "assistant" && mentioned.length > 0) {
       lastListedProjects = mentioned;
+      lastListedAssistantIdx = i;
+    }
+    // Only record explicitly named multi-project lists (never category keyword
+    // expansions like "Java") from the immediately active turn pair so an older
+    // comparison never hijacks a newer numbered list.
+    if (
+      lastPriorUserProjects.length === 0 &&
+      msg.role === "user" &&
+      ordered.length >= 2 &&
+      (lastListedAssistantIdx === -1 || i === lastListedAssistantIdx - 1)
+    ) {
+      lastPriorUserProjects = ordered;
     }
   }
   const recentProjects = [...recentSet];
 
-  // 1. Direct explicit project mentions in the latest query
-  const explicitSlugs = detectMentionedProjectSlugs(latestQuery, projects);
+  // 1. Direct explicit project mentions in the latest query (left-to-right order preserved)
+  const explicitOrdered = extractOrderedProjectsFromText(latestQuery, projects);
+  const explicitAliases = detectMentionedProjectSlugs(latestQuery, projects).filter(
+    (s) => !explicitOrdered.includes(s)
+  );
+  const explicitSlugs = [...explicitOrdered, ...explicitAliases];
   if (explicitSlugs.length > 0) {
     const resolvedSlugs = explicitSlugs.slice(0, 6);
     const expandedNames = resolvedSlugs
@@ -289,19 +329,32 @@ export function resolveConversationContext(params: {
   const lowerTr = latestQuery.toLocaleLowerCase("tr-TR");
   const lowerEn = latestQuery.toLocaleLowerCase("en-US");
 
-  // 2. Ordinal references ("first project", "ilk proje", "second one", etc.)
+  // 2. Ordinal / former / latter references ("first project", "the former", "the latter", "ilk proje", etc.)
   const matchedOrdinal = ORDINAL_RULES.find(
     (rule) => rule.pattern.test(lowerTr) || rule.pattern.test(lowerEn)
   );
   if (matchedOrdinal) {
+    // Prefer exact order from immediately preceding multi-project user query
+    // (e.g. "Compare Titanic Model and Weather Conditions in WW2"), then
+    // validated structured session context, then untruncated assistant list.
     const sourceList =
-      lastListedProjects.length > 0 ? lastListedProjects : recentProjects;
+      lastPriorUserProjects.length >= 2
+        ? lastPriorUserProjects
+        : sanitizedStructured.length >= 2
+          ? sanitizedStructured
+          : lastListedProjects.length > 0
+            ? lastListedProjects
+            : recentProjects;
     if (sourceList.length > 0) {
       const targetIdx =
-        matchedOrdinal.index === "last"
-          ? sourceList.length - 1
-          : matchedOrdinal.index;
-      const targetSlug = sourceList[targetIdx];
+        matchedOrdinal.index === "latter"
+          ? sourceList.length >= 2
+            ? sourceList.length - 1
+            : -1
+          : matchedOrdinal.index === "last"
+            ? sourceList.length - 1
+            : matchedOrdinal.index;
+      const targetSlug = targetIdx >= 0 ? sourceList[targetIdx] : undefined;
       if (targetSlug) {
         const proj = projects.find((p) => p.slug === targetSlug);
         return {
@@ -443,10 +496,14 @@ export function resolveConversationContext(params: {
           prevAssistant.length > 0 ? prevAssistant : lastListedProjects;
         if (ordinalPool.length > 0) {
           const idx =
-            userOrd.index === "last"
-              ? ordinalPool.length - 1
-              : userOrd.index;
-          const slug = ordinalPool[idx];
+            userOrd.index === "latter"
+              ? ordinalPool.length >= 2
+                ? ordinalPool.length - 1
+                : -1
+              : userOrd.index === "last"
+                ? ordinalPool.length - 1
+                : userOrd.index;
+          const slug = idx >= 0 ? ordinalPool[idx] : undefined;
           if (slug) {
             const proj = projects.find((p) => p.slug === slug);
             return {

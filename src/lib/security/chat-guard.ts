@@ -6,6 +6,10 @@ export const ChatRequestSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]{1,80}$/)
     .optional(),
+  contextProjects: z
+    .array(z.string().regex(/^[a-z0-9-]{1,80}$/))
+    .max(6)
+    .optional(),
   messages: z
     .array(
       z.object({

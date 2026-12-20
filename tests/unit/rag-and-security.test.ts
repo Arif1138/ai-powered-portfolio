@@ -19,6 +19,7 @@ import {
   ChatRequestSchema,
   detectPromptInjectionAttempt,
 } from "@/lib/security/chat-guard";
+import { sanitizeStoredSession } from "@/lib/rag/session-storage";
 import {
   checkChatRateLimit,
   checkDistributedRateLimit,
@@ -391,5 +392,51 @@ describe("RAG Pipeline, Security Guards & Chat API", () => {
       if (prevSecret !== undefined) process.env.SUPABASE_SECRET_KEY = prevSecret;
       if (prevLegacy !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevLegacy;
     }
+  });
+
+  it("allocates extended 1200-token budget to EN/TR discovery queries and sanitizes verifiedLinks in sessionStorage", () => {
+    for (const q of [
+      "Show me projects related to data structures.",
+      "Show me machine learning projects.",
+      "İnteraktif demosu bulunan projelerin hangileri?",
+      "Ekip olarak geliştirilen projelerin hangileri?",
+    ]) {
+      expect(
+        resolveAdaptiveMaxOutputTokens({
+          messages: [{ role: "user", content: q }],
+        }),
+        `Expected extended token budget for: ${q}`
+      ).toBe(EXTENDED_MAX_OUTPUT_TOKENS);
+    }
+
+    expect(
+      resolveAdaptiveMaxOutputTokens({
+        messages: [{ role: "user", content: "What university does Arif attend?" }],
+      })
+    ).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
+
+    const sanitized = sanitizeStoredSession(
+      JSON.stringify({
+        messages: [
+          {
+            id: "a-1",
+            role: "assistant",
+            content: "Partial...",
+            truncated: true,
+            verifiedLinks: [
+              { label: "Filter demos", url: "/projects?demo=1" },
+              { label: "Evil XSS", url: "javascript:alert(1)" },
+              { label: "External", url: "https://evil.example/projects" },
+              { label: "Proto-rel", url: "//evil.example/path" },
+            ],
+          },
+        ],
+      })
+    );
+    expect(sanitized.valid).toBe(true);
+    expect(sanitized.messages[0]?.truncated).toBe(true);
+    expect(sanitized.messages[0]?.verifiedLinks).toEqual([
+      { label: "Filter demos", url: "/projects?demo=1" },
+    ]);
   });
 });

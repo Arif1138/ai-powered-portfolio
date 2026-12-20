@@ -501,4 +501,130 @@ describe("Ask Arif AI 3.0 — Multi-Turn Memory, Context-Aware RAG & Lab Corpus"
     expect(resolvedLast.ambiguous).toBe(false);
     expect(resolvedLast.resolvedProjectSlugs).toEqual(["conway-s-game-of-life"]);
   });
+
+  it("resolves 2- and 3-project comparison ordinals, former, latter, and Turkish ordinals safely", () => {
+    const longComparisonReply = `Here is a grounded comparison covering architecture, metrics, and source links. ${"Details on training pipelines, preprocessing, and repository structure. ".repeat(14)}`.trim();
+
+    // 2-project EN comparison (reproduces EN Q8 -> Q9 bug where long reply previously lost ordering)
+    const twoProjBase = [
+      { role: "user" as const, content: "Compare Titanic Model and Weather Conditions in WW2." },
+      { role: "assistant" as const, content: longComparisonReply },
+    ];
+    for (const [q, expected] of [
+      ["Tell me about the first project.", "titanic-survival-model"],
+      ["Tell me about the second project.", "weather-conditions-ww2"],
+      ["What about the former?", "titanic-survival-model"],
+      ["What was Arif's verified implementation in the latter?", "weather-conditions-ww2"],
+    ] as const) {
+      const ctx = resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...twoProjBase, { role: "user", content: q }],
+      });
+      expect(ctx.ambiguous, `Expected non-ambiguous for: ${q}`).toBe(false);
+      expect(ctx.resolvedProjectSlugs, `Wrong resolution for: ${q}`).toEqual([expected]);
+    }
+
+    // Out-of-bounds 3rd project after comparing only 2 -> safe clarification!
+    const outOfBounds = resolveConversationContext({
+      locale: "en",
+      projects,
+      messages: [...twoProjBase, { role: "user", content: "Tell me about the third project." }],
+    });
+    expect(outOfBounds.ambiguous).toBe(true);
+    expect(outOfBounds.clarificationMessage).toBeTruthy();
+
+    // 3-project EN + TR comparison
+    const threeEn = [
+      { role: "user" as const, content: "Compare SnakeGameOnC, Binary Search Tree, and GhostHunter." },
+      { role: "assistant" as const, content: "Detailed comparison..." },
+    ];
+    expect(
+      resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...threeEn, { role: "user", content: "Explain the first project." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["snake-game-c"]);
+    expect(
+      resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...threeEn, { role: "user", content: "Explain the second project." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["binary-search-tree-c"]);
+    expect(
+      resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...threeEn, { role: "user", content: "Explain the third project." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["ghost-hunter"]);
+    expect(
+      resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...threeEn, { role: "user", content: "Explain the former." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["snake-game-c"]);
+    expect(
+      resolveConversationContext({
+        locale: "en",
+        projects,
+        messages: [...threeEn, { role: "user", content: "Explain the latter." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["ghost-hunter"]);
+
+    const threeTr = [
+      { role: "user" as const, content: "SnakeGameOnC, Binary Search Tree ve GhostHunter projelerini karşılaştır." },
+      { role: "assistant" as const, content: "Kapsamlı karşılaştırma..." },
+    ];
+    expect(
+      resolveConversationContext({
+        locale: "tr",
+        projects,
+        messages: [...threeTr, { role: "user", content: "İlk proje hakkında detay ver." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["snake-game-c"]);
+    expect(
+      resolveConversationContext({
+        locale: "tr",
+        projects,
+        messages: [...threeTr, { role: "user", content: "İkinci proje hakkında detay ver." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["binary-search-tree-c"]);
+    expect(
+      resolveConversationContext({
+        locale: "tr",
+        projects,
+        messages: [...threeTr, { role: "user", content: "Üçüncü proje hakkında detay ver." }],
+      }).resolvedProjectSlugs
+    ).toEqual(["ghost-hunter"]);
+
+    // Structured contextProjects fallback ignores forged unknown slugs
+    const structuredRes = resolveConversationContext({
+      locale: "en",
+      projects,
+      structuredContextProjects: ["fake-slug", "snake-game-c", "binary-search-tree-c"],
+      messages: [
+        { role: "user", content: "Compare them." },
+        { role: "assistant", content: "Summary." },
+        { role: "user", content: "Tell me more about the second project." },
+      ],
+    });
+    expect(structuredRes.ambiguous).toBe(false);
+    expect(structuredRes.resolvedProjectSlugs).toEqual(["binary-search-tree-c"]);
+
+    // Genuine ambiguity: "the latter" with only 1 project in history
+    const singleLatter = resolveConversationContext({
+      locale: "en",
+      projects,
+      messages: [
+        { role: "user", content: "Tell me about GhostHunter." },
+        { role: "assistant", content: "GhostHunter is a JavaFX team game." },
+        { role: "user", content: "What about the latter?" },
+      ],
+    });
+    expect(singleLatter.ambiguous).toBe(true);
+  });
 });

@@ -1,10 +1,17 @@
 import type { SourceCitation } from "./types";
 
+export interface StoredVerifiedLink {
+  label: string;
+  url: string;
+}
+
 export interface StoredChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   sources?: SourceCitation[];
+  verifiedLinks?: StoredVerifiedLink[];
+  truncated?: boolean;
   isStatusNotice?: boolean;
 }
 
@@ -106,6 +113,24 @@ export function sanitizeStoredSession(raw: string | null): SanitizedSessionState
             .slice(0, MAX_STORED_SOURCES)
         : undefined;
 
+      const sanitizedLinks = Array.isArray(entry.verifiedLinks)
+        ? entry.verifiedLinks
+            .map((link): StoredVerifiedLink | null => {
+              if (!isPlainObject(link)) return null;
+              if (typeof link.label !== "string" || !link.label.trim()) return null;
+              if (typeof link.url !== "string" || !link.url.trim()) return null;
+              const url = link.url.trim();
+              // Allow strictly relative portfolio paths (block javascript:, data:, external hosts)
+              if (!url.startsWith("/") || url.startsWith("//")) return null;
+              return {
+                label: link.label.trim().slice(0, 120),
+                url: url.slice(0, 300),
+              };
+            })
+            .filter((l): l is StoredVerifiedLink => l !== null)
+            .slice(0, 6)
+        : undefined;
+
       messages.push({
         id,
         role: entry.role,
@@ -113,6 +138,10 @@ export function sanitizeStoredSession(raw: string | null): SanitizedSessionState
         ...(sanitizedSources && sanitizedSources.length > 0
           ? { sources: sanitizedSources }
           : {}),
+        ...(sanitizedLinks && sanitizedLinks.length > 0
+          ? { verifiedLinks: sanitizedLinks }
+          : {}),
+        ...(entry.truncated === true ? { truncated: true } : {}),
         ...(entry.isStatusNotice === true ? { isStatusNotice: true } : {}),
       });
     }
