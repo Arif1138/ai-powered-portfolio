@@ -130,7 +130,11 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
   }) => {
     await page.goto("/projects");
     await page.getByRole("button", { name: "Team", exact: true }).click();
-    await expect(page).toHaveURL(/ownership=team/);
+    await expect(page).toHaveURL(/own=team/);
+    await expect(page.getByText("GhostHunter (GhostHunterINC)")).toBeVisible();
+
+    // Verify legacy ?ownership=team query param remains backward compatible
+    await page.goto("/projects?ownership=team");
     await expect(page.getByText("GhostHunter (GhostHunterINC)")).toBeVisible();
 
     await page.goto("/projects/ghost-hunter");
@@ -864,6 +868,109 @@ test.describe("BEYOND THE CODE End-to-End Verification", () => {
 
     // Zero horizontal overflow on EN & TR
     for (const route of ["/activity", "/tr/activity"]) {
+      await page.goto(route);
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
+    }
+  });
+
+  test("serves Engineering Atlas (/projects & /tr/projects) with Grid/List/Atlas views, search, Quick View, Compare, Ctrl+K Command Palette & Related Projects", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/projects");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Engineering Atlas/i })
+    ).toBeVisible();
+    await expect(page.getByTestId("atlas-grid-view")).toBeVisible();
+
+    // Search + highlight + Turkish-insensitive / exact tech boundary
+    const searchInput = page.getByTestId("atlas-search-input");
+    await searchInput.fill("Java");
+    await expect(page.getByTestId("atlas-results-count")).toContainText(/of 20/i);
+    await expect(page.getByTestId("quick-view-ghost-hunter")).toBeVisible();
+    await expect(page.getByTestId("quick-view-ai-powered-portfolio")).toHaveCount(0);
+    await page.getByTestId("atlas-clear-all").click();
+
+    // Switch List -> Atlas -> Accessible Table View
+    await page.getByTestId("atlas-view-list").click();
+    await expect(page.getByTestId("atlas-list-view")).toBeVisible();
+    expect(page.url()).toContain("view=list");
+
+    await page.getByTestId("atlas-view-atlas").click();
+    await expect(page.getByTestId("atlas-knowledge-map")).toBeVisible();
+    expect(page.url()).toContain("view=atlas");
+    await page.getByTestId("atlas-table-toggle").click();
+    await expect(page.getByTestId("atlas-accessible-table")).toBeVisible();
+
+    // Back to Grid for Quick View & Compare
+    await page.getByTestId("atlas-view-grid").click();
+    await expect(page.getByTestId("atlas-grid-view")).toBeVisible();
+
+    // Quick View dialog + Escape close + focus restore
+    const qvBtn = page.getByTestId("quick-view-snake-game-c");
+    await qvBtn.click();
+    await expect(page.getByTestId("project-quick-view-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("project-quick-view-dialog")).toHaveCount(0);
+
+    // Select 2 projects to compare + verify sticky dock does not overlap floating Ask Arif AI trigger
+    await page.getByTestId("compare-toggle-snake-game-c").click();
+    await page.getByTestId("compare-toggle-binary-search-tree-c").click();
+    await expect(page.getByTestId("compare-sticky-bar")).toBeVisible();
+    expect(page.url()).toContain("compare=snake-game-c%2Cbinary-search-tree-c");
+
+    const overlap = await page.evaluate(() => {
+      const bar = document.querySelector('[data-testid="compare-sticky-bar"]');
+      const aiBtn = document.querySelector('button[aria-controls="floating-assistant-dialog"]');
+      if (!bar || !aiBtn) return false;
+      const a = bar.getBoundingClientRect();
+      const b = aiBtn.getBoundingClientRect();
+      const horiz = a.left < b.right && a.right > b.left;
+      const vert = a.top < b.bottom && a.bottom > b.top;
+      return horiz && vert;
+    });
+    expect(overlap, "Compare sticky bar overlaps floating Ask Arif AI button").toBe(false);
+
+    await page.getByTestId("compare-open-modal-btn").click();
+    await expect(page.getByTestId("project-compare-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("project-compare-dialog")).toHaveCount(0);
+
+    // Reload persistence for shareable compare URL
+    await page.reload();
+    await expect(page.getByTestId("project-compare-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Mobile filter drawer check
+    if (isMobile) {
+      await page.getByTestId("atlas-mobile-filters-btn").click();
+      await expect(page.getByTestId("mobile-filter-drawer")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("mobile-filter-drawer")).toHaveCount(0);
+    }
+
+    // Global Command Palette (button on mobile, Ctrl+K on desktop)
+    if (isMobile) {
+      await page.getByTestId("command-palette-trigger").click();
+    } else {
+      await page.keyboard.press("Control+k");
+    }
+    await expect(page.getByTestId("command-palette-dialog")).toBeVisible();
+    const cmdInput = page.getByTestId("command-palette-input");
+    await cmdInput.fill("yilan");
+    await expect(page.getByTestId("command-palette-dialog")).toContainText(/Snake/i);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("command-palette-dialog")).toHaveCount(0);
+
+    // Related projects on case study page
+    await page.goto("/projects/snake-game-c");
+    await expect(page.getByTestId("related-projects-section")).toBeVisible();
+
+    // Zero horizontal overflow on EN & TR Atlas routes
+    for (const route of ["/projects", "/tr/projects"]) {
       await page.goto(route);
       const hasOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1

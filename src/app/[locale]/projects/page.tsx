@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ProjectsDirectory } from "@/components/projects/ProjectsDirectory";
-import { getAdditionalProjects, getFeaturedProjects } from "@/lib/github/catalog";
+import { EngineeringAtlasClient } from "@/components/projects/EngineeringAtlasClient";
+import {
+  buildAtlasProjects,
+  extractAtlasFacets,
+} from "@/lib/projects/atlas-model";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
@@ -29,14 +31,14 @@ export default async function ProjectsPage({
   const { locale } = await params;
   const typedLocale: Locale = locale === "tr" ? "tr" : "en";
   const dict = getDictionary(typedLocale);
-  const featuredProjects = getFeaturedProjects();
-  const additionalProjects = getAdditionalProjects();
+  const atlasProjects = buildAtlasProjects();
+  const facets = extractAtlasFacets(atlasProjects);
 
   return (
     <div className="bg-obsidian text-paper">
-      <div className="mx-auto max-w-[1440px] space-y-12 px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-[1440px] space-y-10 px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
         <header className="max-w-3xl space-y-4">
-          <h1 className="font-display text-4xl font-bold tracking-tight text-paper sm:text-6xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl lg:text-6xl">
             {dict.projectsPage.title}
           </h1>
           <p className="text-base leading-relaxed text-silver sm:text-lg">
@@ -44,14 +46,12 @@ export default async function ProjectsPage({
           </p>
         </header>
 
-        <Suspense fallback={null}>
-          <ProjectsDirectory
-            locale={typedLocale}
-            dict={dict}
-            featured={featuredProjects}
-            additional={additionalProjects}
-          />
-        </Suspense>
+        <EngineeringAtlasClient
+          locale={typedLocale}
+          dict={dict}
+          projects={atlasProjects}
+          facets={facets}
+        />
       </div>
     </div>
   );

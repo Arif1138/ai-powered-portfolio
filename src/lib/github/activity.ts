@@ -1,6 +1,10 @@
 import type { Locale } from "../i18n/config";
 import { PROJECT_SLUG_TO_LAB_DEMO } from "../../config/technical-dna-graph";
 import { LAB_DEMOS } from "../lab/registry";
+import {
+  buildAtlasProjects,
+  type AtlasCategoryId,
+} from "../projects/atlas-model";
 import { getAllApprovedProjects } from "./catalog";
 import { getVerifiedGitHubSnapshot } from "./snapshot";
 import type {
@@ -70,6 +74,11 @@ export interface ExplorerRepositoryItem {
   languageBytes: Record<string, number>;
   totalBytes: number;
   topics: string[];
+  tools?: string[];
+  algorithmsAndStructures?: string[];
+  concepts?: string[];
+  categories?: AtlasCategoryId[];
+  createdYear?: number | null;
   stargazersCount: number;
   forksCount: number;
   createdAt: string | null;
@@ -209,6 +218,9 @@ export function buildEngineeringActivityModel(
 ): EngineeringActivityModel {
   const bundle = bundleOverride ?? getVerifiedGitHubSnapshot();
   const projects = getAllApprovedProjects(bundle);
+  const atlasBySlug = new Map(
+    buildAtlasProjects(bundle).map((record) => [record.slug, record])
+  );
 
   const ownedProjects = projects.filter((p) => p.ownership !== "team");
   const teamProjects = projects.filter((p) => p.ownership === "team");
@@ -256,6 +268,7 @@ export function buildEngineeringActivityModel(
     const topics = [
       ...new Set([...(snap?.topics ?? [])].filter((t) => typeof t === "string" && t.trim())),
     ];
+    const atlasRecord = atlasBySlug.get(project.slug);
 
     return {
       slug: project.slug,
@@ -271,6 +284,11 @@ export function buildEngineeringActivityModel(
       languageBytes: Object.fromEntries(validEntries),
       totalBytes,
       topics,
+      tools: atlasRecord?.tools ?? [],
+      algorithmsAndStructures: atlasRecord?.algorithmsAndStructures ?? [],
+      concepts: atlasRecord?.concepts ?? [],
+      categories: atlasRecord?.categories ?? [],
+      createdYear: atlasRecord?.createdYear ?? null,
       stargazersCount: snap?.stargazersCount ?? 0,
       forksCount: snap?.forksCount ?? 0,
       createdAt: snap?.createdAt ?? null,

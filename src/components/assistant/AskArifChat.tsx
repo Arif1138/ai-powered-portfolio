@@ -81,7 +81,10 @@ function toSafeInternalHref(locale: Locale, rawHref: string): string {
   return localePath(locale, withoutLocale);
 }
 
-function createMarkdownComponents(locale: Locale): Components {
+function createMarkdownComponents(
+  locale: Locale,
+  getValidSlugs: () => ReadonlySet<string> | null
+): Components {
   return {
     p: ({ children }) => (
       <p className="mb-2.5 leading-relaxed text-paper/95 last:mb-0">
@@ -163,9 +166,21 @@ function createMarkdownComponents(locale: Locale): Components {
         );
       }
 
+      const normalizedInternal = toSafeInternalHref(locale, safeHref);
+      const projectPathMatch = /^(?:\/tr)?\/projects\/([a-z0-9-]+)(?:[?#]|$)/i.exec(
+        normalizedInternal
+      );
+      if (projectPathMatch) {
+        const slug = projectPathMatch[1]!.toLowerCase();
+        const validSlugs = getValidSlugs();
+        if (validSlugs && !validSlugs.has(slug)) {
+          return <span className="text-silver">{children}</span>;
+        }
+      }
+
       return (
         <Link
-          href={toSafeInternalHref(locale, safeHref)}
+          href={normalizedInternal}
           className="font-medium text-periwinkle underline decoration-periwinkle/45 underline-offset-4 transition-colors hover:text-paper hover:decoration-paper"
         >
           {children}
@@ -206,8 +221,9 @@ export function AskArifChat({
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const stickToBottomRef = useRef(true);
+  const validProjectSlugsRef = useRef<Set<string> | null>(null);
   const markdownComponents = useMemo(
-    () => createMarkdownComponents(locale),
+    () => createMarkdownComponents(locale, () => validProjectSlugsRef.current),
     [locale]
   );
 
@@ -423,7 +439,18 @@ export function AskArifChat({
             if (!jsonStr) continue;
             try {
               const payload = JSON.parse(jsonStr);
-              if (currentEvent === "sources" && Array.isArray(payload)) {
+              if (
+                currentEvent === "atlas_meta" &&
+                payload &&
+                typeof payload === "object" &&
+                Array.isArray((payload as { validSlugs?: unknown }).validSlugs)
+              ) {
+                validProjectSlugsRef.current = new Set(
+                  (payload as { validSlugs: unknown[] }).validSlugs
+                    .filter((s): s is string => typeof s === "string")
+                    .map((s) => s.toLowerCase())
+                );
+              } else if (currentEvent === "sources" && Array.isArray(payload)) {
                 const sources = payload as SourceCitation[];
                 onSourcesChange?.(sources);
                 if (sources.length > 0 && !sawFirstToken) {

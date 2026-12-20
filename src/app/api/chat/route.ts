@@ -9,6 +9,7 @@ import {
   getApprovedProjectBySlug,
 } from "@/lib/github/catalog";
 import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
+import { buildVerifiedAtlasDiscoveryContext } from "@/lib/rag/atlas-links";
 import { resolveConversationContext } from "@/lib/rag/conversation-context";
 import { retrieveGroundedContext } from "@/lib/rag/retrieval";
 import {
@@ -124,11 +125,12 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  const approvedProjects = getAllApprovedProjects();
   const resolvedContext = resolveConversationContext({
     messages,
     locale,
     activeProjectSlug: activeProject?.slug,
-    projects: getAllApprovedProjects(),
+    projects: approvedProjects,
   });
 
   if (resolvedContext.ambiguous && resolvedContext.clarificationMessage) {
@@ -163,18 +165,42 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  const latestUserText = messages[messages.length - 1]?.content ?? "";
+  const atlasDiscovery = buildVerifiedAtlasDiscoveryContext({
+    query: latestUserText,
+    locale,
+    resolvedProjectSlugs: resolvedContext.resolvedProjectSlugs,
+    projects: approvedProjects,
+  });
+  const combinedProjectSlugs = [
+    ...new Set([
+      ...resolvedContext.resolvedProjectSlugs,
+      ...atlasDiscovery.extraProjectSlugs,
+    ]),
+  ];
+
   const retrieval = await retrieveGroundedContext(
     resolvedContext.retrievalQuery,
-    6,
+    Math.max(6, Math.min(10, combinedProjectSlugs.length + 3)),
     {
       activeProjectSlug: activeProject?.slug,
-      resolvedProjectSlugs: resolvedContext.resolvedProjectSlugs,
+      resolvedProjectSlugs: combinedProjectSlugs,
     }
   );
   const labBase = locale === "tr" ? "/tr/lab" : "/lab";
   const resolvedNote =
-    resolvedContext.resolvedProjectSlugs.length > 0
-      ? `\n\n[Resolved Conversation Context — Reference Only, Verify Facts Above]\nResolved project slug(s) for this follow-up turn: ${resolvedContext.resolvedProjectSlugs.join(", ")}.`
+    combinedProjectSlugs.length > 0
+      ? `\n\n[Resolved Conversation Context — Reference Only, Verify Facts Above]\nResolved project slug(s) for this follow-up turn: ${combinedProjectSlugs.join(", ")}.`
+      : "";
+  const atlasLinksNote =
+    atlasDiscovery.verifiedLinks.length > 0 || atlasDiscovery.completenessNote
+      ? `\n\n[Verified Portfolio Navigation Links — Use ONLY These Exact URLs]\n${atlasDiscovery.verifiedLinks
+          .map((l) => `- ${l.label}: ${l.url}`)
+          .join("\n")}${
+          atlasDiscovery.completenessNote
+            ? `\n\n[Verified Completeness Note]\n${atlasDiscovery.completenessNote}`
+            : ""
+        }`
       : "";
   const activeDemo = activeProject
     ? getLabDemoByProjectSlug(activeProject.slug)
@@ -186,7 +212,7 @@ export async function POST(request: NextRequest) {
           : ""
       }`
     : "";
-  const contextBlock = `${retrieval.contextBlock}${resolvedNote}${activePageNote}`;
+  const contextBlock = `${retrieval.contextBlock}${resolvedNote}${atlasLinksNote}${activePageNote}`;
   const aiStatus = getAiConfigurationStatus();
 
   if (!aiStatus.configured) {
@@ -210,6 +236,13 @@ export async function POST(request: NextRequest) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
+        controller.enqueue(
+          encoder.encode(
+            sseEvent("atlas_meta", {
+              validSlugs: approvedProjects.map((p) => p.slug),
+            })
+          )
+        );
         controller.enqueue(
           encoder.encode(sseEvent("sources", retrieval.citations))
         );
