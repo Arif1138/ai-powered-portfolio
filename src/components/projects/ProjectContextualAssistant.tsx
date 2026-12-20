@@ -44,6 +44,7 @@ export function ProjectContextualAssistant({
 
   return (
     <section
+      id="project-contextual-ai"
       aria-labelledby="project-contextual-ai-heading"
       data-testid="project-contextual-ai"
       className="space-y-4 border-t border-[var(--hairline-dark)] pt-10"

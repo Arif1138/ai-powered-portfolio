@@ -39,6 +39,8 @@ export interface Dictionary {
     menuOpen: string;
     menuClose: string;
     languageLabel: string;
+    searchTrigger: string;
+    searchShortcutHint: string;
   };
   home: {
     hero: {
@@ -201,6 +203,136 @@ export interface Dictionary {
     filterSolo: string;
     excludedNote: string;
     emptyFilter: string;
+    atlas: {
+      searchLabel: string;
+      searchPlaceholder: string;
+      clearSearch: string;
+      relevanceNote: string;
+      resultsCount: string;
+      viewLabel: string;
+      viewGrid: string;
+      viewList: string;
+      viewAtlas: string;
+      sortLabel: string;
+      sortOptions: {
+        relevance: string;
+        updated: string;
+        pushed: string;
+        "updated-at": string;
+        "created-desc": string;
+        "created-asc": string;
+        alpha: string;
+        stars: string;
+        forks: string;
+      };
+      filtersHeading: string;
+      openFiltersMobile: string;
+      closeFiltersMobile: string;
+      applyFiltersMobile: string;
+      clearAllFilters: string;
+      activeFiltersLabel: string;
+      languagesLabel: string;
+      technologiesLabel: string;
+      categoriesLabel: string;
+      conceptsLabel: string;
+      ownershipLabel: string;
+      yearLabel: string;
+      demoOnlyLabel: string;
+      featuredOnlyLabel: string;
+      allYearsOption: string;
+      demoBadge: string;
+      featuredBadge: string;
+      noDemoLabel: string;
+      quickViewLabel: string;
+      addToCompare: string;
+      removeFromCompare: string;
+      compareLimitNotice: string;
+      compareBarLabel: string;
+      compareOpenLabel: string;
+      compareClearLabel: string;
+      compareModalTitle: string;
+      compareModalLead: string;
+      compareCloseLabel: string;
+      compareCopyLink: string;
+      compareLinkCopied: string;
+      compareMinHint: string;
+      compareNotVerified: string;
+      compareRows: {
+        ownership: string;
+        languages: string;
+        tools: string;
+        purpose: string;
+        algorithms: string;
+        architecture: string;
+        demo: string;
+        createdAt: string;
+        pushedAt: string;
+        links: string;
+      };
+      comparePushDisclaimer: string;
+      quickViewTitle: string;
+      quickViewClose: string;
+      quickViewOverview: string;
+      quickViewStack: string;
+      quickViewConcepts: string;
+      quickViewOwnership: string;
+      quickViewDates: string;
+      quickViewDemoLink: string;
+      quickViewRelated: string;
+      quickViewFullCaseStudy: string;
+      quickViewSourceCode: string;
+      quickViewAskAi: string;
+      quickViewNoDemoNote: string;
+      quickViewNoToolsNote: string;
+      matchPrefix: string;
+      matchFields: {
+        title: string;
+        repo: string;
+        language: string;
+        tool: string;
+        algorithm: string;
+        concept: string;
+        category: string;
+        topic: string;
+        summary: string;
+        architecture: string;
+        demo: string;
+        ownership: string;
+      };
+      fuzzyMatchNote: string;
+      emptySearchTitle: string;
+      emptySearchBody: string;
+      listColumns: {
+        project: string;
+        stack: string;
+        ownership: string;
+        dates: string;
+        actions: string;
+      };
+      graph: {
+        heading: string;
+        lead: string;
+        legendProject: string;
+        legendTeam: string;
+        legendDemo: string;
+        legendLanguage: string;
+        legendConcept: string;
+        showConceptsToggle: string;
+        accessibleTableToggle: string;
+        showGraphToggle: string;
+        resetSelection: string;
+        keyboardHint: string;
+        inspectorPlaceholder: string;
+        inspectorConnections: string;
+        inspectorFilterByNode: string;
+        pageWindowLabel: string;
+        prevPage: string;
+        nextPage: string;
+        colLanguages: string;
+        colProjects: string;
+        colConcepts: string;
+      };
+    };
   };
   caseStudy: {
     backToProjects: string;
@@ -232,6 +364,10 @@ export interface Dictionary {
     contextualAiHeading: string;
     contextualAiLead: string;
     askAboutProjectCta: string;
+    relatedHeading: string;
+    relatedLead: string;
+    relatedWhyLabel: string;
+    compareInAtlas: string;
   };
   labPage: {
     title: string;
@@ -616,6 +752,40 @@ export interface Dictionary {
     recruiterLink: string;
     assistantLink: string;
     copyright: string;
+  };
+  commandPalette: {
+    dialogLabel: string;
+    placeholder: string;
+    closeLabel: string;
+    emptyTitle: string;
+    emptyBody: string;
+    keyboardHint: string;
+    groups: {
+      projects: string;
+      lab: string;
+      navigation: string;
+      actions: string;
+    };
+    actions: {
+      switchLocaleLabel: string;
+      switchLocaleMeta: string;
+      downloadCvLabel: string;
+      downloadCvMeta: string;
+    };
+    navItems: {
+      home: string;
+      projects: string;
+      lab: string;
+      activity: string;
+      dna: string;
+      assistant: string;
+      recruiter: string;
+      resume: string;
+      about: string;
+      contact: string;
+      privacy: string;
+    };
+    matchPrefix: string;
   };
   notFound: {
     title: string;

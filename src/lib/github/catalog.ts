@@ -3,7 +3,7 @@ import {
   PROJECTS_ALLOWLIST,
   type ProjectConfig,
 } from "../../config/projects-allowlist";
-import { isManuallyExcluded } from "./discovery";
+import { isManuallyExcluded } from "./exclusions";
 import { getVerifiedGitHubSnapshot } from "./snapshot";
 import type { GitHubSnapshotBundle } from "./types";
 

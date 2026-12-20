@@ -5,6 +5,8 @@ import type {
   ProjectConfig,
 } from "../../config/projects-allowlist";
 import { sanitizeRepoText } from "./sanitize";
+import { isManuallyExcluded } from "./exclusions";
+export { isManuallyExcluded };
 import type {
   ExcludedRepoRecord,
   ExclusionReason,
@@ -153,18 +155,7 @@ function isIgnoredTreePath(filePath: string): boolean {
   );
 }
 
-export function isManuallyExcluded(
-  repoName: string,
-  fullName: string,
-  manualExcludeRepos: readonly string[]
-): boolean {
-  const nameLower = repoName.trim().toLowerCase();
-  const fullLower = fullName.trim().toLowerCase();
-  return manualExcludeRepos.some((entry) => {
-    const target = entry.trim().toLowerCase();
-    return target.length > 0 && (target === nameLower || target === fullLower);
-  });
-}
+// isManuallyExcluded re-exported from ./exclusions for backward compatibility
 
 /**
  * Evaluates whether a repository is eligible for automatic inclusion in

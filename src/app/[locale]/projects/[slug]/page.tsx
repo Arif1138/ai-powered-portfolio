@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { EmbeddedProjectLab } from "@/components/projects/EmbeddedProjectLab";
 import { ProjectContextualAssistant } from "@/components/projects/ProjectContextualAssistant";
+import { RelatedProjectsSection } from "@/components/projects/RelatedProjectsSection";
 import { ProjectAbstractDiagram } from "@/components/visuals/ProjectAbstractDiagram";
 import { ProjectVisualShowcase } from "@/components/projects/ProjectVisualShowcase";
 import { getAiConfigurationStatus } from "@/lib/ai/providers";
@@ -19,6 +20,8 @@ import {
 } from "@/lib/github/snapshot";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { getLabDemoByProjectSlug } from "@/lib/lab/registry";
+import { buildAtlasProjects } from "@/lib/projects/atlas-model";
+import { getRelatedProjects } from "@/lib/projects/related";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
@@ -80,6 +83,11 @@ export default async function ProjectCaseStudyPage({
   const syncedDate = snapshotBundle.syncedAt.slice(0, 10);
   const labDemo = getLabDemoByProjectSlug(project.slug);
   const aiConfigured = getAiConfigurationStatus().configured;
+  const relatedProjects = getRelatedProjects(
+    project.slug,
+    buildAtlasProjects(snapshotBundle),
+    3
+  );
 
   return (
     <article className="bg-obsidian text-paper">
@@ -434,6 +442,14 @@ export default async function ProjectCaseStudyPage({
             </section>
           </aside>
         </div>
+
+        {/* Deterministic Verified Related Projects */}
+        <RelatedProjectsSection
+          locale={typedLocale}
+          dict={dict}
+          currentSlug={project.slug}
+          recommendations={relatedProjects}
+        />
 
         {/* Contextual Ask Arif AI grounded to this project */}
         <ProjectContextualAssistant

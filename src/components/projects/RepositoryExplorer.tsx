@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, FlaskConical, GitFork, Search, Star, X } from "lucide-react";
 import type { ExplorerRepositoryItem } from "@/lib/github/activity";
 import {
@@ -10,12 +10,13 @@ import {
   type ExplorerFilterState,
   type ExplorerOwnershipFilter,
   type ExplorerSortMode,
-  filterAndSortRepositories,
+  filterAndSortRepositoriesWithMeta,
   parseExplorerFiltersFromSearchParams,
   serializeExplorerFiltersToSearchParams,
 } from "@/lib/github/explorer-filters";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { HighlightText } from "./HighlightText";
 
 interface RepositoryExplorerProps {
   locale: Locale;
@@ -55,10 +56,15 @@ export function RepositoryExplorer({
       ? parseExplorerFiltersFromSearchParams(searchParams)
       : DEFAULT_EXPLORER_FILTERS
   );
+  const isPopStateRef = useRef(false);
 
   // Sync active filters back to URL query string without triggering page navigation
   useEffect(() => {
     if (!syncUrl || typeof window === "undefined") return;
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
     const nextParams = serializeExplorerFiltersToSearchParams(filters);
     const qs = nextParams.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
@@ -68,9 +74,24 @@ export function RepositoryExplorer({
     }
   }, [filters, syncUrl]);
 
+  // Browser back / forward compatibility
+  useEffect(() => {
+    if (!syncUrl || typeof window === "undefined") return;
+    const onPopState = () => {
+      isPopStateRef.current = true;
+      setFilters(
+        parseExplorerFiltersFromSearchParams(
+          new URLSearchParams(window.location.search)
+        )
+      );
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [syncUrl]);
+
   const filteredItems = useMemo(
-    () => filterAndSortRepositories(items, filters),
-    [items, filters]
+    () => filterAndSortRepositoriesWithMeta(items, filters, locale),
+    [items, filters, locale]
   );
 
   const hasActiveFilters =
@@ -211,7 +232,7 @@ export function RepositoryExplorer({
               }
               className="min-h-[42px] w-full border border-[var(--hairline-dark)] bg-obsidian px-3 text-xs text-paper focus:border-periwinkle focus:outline-none"
             >
-              {(Object.keys(dict.sortOptions) as ExplorerSortMode[]).map((key) => (
+              {(Object.keys(dict.sortOptions) as (keyof Dictionary["activityPage"]["explorer"]["sortOptions"])[]).map((key) => (
                 <option key={key} value={key}>
                   {dict.sortOptions[key]}
                 </option>
@@ -254,7 +275,7 @@ export function RepositoryExplorer({
         </div>
       ) : (
         <div className="mt-6 divide-y divide-[var(--hairline-dark)] border-y border-[var(--hairline-dark)]">
-          {filteredItems.map((item) => (
+          {filteredItems.map(({ item }) => (
             <article
               key={item.slug}
               data-testid={`explorer-item-${item.slug}`}
@@ -267,7 +288,10 @@ export function RepositoryExplorer({
                       href={localePath(locale, `/projects/${item.slug}`)}
                       className="hover:text-periwinkle hover:underline"
                     >
-                      {item.title[locale]}
+                      <HighlightText
+                        text={item.title[locale]}
+                        query={filters.query}
+                      />
                     </Link>
                   </h3>
                   <span
@@ -286,7 +310,10 @@ export function RepositoryExplorer({
                   ) : null}
                 </div>
                 <p className="text-xs leading-relaxed text-silver">
-                  {item.summary[locale]}
+                  <HighlightText
+                    text={item.summary[locale]}
+                    query={filters.query}
+                  />
                 </p>
                 <p className="font-mono text-[11px] text-silver/75">
                   {item.fullName}

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CommandPaletteHost } from "@/components/navigation/CommandPaletteHost";
 import { localePath, LOCALE_COOKIE_NAME, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { announceModalOpen, subscribeModalOpen } from "@/lib/ui/modal-bus";
 
 interface SiteHeaderProps {
   locale: Locale;
@@ -22,6 +24,7 @@ function stripLocalePrefix(pathname: string): string {
 
 export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -38,7 +41,12 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   }, [pathname]);
 
   useEffect(() => {
+    return subscribeModalOpen("mobile-nav", () => setMenuOpen(false));
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
+    announceModalOpen("mobile-nav");
     closeButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -49,8 +57,19 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  const handleLocaleSwitch = (targetLocale: Locale) => {
+  const handleLocaleSwitch = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    targetLocale: Locale
+  ) => {
     document.cookie = `${LOCALE_COOKIE_NAME}=${targetLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    if (
+      typeof window !== "undefined" &&
+      (normalizedPath === "/projects" || normalizedPath === "/activity") &&
+      window.location.search
+    ) {
+      event.preventDefault();
+      router.push(`${localePath(targetLocale, normalizedPath)}${window.location.search}`);
+    }
   };
 
   const navItems = [
@@ -107,7 +126,12 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <CommandPaletteHost
+              locale={locale}
+              dict={dict}
+              currentNormalizedPath={normalizedPath}
+            />
             <div
               role="group"
               aria-label={dict.nav.languageLabel}
@@ -115,7 +139,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             >
               <Link
                 href={enHref}
-                onClick={() => handleLocaleSwitch("en")}
+                onClick={(e) => handleLocaleSwitch(e, "en")}
                 aria-current={locale === "en" ? "true" : undefined}
                 className={`px-2.5 py-1 transition-colors ${
                   locale === "en"
@@ -127,7 +151,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
               </Link>
               <Link
                 href={trHref}
-                onClick={() => handleLocaleSwitch("tr")}
+                onClick={(e) => handleLocaleSwitch(e, "tr")}
                 aria-current={locale === "tr" ? "true" : undefined}
                 className={`px-2.5 py-1 transition-colors ${
                   locale === "tr"
